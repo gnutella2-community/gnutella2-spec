@@ -1,0 +1,14 @@
+# Markdown conventions. Run: npx --yes markdownlint-cli2@0.25.0
+config:
+  # Prose is not wrapped: one paragraph or one table row is one line.
+  MD013: false
+  # Tables keep the short delimiter row that tools/check.py expects.
+  MD060: false
+globs:
+  - "**/*.md"
+ignores:
+  - "_site"
+  - "node_modules"
+  - ".worktrees"
+  # A one-line import, not a page.
+  - "CLAUDE.md"
