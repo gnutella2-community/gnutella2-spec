@@ -1,6 +1,6 @@
 # Gnutella2 Protocol Reference
 
-This repository is a community reference for Gnutella2 interoperability: sources, descriptions of what clients do, and proposals. It holds documents, test fixtures and small check scripts. `README.md` says what the project is for and `CONTRIBUTING.md` holds the rules for content.
+This repository is a community reference for Gnutella2 interoperability: sources, descriptions of what clients do, and proposals. It holds documents, test fixtures and small check scripts. `README.md` says what the project is for. `evidence.md` and `CONTRIBUTING.md` hold the rules for content.
 
 These instructions are for anyone, human or agent, who changes the repository.
 
@@ -22,7 +22,7 @@ Everything pushed here is public or will be, and GitHub keeps pushed commits rea
 
 ## Content rules
 
-`CONTRIBUTING.md` is the authority. The rules that are easiest to break are these.
+`evidence.md` and `CONTRIBUTING.md` are the authority. The rules that are easiest to break are these.
 
 - A claim never gains strength in passing. A synthetic example, a source reading, one run and an interoperability result are different kinds of evidence. Do not turn "the inspected writers produce" into "the network carries".
 - Cite a client's source by repository, full commit, file and symbol. Do not copy its code.
@@ -44,4 +44,4 @@ npx --yes markdownlint-cli2@0.25.0
 - A count on a page must be true at the commit that lands it. `sources.md` gives the command that reproduces the export counts.
 - The scripts use the Python standard library only. Keep them that way.
 - GitHub Actions are pinned by commit hash, with the version in a comment.
-- The site is a Jekyll view of the same Markdown files. Do not add front matter or generator-specific markup to a page.
+- The site is a Jekyll view of the same Markdown files. Do not add front matter or generator-specific markup to a page. The site does not render `CONTRIBUTING.md`, so a rule that a reader needs goes in a page of its own.

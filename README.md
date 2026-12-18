@@ -32,12 +32,13 @@ Two cautions apply to every page.
 - A name in a historical list shows that the wiki listed it. It does not show that a client supports it.
 - A description of one client under stated conditions is not a statement about the network.
 
-[Contributing](CONTRIBUTING.md) explains the kinds of evidence that a claim can have.
+[Claims and evidence](evidence.md) explains the kinds of evidence that a claim can have.
 
 ## Contents
 
 | Path | Holds |
 |---|---|
+| [`evidence.md`](evidence.md) | How a claim is stated and which kinds of evidence it can have |
 | [`sources.md`](sources.md) | The wiki revisions and the two wiki exports that the reference reads, with hashes and measured scope |
 | [`identifiers/packets.md`](identifiers/packets.md) | The 18 root packet names that the wiki lists |
 | [`specifications/framing.md`](specifications/framing.md) | A worked example: an empty ping and pong in two encodings, and one compound packet |
