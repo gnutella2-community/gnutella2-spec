@@ -1,0 +1,7 @@
+[
+  {"id":"F2-PI","origin":"synthetic","hex":"08 50 49","tree":{"name":"PI","payload":""}},
+  {"id":"F2-PO","origin":"synthetic","hex":"08 50 4F","tree":{"name":"PO","payload":""}},
+  {"id":"F3-PI","origin":"synthetic","hex":"48 00 50 49","tree":{"name":"PI","payload":""}},
+  {"id":"F3-PO","origin":"synthetic","hex":"48 00 50 4F","tree":{"name":"PO","payload":""}},
+  {"id":"F4-X-A","origin":"synthetic","hex":"44 07 58 40 04 41 00 00 00 00","tree":{"name":"X","children":[{"name":"A","payload":"00 00 00 00"}],"payload":""}}
+]
