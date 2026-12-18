@@ -1,6 +1,6 @@
 # Direct TCP ping and pong
 
-**Status.** Working description. The byte examples are synthetic. The source claims come from reading three clients at pinned commits on 18 December 2026. No client was run and no run is recorded.
+**Status.** Working description. The byte examples are synthetic. The source claims come from reading three clients at pinned commits on 18 December 2026. One client run is recorded, for one pair of builds in one pair of roles: see [P2](#p1-and-p2--what-to-observe).
 
 This page covers the packets `/PI` and `/PO` with an empty body, and one compound example. Each claim has an identifier that other pages cite as `framing#F2`. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) lists the historical pages and the client repositories.
 
@@ -57,12 +57,11 @@ The [fixtures](../tests/framing.json) hold all five byte strings with their deco
 | ID | Claim | Kind and evidence |
 |---|---|---|
 | P1 | The wiki describes a direct ping and its answer. | History. PI, revision 85126, and PO, revision 2889. |
-| P2 | Does the initiating build send an empty ping on an established direct TCP connection, and in which form? In which form does the responding build answer? | Open. Both need a run. |
+| P2 | Does the initiating build send an empty ping on an established direct TCP connection, and in which form? In which form does the responding build answer? | Run, for one pair of builds. The empty pings that [run 1](../tests/run-1.md) records were sent by Shareaza 2.7.11.10 as a hub, in form F3. The empty pongs it records were sent by gtk-gnutella 1.3.2 as a leaf, in form F2. Other builds, roles and directions are open. |
 
 A run can establish which form each endpoint actually emits for its role. Record the request and the response independently using the [run sheet](../tests/run.md). One exchange shows one endpoint sending a ping and the other answering. Scope conclusions to the observed builds, roles and conditions.
 
 ## Open questions
 
-- Which form each client sends on the network is unknown. E1 to E3 describe code paths, and no run is recorded.
+- Which form a client sends is known only for what run 1 records: one build of Shareaza as a hub sending pings, and one build of gtk-gnutella as a leaf sending pongs. No other build, role or direction has been run, and no build of g2cd.
 - E4 is a prediction. No writer has been run on the F4 tree.
-- The forms of an empty ping and pong in the other directions and roles stay open after a single run.

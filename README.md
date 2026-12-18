@@ -2,7 +2,7 @@
 
 A community reference for Gnutella2 (G2) interoperability. It records what the historical standard says, what clients do, and which questions are open.
 
-**Status.** Working draft. No page is reviewed yet and no client run is recorded.
+**Status.** Working draft. No page is reviewed yet. One client run is recorded.
 
 ## What this project does
 
@@ -43,7 +43,8 @@ Two cautions apply to every page.
 | [`identifiers/packets.md`](identifiers/packets.md) | The 18 root packet names that the wiki lists |
 | [`specifications/framing.md`](specifications/framing.md) | An empty ping and pong in two forms, what three clients' writers and readers do with them, and one compound packet |
 | [`tests/framing.json`](tests/framing.json) | The five synthetic byte strings of the example, with their decoded trees |
-| [`tests/run.md`](tests/run.md) | The sheet for the first client run, still pending |
+| [`tests/run.md`](tests/run.md) | The blank sheet for a client run |
+| [`tests/run-1.md`](tests/run-1.md) | Run 1, a direct TCP exchange between Shareaza and gtk-gnutella |
 | [`tools/`](tools/check.py) | The local checks |
 
 Directories for implementation profiles, proposals, decisions and the historical archive appear when they have content.
