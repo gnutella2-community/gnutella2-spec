@@ -1,0 +1,6 @@
+# Local work: git worktrees, one per parallel task.
+/.worktrees/
+# Site build output.
+/_site/
+# Python caches.
+__pycache__/

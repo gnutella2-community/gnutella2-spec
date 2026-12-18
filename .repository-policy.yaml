@@ -1,0 +1,11 @@
+# This repository's integration policy.
+#
+# Work goes through a pull request into main.
+version: 1
+
+branching:
+  workflow: github-flow
+  stableBranch: main
+
+integration:
+  mode: pull-request
