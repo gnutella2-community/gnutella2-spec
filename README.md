@@ -22,8 +22,8 @@ Each page of the reference holds one of four kinds of text.
 
 | Kind of text | What it tells you | Where |
 |---|---|---|
-| Historical | What a source said, with its revision | [Source catalogue](sources.md), [root inventory](identifiers/packets.md), and the [framing example](specifications/framing.md) with its synthetic byte strings |
-| Descriptive | What a client does, with the evidence | None yet |
+| Historical | What a source said, with its revision | [Source catalogue](sources.md), [root inventory](identifiers/packets.md), and the historical claims of the [framing page](specifications/framing.md) |
+| Descriptive | What a client does, with the evidence | The [framing page](specifications/framing.md): what three clients' writers and readers do with an empty packet, read from their source |
 | Proposed | A change under review | None yet |
 | Adopted | A requirement this project accepted, with its scope and its test | None yet |
 
@@ -41,7 +41,7 @@ Two cautions apply to every page.
 | [`evidence.md`](evidence.md) | How a claim is stated and which kinds of evidence it can have |
 | [`sources.md`](sources.md) | The wiki revisions and the two wiki exports that the reference reads, with hashes and measured scope |
 | [`identifiers/packets.md`](identifiers/packets.md) | The 18 root packet names that the wiki lists |
-| [`specifications/framing.md`](specifications/framing.md) | A worked example: an empty ping and pong in two encodings, and one compound packet |
+| [`specifications/framing.md`](specifications/framing.md) | An empty ping and pong in two forms, what three clients' writers and readers do with them, and one compound packet |
 | [`tests/framing.json`](tests/framing.json) | The five synthetic byte strings of the example, with their decoded trees |
 | [`tests/run.md`](tests/run.md) | The sheet for the first client run, still pending |
 | [`tools/`](tools/check.py) | The local checks |
