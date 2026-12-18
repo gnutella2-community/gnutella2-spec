@@ -1,4 +1,5 @@
-"""Check the five synthetic frames and the historical root inventory.
+"""Check the five synthetic frames, the historical root inventory and the
+client commits that the pages under specifications/ cite.
 
 Run from any directory: python3 -I tools/check.py [export.xml ...]
 Each optional argument is a trusted, decompressed MediaWiki XML export. The
@@ -87,6 +88,34 @@ def examples():
         check(trees["F2-" + name] == trees["F3-" + name], "equivalence")
 
 
+def citations():
+    # A commit is cited as "KEY, commit `<full hash>`", with the client key of
+    # the catalogue and the commit pinned for it. A source claim cites one or
+    # names the claims whose commits it uses.
+    sources = (BASE / "sources.md").read_text(encoding="utf-8")
+    table = sources.split("## Client source code")[1].split("\n## ")[0]
+    rows = re.findall(r"^\| ([A-Z0-9]+) \| .*\| `([0-9a-f]{40})` of ", table, re.M)
+    pins = dict(rows)
+    check(pins and len(pins) == len(rows), "client source table")
+    count = 0
+    for page in sorted((BASE / "specifications").rglob("*.md")):
+        for line in page.read_text(encoding="utf-8").splitlines():
+            for token in re.findall(r"`([0-9a-fA-F]{7,})`", line) + re.findall(r"\bcommit\s+([^\s,.;]+)", line):
+                check(re.fullmatch(r"`?[0-9a-f]{40}`?", token), "abbreviated or uppercase commit")
+            check(not re.search(r"\b(?=[0-9a-fA-F]*[A-F])[0-9a-fA-F]{40}\b", line), "uppercase commit")
+            cited = re.findall(r"\b[0-9a-f]{40}\b", line)
+            paired = re.findall(r"\b([A-Z0-9]+), commit `([0-9a-f]{40})`", line)
+            check(len(paired) == len(cited), "commit without its client key")
+            check(all(pins.get(key) == commit for key, commit in paired), "commit not pinned for its client")
+            cells = line.split(" | ")
+            if line.startswith("| ") and len(cells) >= 3 and cells[-1].startswith("Source"):
+                count += 1
+                check(any(re.search(rf"\b{key}\b", line) for key in pins), "source row without a client key")
+                check(cited or "at the commits of" in line, "source row without a commit")
+    check(count, "source claims")
+    return count
+
+
 def compare(path, expected):
     found = set()
     for _, page in ET.iterparse(path, events=("end",)):
@@ -103,6 +132,7 @@ def compare(path, expected):
 if __name__ == "__main__":
     titles = inventory()
     examples()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, 5 synthetic vectors, 2 equivalent pairs OK")
+    cited = citations()
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, 5 synthetic vectors, 2 equivalent pairs, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)

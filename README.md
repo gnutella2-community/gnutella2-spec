@@ -58,7 +58,7 @@ python3 -I tools/check_docs.py
 npx --yes markdownlint-cli2@0.25.0
 ```
 
-`tools/check.py` decodes the five fixtures, compares them with the framing page and checks the root inventory against the source catalogue. It makes no network connection and says nothing about any client. Pass it the decompressed wiki exports to compare their page titles with the inventory.
+`tools/check.py` decodes the five fixtures, compares them with the framing page, checks that each source claim names a client of the source catalogue and cites no commit other than the one pinned for it, and checks the root inventory against the source catalogue. It makes no network connection and says nothing about any client. Pass it the decompressed wiki exports to compare their page titles with the inventory.
 
 ```sh
 python3 -I tools/check.py Gnutella2-20101023181035.xml g2.doxu.org-20231122-history.xml
