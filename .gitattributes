@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Licence texts are verbatim copies.
+LICENSES/*.txt -text -whitespace

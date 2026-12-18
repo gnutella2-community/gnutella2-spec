@@ -1,0 +1,8 @@
+# The site is a view of the Markdown files in this repository.
+title: Gnutella2 Protocol Reference
+description: A community reference for Gnutella2 interoperability. Working draft.
+theme: jekyll-theme-primer
+exclude:
+  - AGENTS.md
+  - CLAUDE.md
+  - node_modules

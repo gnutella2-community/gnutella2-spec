@@ -1,5 +1,75 @@
 # Gnutella2 Protocol Reference
 
-A community reference for Gnutella2 interoperability.
+A community reference for Gnutella2 (G2) interoperability. It records what the historical standard says, what clients do, and which questions are open.
 
-**Status: working draft.** The repository is being set up. Nothing here is reviewed yet.
+**Status.** Working draft. No page is reviewed yet and no client run is recorded.
+
+## What this project does
+
+The Gnutella2 standard was maintained on a wiki. The last edit in the known exports of that wiki dates from 2022, and its original hosts may not answer.
+
+This project has three jobs, and each can progress without the others.
+
+1. Preserve the sources: say which historical texts exist, where, and in which revision.
+2. Explain interoperability: describe what clients send and accept, with the evidence for each claim.
+3. Review compatible changes: give a proposal a place, a compatibility analysis and a test.
+
+The project claims no succession to the original authors and no authority over deployed clients. A page here binds nobody.
+
+## How to read a page
+
+Each page of the reference holds one of four kinds of text.
+
+| Kind of text | What it tells you | Where |
+|---|---|---|
+| Historical | What a source said, with its revision | [Source catalogue](sources.md), [root inventory](identifiers/packets.md), and the [framing example](specifications/framing.md) with its synthetic byte strings |
+| Descriptive | What a client does, with the evidence | None yet |
+| Proposed | A change under review | None yet |
+| Adopted | A requirement this project accepted, with its scope and its test | None yet |
+
+Two cautions apply to every page.
+
+- A name in a historical list shows that the wiki listed it. It does not show that a client supports it.
+- A description of one client under stated conditions is not a statement about the network.
+
+[Claims and evidence](evidence.md) explains the kinds of evidence that a claim can have.
+
+## Contents
+
+| Path | Holds |
+|---|---|
+| [`evidence.md`](evidence.md) | How a claim is stated and which kinds of evidence it can have |
+| [`sources.md`](sources.md) | The wiki revisions and the two wiki exports that the reference reads, with hashes and measured scope |
+| [`identifiers/packets.md`](identifiers/packets.md) | The 18 root packet names that the wiki lists |
+| [`specifications/framing.md`](specifications/framing.md) | A worked example: an empty ping and pong in two encodings, and one compound packet |
+| [`tests/framing.json`](tests/framing.json) | The five synthetic byte strings of the example, with their decoded trees |
+| [`tests/run.md`](tests/run.md) | The sheet for the first client run, still pending |
+| [`tools/`](tools/check.py) | The local checks |
+
+Directories for implementation profiles, proposals, decisions and the historical archive appear when they have content.
+
+## Checks
+
+The Python checks need Python 3.10 or later and no package. The Markdown check needs Node.js.
+
+```sh
+python3 -I tools/check.py
+python3 -I tools/check_docs.py
+npx --yes markdownlint-cli2@0.25.0
+```
+
+`tools/check.py` decodes the five fixtures, compares them with the framing page and checks the root inventory against the source catalogue. It makes no network connection and says nothing about any client. Pass it the decompressed wiki exports to compare their page titles with the inventory.
+
+```sh
+python3 -I tools/check.py Gnutella2-20101023181035.xml g2.doxu.org-20231122-history.xml
+```
+
+`tools/check_docs.py` checks the links and anchors between the pages. Continuous integration runs the same commands and builds the site.
+
+## Licences
+
+Pages are under CC BY 4.0, except those in `identifiers/` and `tests/`. Those two directories, registries and fixtures included, are under CC0 1.0. The scripts are under the MIT licence. Historical material keeps its own terms. [`LICENSES/README.md`](LICENSES/README.md) maps each path to its licence.
+
+## Taking part
+
+Read [Contributing](CONTRIBUTING.md) before you open a pull request. Report a weakness in a client or in the protocol privately, as the [security policy](SECURITY.md) describes, and never in an issue.
