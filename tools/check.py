@@ -1,14 +1,15 @@
-"""Check the five synthetic frames, the historical root inventory, the pages
-of names that the wiki lists in a hit, the vendor codes, the pages with a table
-of writers and the client commits that they and the pages under specifications/
-cite.
+"""Check the five synthetic frames, the word hash page and its vectors, the
+historical root inventory, the pages of names that the wiki lists in a hit, the
+vendor codes, the pages with a table of writers and the client commits that they
+and the pages under specifications/ cite.
 
 Run from any directory: python3 -I tools/check.py [export.xml ...]
 Each optional argument is a trusted, decompressed MediaWiki XML export. The
 check then compares its main-space titles with the inventory. With the 2023
 export, it also finds the first revisions on the pages of names that the wiki
 lists in a hit and on the uptime page, and checks that the wiki page QH2 does not
-hold the names that a page calls unlisted.
+hold the names that a page calls unlisted. It finds the revisions that the word
+hash page cites, with the multiplier in the section of each.
 """
 import json
 from pathlib import Path
@@ -22,6 +23,8 @@ ROOTS = set("CRAWLA CRAWLR HAW KHL KHLA KHLR LNI PI PO PUSH Q2 QA QH2 QHT QKA QK
 HIT_PAGES = {"file-in-hits": "/QH2/H", "host-offers-in-hits": "/QH2"}
 # Names that gtk-gnutella writes and that the wiki page QH2 does not list.
 GTKG_NAMES = ("/QH2/H/DN/P", "/QH2/gtkgV")
+# The bit counts that the vectors of the word hash page use.
+WORD_HASH_VECTOR_BITS = {10, 13, 16, 20}
 REVISION = r"(\d+) of (\d{4}-\d\d-\d\d)"
 
 
@@ -164,6 +167,43 @@ def examples():
         trees[key] = tree
     for name in ("PI", "PO"):
         check(trees["F2-" + name] == trees["F3-" + name], "equivalence")
+
+
+def word_hash(word, bits):
+    # The steps of specifications/word-hash.md, for lower-case ASCII words.
+    number = 0
+    for position, character in enumerate(word):
+        number ^= ord(character) << 8 * (position % 4)
+    product = number * 0x4F1BBCDC % 2**32
+    return number, product, product >> 32 - bits
+
+
+def word_hash_page():
+    page = (BASE / "specifications/word-hash.md").read_text(encoding="utf-8")
+    vectors = json.loads((BASE / "tests/word-hash.json").read_text(encoding="utf-8"))
+    check(vectors, "word hash vectors")
+    rows = []
+    for index, v in enumerate(vectors, 1):
+        key = f"word hash vector V{index}"
+        check(set(v) == {"id", "origin", "word", "bits", "number", "product", "result"} and v["id"] == f"V{index}", key)
+        check(v["origin"] == "synthetic", f"{key} origin")
+        check(re.fullmatch(r"(?=.*[a-z])[a-z0-9]+", v["word"]), f"{key} word")
+        check(type(v["bits"]) is int and v["bits"] in WORD_HASH_VECTOR_BITS, f"{key} bits")
+        number, product, result = word_hash(v["word"], v["bits"])
+        check(type(v["result"]) is int and (v["number"], v["product"], v["result"]) == (f"0x{number:08X}", f"0x{product:08X}", result), f"{key} value")
+        rows.append(f"| {v['id']} | `{v['word']}` | `{v['number']}` | `{v['product']}` | {v['bits']} | {v['result']} |")
+    check(len({(v["word"], v["bits"]) for v in vectors}) == len(vectors), "word hash vector repeated")
+    header = ["| ID | Word | After step 2 | After step 3 | *n* | Result |", "|---|---|---|---|---|---|"]
+    check([line for line in page.split("\n## Vectors\n")[-1].splitlines() if "|" in line] == header + rows, "word hash vectors differ from the page")
+    check(page.count("\n3. Multiply the number by `0x4F1BBCDC` and keep the low 32 bits of the product.\n") == 1, "word hash step 3")
+    first, last = sorted(source_revisions("WORDHASH"), key=int)
+    for claim in ("H1", "H2"):
+        evidence = rf"History\. WORDHASH, revisions {first} and {last}, section \*Word Hashing\*\."
+        check(len(re.findall(rf"^\| {claim} \| [^|\n]+ \| {evidence}[^|\n]* \|$", page, re.M)) == 1, f"word hash claim {claim}")
+    pins = client_pins()
+    for claim, key in (("S1", "GTKG"), ("S2", "GNUCDNA"), ("S3", "SHAREAZA")):
+        evidence = rf"Source\. {key}, commit `{pins[key]}`, `[^`|\s]+`, `[^`|\s]+`"
+        check(len(re.findall(rf"^\| {claim} \| [^|\n]+ \| {evidence}[^|\n]* \|$", page, re.M)) == 1, f"word hash claim {claim}")
 
 
 def client_pins():
@@ -325,7 +365,7 @@ def compare_first(ordered, names):
 
 
 def compare_histories(path, names, up):
-    found = histories(path, ("LNI", "QH2"))
+    found = histories(path, ("LNI", "QH2", "Query Hash Tables"))
     if found is None:
         print("first revisions not compared: this is not the 2023 export")
         return
@@ -341,6 +381,11 @@ def compare_histories(path, names, up):
         word = rf"(?<![a-zA-Z0-9]){path.rpartition('/')[2]}(?![a-zA-Z0-9])"
         check(not any(re.search(word, text) for _, _, text in found["QH2"]), f"the name of {path} is in the wiki page QH2")
         print(f"{path} not in the wiki page QH2")
+    sections = {(str(number), stamp[:10]): re.findall(r"(?ms)^== *Word Hashing *==$(.*?)(?=^==[^=]|\Z)", text) for stamp, number, text in found["Query Hash Tables"]}
+    for number, date in source_revisions("WORDHASH").items():
+        section = sections.get((number, date), [])
+        check(len(section) == 1 and re.search(r"\b0x4F1BBCDC\b", section[0]), f"WORDHASH revision {number}")
+    print("word hash: cited revisions found, with the multiplier")
 
 
 if __name__ == "__main__":
@@ -350,8 +395,9 @@ if __name__ == "__main__":
     codes = vendors()
     up = uptime()
     gtkg_names()
+    word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
         compare_histories(filename, names, up)

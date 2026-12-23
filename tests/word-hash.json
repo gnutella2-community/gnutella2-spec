@@ -1,0 +1,12 @@
+[
+  {"id":"V1","origin":"synthetic","word":"k","bits":10,"number":"0x0000006B","product":"0x1097EFF4","result":66},
+  {"id":"V2","origin":"synthetic","word":"q7","bits":13,"number":"0x00003771","product":"0xE0D1A11C","result":7194},
+  {"id":"V3","origin":"synthetic","word":"elm","bits":16,"number":"0x006D6C65","product":"0x534A52CC","result":21322},
+  {"id":"V4","origin":"synthetic","word":"moss","bits":20,"number":"0x73736F6D","product":"0x6086CDAC","result":395372},
+  {"id":"V5","origin":"synthetic","word":"lupin","bits":10,"number":"0x69707502","product":"0x27C805B8","result":159},
+  {"id":"V6","origin":"synthetic","word":"osprey","bits":13,"number":"0x72700A0A","product":"0xC4B5F898","result":6294},
+  {"id":"V7","origin":"synthetic","word":"2tangelo","bits":16,"number":"0x010D1155","product":"0x8EEC510C","result":36588},
+  {"id":"V8","origin":"synthetic","word":"woodlark9","bits":20,"number":"0x0F1D0E22","product":"0x4EEF1D38","result":323313},
+  {"id":"V9","origin":"synthetic","word":"quillworts","bits":13,"number":"0x1E067169","product":"0xE5E5923C","result":7356},
+  {"id":"V10","origin":"synthetic","word":"marshmarigold","bits":20,"number":"0x6D7C6B08","product":"0x375DDAE0","result":226781}
+]
