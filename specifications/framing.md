@@ -43,7 +43,7 @@ Between them, the inspected writers produce both forms under the stated conditio
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| P1 | The wiki describes a direct ping and its answer. | History. PI, revision 85126, and PO, revision 2889. |
+| P1 | The wiki describes a direct ping and its answer. | History. PI, revision 85126, sections *Sending* and *Receiving*, and PO, revision 2889, section *Sending*. |
 | P2 | On an established direct TCP connection, does a build send an empty ping, and in which form? In which form does the other build answer? | Run, for one pair of builds. The empty pings that [run 1](../tests/run-1.md) records were sent by Shareaza 2.7.11.10 as a hub, in form F3. The empty pongs it records were sent by gtk-gnutella 1.3.2 as a leaf, in form F2. Other builds, roles and directions are open. |
 
 A run can establish which form each endpoint actually emits for its role. Record the request and the response independently using the [run sheet](../tests/run.md). One exchange shows one endpoint sending a ping and the other answering. Scope conclusions to the observed builds, roles and conditions.
