@@ -15,6 +15,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | PI | [PI](https://g2.doxu.org/wiki/PI) | 85126 of 2014-01-15 |
 | PO | [PO](https://g2.doxu.org/wiki/PO) | 2889 of 2009-01-01 |
 | QH2 | [QH2](https://g2.doxu.org/wiki/QH2) | 1659 of 2005-03-20, 85129 of 2014-01-18, 85141 of 2014-02-09, 85142 of 2014-02-09, 85143 of 2014-02-09, 85144 of 2014-02-09 |
+| SOFTWARE | [Gnutella2-powered software](https://g2.doxu.org/wiki/Gnutella2-powered_software), the table in its section *Gnutella2 Clients* | 90 of 2005-04-03, 876 of 2005-04-05, 877 of 2005-08-29, 2861 of 2007-09-23, 2919 of 2009-01-01, 2939 of 2010-05-19, 2975 of 2012-06-20, 85154 of 2019-05-09 |
 | WORDHASH | [Query Hash Tables](https://g2.doxu.org/wiki/Query_Hash_Tables), its section *Word Hashing* | 6 of 2005-03-20, 85162 of 2022-10-18 |
 
 ## Specification draft of 2003
