@@ -2,7 +2,7 @@
 
 **Status.** Working description. The byte examples are synthetic. The source claims come from reading three clients at pinned commits on 18 December 2026. One client run is recorded, for one pair of builds in one pair of roles: see [P2](#p1-and-p2--what-to-observe).
 
-This page covers the packets `/PI` and `/PO` with an empty body, and one compound example. Each claim has an identifier that other pages cite as `framing#F2`. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) lists the historical pages and the client repositories.
+This page covers a ping, `/PI`, and a pong, `/PO`, with an empty body, and one compound example. Other pages cite a claim by the page name and its identifier: `framing#F2` is F2 below. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) lists the historical pages and the client repositories.
 
 ## F1 · Reading the historical description
 
@@ -37,7 +37,16 @@ Between them, the inspected writers produce both forms under the stated conditio
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| D1 | The cited readers derive the number of length octets from the control byte and accommodate both zero and one length octet in the inspected paths, for packets with the byte-order flag clear. The Shareaza observation covers child packets only. | Source, at the commits of E1 to E3. Reading. SHAREAZA `CG2Packet::ReadPacket` in `shareaza/G2Packet.cpp`, for a child packet. GTKG `g2_frame_recursive_deserialize` and `g2_frame_whole_length` in `src/core/g2/frame.c`. G2CD `check_control_byte_p` and `read_length_p` in `G2PacketSerializer.c`, reached through `g2_packet_extract_from_stream` and `g2_packet_decode`. |
+| D1 | For packets with the byte-order flag clear, the cited readers take the number of length octets from the control byte, and the inspected paths accommodate both zero and one length octet. The reading of Shareaza covers child packets only. | Source, at the commits of E1 to E3. Reading. SHAREAZA `CG2Packet::ReadPacket` in `shareaza/G2Packet.cpp`, for a child packet. GTKG `g2_frame_recursive_deserialize` and `g2_frame_whole_length` in `src/core/g2/frame.c`. G2CD `check_control_byte_p` and `read_length_p` in `G2PacketSerializer.c`, reached through `g2_packet_extract_from_stream` and `g2_packet_decode`. |
+
+## P1 and P2 · What to observe
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| P1 | The wiki describes a direct ping and its answer. | History. PI, revision 85126, and PO, revision 2889. |
+| P2 | On an established direct TCP connection, does a build send an empty ping, and in which form? In which form does the other build answer? | Run, for one pair of builds. The empty pings that [run 1](../tests/run-1.md) records were sent by Shareaza 2.7.11.10 as a hub, in form F3. The empty pongs it records were sent by gtk-gnutella 1.3.2 as a leaf, in form F2. Other builds, roles and directions are open. |
+
+A run can establish which form each endpoint actually emits for its role. Record the request and the response independently using the [run sheet](../tests/run.md). One exchange shows one endpoint sending a ping and the other answering. Scope conclusions to the observed builds, roles and conditions.
 
 ## F4 and E4 · A compound example
 
@@ -46,22 +55,13 @@ Between them, the inspected writers produce both forms under the stated conditio
 | F4 | `44 07 58 40 04 41 00 00 00 00` represents `/X` with one child `/X/A`. | Synthetic. The parent body spans seven bytes. The child has a one-byte name and four payload octets. It ends at the parent boundary. |
 | E4 | The three writers of E1 to E3 are expected to produce the F4 bytes for the same constructed tree, with the byte-order flag clear. | Inferred from the maintainer's reading of compound framing and termination rules. No writer has been run on this tree. F4 specifies one example, without requiring identical output from every encoder. |
 
-The seven bytes in the parent body contain the complete child. The four final zeros form the child's payload. The parent has no payload.
+The four final zeros are the child's payload. The parent has no payload.
 
 The path is `/X/A`. This notation follows FRAME. X and A are fixture names with no assigned semantics here. They are outside the [historical root inventory](../identifiers/packets.md). The four payload octets exercise the length field independently of the direct exchange.
 
-The [fixtures](../tests/framing.json) hold all five byte strings with their decoded trees. `tools/check.py` decodes them and checks both properties of F2 and F3. Its result describes the fixtures only.
-
-## P1 and P2 · What to observe
-
-| ID | Claim | Kind and evidence |
-|---|---|---|
-| P1 | The wiki describes a direct ping and its answer. | History. PI, revision 85126, and PO, revision 2889. |
-| P2 | Does the initiating build send an empty ping on an established direct TCP connection, and in which form? In which form does the responding build answer? | Run, for one pair of builds. The empty pings that [run 1](../tests/run-1.md) records were sent by Shareaza 2.7.11.10 as a hub, in form F3. The empty pongs it records were sent by gtk-gnutella 1.3.2 as a leaf, in form F2. Other builds, roles and directions are open. |
-
-A run can establish which form each endpoint actually emits for its role. Record the request and the response independently using the [run sheet](../tests/run.md). One exchange shows one endpoint sending a ping and the other answering. Scope conclusions to the observed builds, roles and conditions.
+The [fixtures](../tests/framing.json) hold all five byte strings with their decoded trees. `tools/check.py` decodes them and checks the length field of F2 and F3 and that both forms decode to the same tree. Its result describes the fixtures only.
 
 ## Open questions
 
-- Which form a client sends is known only for what run 1 records: one build of Shareaza as a hub sending pings, and one build of gtk-gnutella as a leaf sending pongs. No other build, role or direction has been run, and no build of g2cd.
-- E4 is a prediction. No writer has been run on the F4 tree.
+- Which form does a client send outside what run 1 records? P2 covers one pair of builds in one pair of roles. No other build, role or direction has been run, and no build of g2cd.
+- Do the three writers produce the F4 bytes? E4 is a prediction.

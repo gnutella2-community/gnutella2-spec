@@ -6,13 +6,19 @@ This page says what a contribution needs before review. Read the [security polic
 
 [Claims and evidence](evidence.md) defines a claim, the five kinds of evidence, how to cite a client's source and how to record a run. A pull request that adds a claim follows it.
 
-## Register identifiers by their full path
+## Register identifiers
+
+A registry is a Markdown page whose tables have fixed columns, which `tools/check.py` reads. A row records a listing in a historical source, a definition in a client's source, or a proposal. Support claims do not belong in a registry. A proposed name is a reservation for coordination and gives no exclusive right on the network.
+
+### Packet names
 
 The key of a packet is its full path, such as `/X/A`. The slash is a display separator. Names are case-sensitive. A name has one to eight characters, and the registry accepts ASCII letters and digits only. The pull request that registers the first name outside that set defines how to write it.
 
-A registry is a Markdown page whose tables have fixed columns, which `tools/check.py` reads. A row records where a name is listed or proposed. Support claims do not belong in a registry. A proposed name is a reservation for coordination and gives no exclusive right on the network.
+### Vendor codes
 
 The registry of vendor codes is [`identifiers/vendors.md`](identifiers/vendors.md). A row records one client's definition of a code at one commit, so a code can have more than one row. The registry accepts four ASCII capital letters or digits. The pull request that records the first code outside that set defines how to write it. Recording a code that a client's source already defines needs a pull request with evidence. Reserving a new one is an allocation.
+
+### Names of programs
 
 The names in [`identifiers/wiki-software.md`](identifiers/wiki-software.md) are names of programs, spelled as in the wiki. The rule for packet names does not apply to them.
 
@@ -39,7 +45,7 @@ No amount of observed traffic creates a requirement. Recording what clients alre
 
 Two forks that share the affected code count as one implementation.
 
-The project has no outside reviewer today. Until one takes part, no proposal passes the state Experimental. Descriptive work does not depend on one.
+The project has no outside reviewer today. Until one takes part, a proposal can reach the state Experimental but not the state Accepted. Descriptive work does not depend on one.
 
 ## Keep these out of the repository
 

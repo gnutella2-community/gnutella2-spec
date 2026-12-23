@@ -1,6 +1,6 @@
 # Historical root inventory
 
-A root packet is one that no other packet contains. Its name is written here with a leading slash. The two wiki templates list 18 root packet names. 17 of the names have a page of their own in both exports. `KHLR` is listed without a page. A row here records that the wiki lists the name. It makes no claim about client support.
+A root packet is one that no other packet contains. Its name is written here with a leading slash. The two wiki templates list 18 root packet names. 17 of the names have a page of their own in both exports. `KHLR` is listed without a page. A row here records that the wiki lists the name. It makes no claim about client support. The source is the wiki page of the packet for `/PI` and `/PO`, and the two templates for the other names.
 
 | Path | Page in both exports | Source |
 |---|---|---|

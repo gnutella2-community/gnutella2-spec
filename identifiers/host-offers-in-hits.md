@@ -4,6 +4,8 @@ In the wiki, `/QH2` is a query hit and `/QH2/H` describes one result in it (QH2,
 
 Each row gives a name by its full path. The slash only separates the names. Names are case-sensitive. A row records that the wiki lists the name. It makes no claim about client support.
 
+`/QH2/H/G` is on this page because it ties one result to a hit group, by the number of the group. `/QH2/HG` has the same number, and its child `/QH2/HG/SS` gives the state of the uploads for that group. A result without `/QH2/H/G` belongs to group zero (QH2, revision 1659).
+
 | Path | What it describes | First listed | First described | Source |
 |---|---|---|---|---|
 | /QH2/BH | Whether the host can be browsed | 85141 of 2014-02-09 | 85142 of 2014-02-09 | QH2 |
@@ -14,8 +16,6 @@ Each row gives a name by its full path. The slash only separates the names. Name
 | /QH2/PCH | Whether the host's user can be reached by private chat | 1659 of 2005-03-20 | 1659 of 2005-03-20 | QH2 |
 | /QH2/UPRO | A profile of the host's user | 1659 of 2005-03-20 | 1659 of 2005-03-20 | QH2 |
 | /QH2/UPRO/NICK | The nickname in that profile | 1659 of 2005-03-20 | 1659 of 2005-03-20 | QH2 |
-
-`/QH2/H/G` is on this page because it ties one result to a hit group. It gives the number of the group, `/QH2/HG` has the same number, and the child `/QH2/HG/SS` gives the state of the uploads for that group. A result without `/QH2/H/G` belongs to group zero (QH2, revision 1659).
 
 ## How to read the revisions
 

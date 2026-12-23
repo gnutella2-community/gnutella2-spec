@@ -4,7 +4,7 @@ This page says how the reference states a claim and which kinds of evidence a cl
 
 ## A page is a list of claims
 
-Give each claim a short identifier that is local to its page, such as `F2` on the framing page. Other pages cite it as `framing#F2`. State who acts, what is exchanged, the transport, the role, the preconditions and the known exceptions.
+Give each claim a short identifier that is local to its page, such as `F2` on the framing page. Other pages cite it as `framing#F2`. In a registry without such identifiers, the first cell of a row identifies it, with its source where two rows share that cell. State who acts, what is exchanged, the transport, the role, the preconditions and the known exceptions.
 
 Attach every piece of evidence that applies. The five kinds of evidence can coexist and can disagree. Keep a disagreement visible.
 
@@ -31,4 +31,4 @@ Name the repository, the full commit hash, the file and the symbol. Cite a symbo
 
 ## Recording a run
 
-Use released builds, so that anyone can repeat the run, in isolation from the public network. Fill in a copy of the run sheet, such as [`tests/run.md`](tests/run.md). Publish only the fields that the sheet asks for.
+Use released builds, so that anyone can repeat the run. Isolate the run from the public network. Fill in a copy of the run sheet, such as [`tests/run.md`](tests/run.md). Publish only the fields that the sheet asks for.
