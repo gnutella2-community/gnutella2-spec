@@ -1,12 +1,14 @@
 """Check the five synthetic frames, the historical root inventory, the pages
-about names in a hit, the vendor codes, the uptime page and the client commits
-that it and the pages under specifications/ cite.
+of names that the wiki lists in a hit, the vendor codes, the pages with a table
+of writers and the client commits that they and the pages under specifications/
+cite.
 
 Run from any directory: python3 -I tools/check.py [export.xml ...]
 Each optional argument is a trusted, decompressed MediaWiki XML export. The
 check then compares its main-space titles with the inventory. With the 2023
-export, it also finds the first revisions on the pages about names in a hit and
-on the uptime page.
+export, it also finds the first revisions on the pages of names that the wiki
+lists in a hit and on the uptime page, and checks that the wiki page QH2 does not
+hold the names that a page calls unlisted.
 """
 import json
 from pathlib import Path
@@ -16,8 +18,10 @@ import xml.etree.ElementTree as ET
 
 BASE = Path(__file__).resolve().parents[1]
 ROOTS = set("CRAWLA CRAWLR HAW KHL KHLA KHLR LNI PI PO PUSH Q2 QA QH2 QHT QKA QKR UPROC UPROD".split())
-# Each page about names in a hit, with the path that its rows start with.
+# Each page of names that the wiki lists in a hit, with the path that its rows start with.
 HIT_PAGES = {"file-in-hits": "/QH2/H", "host-offers-in-hits": "/QH2"}
+# Names that gtk-gnutella writes and that the wiki page QH2 does not list.
+GTKG_NAMES = ("/QH2/H/DN/P", "/QH2/gtkgV")
 REVISION = r"(\d+) of (\d{4}-\d\d-\d\d)"
 
 
@@ -206,10 +210,40 @@ def vendors():
     return len({code for code, _ in rows})
 
 
+def writer_table(slug, column, paths):
+    # The rows of a table of writers, as pairs of path and client. citations()
+    # checks that each commit is the pinned one.
+    page = (BASE / f"identifiers/{slug}.md").read_text(encoding="utf-8")
+    tables = re.findall(r"(?:^\|.*\n?)+", page, re.M)
+    check(len(tables) == 1, f"one {slug} table")
+    table = tables[0].splitlines()
+    check(len(table) == sum("|" in line for line in page.splitlines()), f"table row outside the {slug} table")
+    check(table[:2] == [f"| ID | Path | Source | Writer | {column} | Payload |", "|---|---|---|---|---|---|"], f"{slug} table header")
+    check(len(table) > 2, f"{slug} table is empty")
+    symbol = r"`[^`|\s][^`|]*`"
+    symbols = f"{symbol}, {symbol}(?: and {symbol})*"
+    writers = []
+    for index, row in enumerate(table[2:], 1):
+        match = re.fullmatch(rf"\| W{index} \| ({'|'.join(paths)}) \| ([A-Z0-9]+), commit `[0-9a-f]{{40}}` \| {symbols} \| {symbols} \| [^|\s][^|]* \|", row)
+        check(match, f"{slug} row W{index} syntax")
+        writers.append(match.groups())
+    check(writers == sorted(set(writers)), f"{slug} rows out of order or repeated")
+    check(set(re.findall(r"\bW\d+\b", page)) == {f"W{index}" for index in range(1, len(writers) + 1)}, f"{slug} claim without a row")
+    return page, writers
+
+
+def gtkg_names():
+    page, writers = writer_table("gtk-gnutella-in-hits", "Payload from", GTKG_NAMES)
+    check(writers == [(path, "GTKG") for path in GTKG_NAMES], "gtk-gnutella-in-hits names or client")
+    conditions = re.findall(r"^- \*\*Conditions of (W\d+)\.\*\* ", page, re.M)
+    check(conditions == [f"W{index}" for index in range(1, len(writers) + 1)], "gtk-gnutella-in-hits conditions")
+    absent = r"^- \*\*H1\.\*\* The page \*QH2\* does not list a child `gtkgV` of `/QH2`, or a child `P` of `/QH2/H/DN` \(source QH2, every revision in the 2023 export\)\.$"
+    check(len(re.findall(absent, page, re.M)) == 1, "gtk-gnutella-in-hits claim H1")
+
+
 def uptime():
-    # The revisions that the page gives for /LNI/UP, and the form of its table
-    # of writers. citations() checks that each commit is the pinned one.
-    page = (BASE / "identifiers/node-uptime.md").read_text(encoding="utf-8")
+    # The revisions that the page gives for /LNI/UP, and its table of writers.
+    page, _ = writer_table("node-uptime", "Encoder", ("/LNI/UP", "/QH2/UP"))
     first = []
     for claim, verb in (("H1", "lists"), ("H2", "describes")):
         found = re.findall(rf"^- \*\*{claim}\.\*\* The page \*LNI\* {verb} `/LNI/UP`.* \(source LNI, revision {REVISION}\)\.$", page, re.M)
@@ -224,20 +258,6 @@ def uptime():
     vendor = re.findall(r"^- \*\*V1\.\*\* .* \(source LNI, revision (\d+), section `/LNI/V`\)\.$", (BASE / "identifiers/vendors.md").read_text(encoding="utf-8"), re.M)
     check(len(vendor) == 1, "vendor claim V1")
     check({number for number, _ in first} | set(vendor) == set(catalogued), "LNI source revision that no page cites")
-    tables = re.findall(r"(?:^\|.*\n?)+", page, re.M)
-    check(len(tables) == 1, "one uptime table")
-    table = tables[0].splitlines()
-    check(len(table) == sum("|" in line for line in page.splitlines()), "table row outside the uptime table")
-    check(table[:2] == ["| ID | Path | Source | Writer | Encoder | Payload |", "|---|---|---|---|---|---|"], "uptime table header")
-    check(len(table) > 2, "uptime table is empty")
-    symbols = r"`[^`|]+`, `[^`|]+`(?: and `[^`|]+`)*"
-    writers = []
-    for index, row in enumerate(table[2:], 1):
-        match = re.fullmatch(rf"\| W{index} \| (/LNI/UP|/QH2/UP) \| ([A-Z0-9]+), commit `[0-9a-f]{{40}}` \| {symbols} \| {symbols} \| [^|\s][^|]* \|", row)
-        check(match, f"uptime row W{index} syntax")
-        writers.append(match.groups())
-    check(writers == sorted(set(writers)), "uptime rows out of order or repeated")
-    check(set(re.findall(r"\bW\d+\b", page)) == {f"W{index}" for index in range(1, len(writers) + 1)}, "uptime claim without a row")
     return tuple(first)
 
 
@@ -247,7 +267,7 @@ def citations():
     # names the claims whose commits it uses.
     pins = client_pins()
     count = 0
-    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/node-uptime.md"]:
+    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/gtk-gnutella-in-hits.md", BASE / "identifiers/node-uptime.md"]:
         for line in page.read_text(encoding="utf-8").splitlines():
             for token in re.findall(r"`([0-9a-fA-F]{7,})`", line) + re.findall(r"\bcommit\s+([^\s,.;]+)", line):
                 check(re.fullmatch(r"`?[0-9a-f]{40}`?", token), "abbreviated or uppercase commit")
@@ -313,12 +333,14 @@ def compare_histories(path, names, up):
     compare_first(found["QH2"], names)
     print("names in hits: first revisions found again")
     compare_first(found["LNI"], {"/LNI/UP": up})
+    print("uptime: first revisions found again")
     dated = {(str(number), stamp[:10]) for stamp, number, _ in found["LNI"]}
     check(set(source_revisions("LNI").items()) <= dated, "LNI source revision not in the export")
-    # A revision whose list cannot be read would prove no absence. Each one lists BUP.
-    check(all(find_name(text, "/QH2/BUP")[0] for _, _, text in found["QH2"]), "wiki page QH2 without a readable list")
-    check(not any(any(find_name(text, "/QH2/UP")) for _, _, text in found["QH2"]), "/QH2/UP is in the wiki page QH2")
-    print("uptime: first revisions found again, /QH2/UP not in the wiki page QH2")
+    # No revision holds the last name of the path as a word, in a list or elsewhere.
+    for path in ("/QH2/UP", *GTKG_NAMES):
+        word = rf"(?<![a-zA-Z0-9]){path.rpartition('/')[2]}(?![a-zA-Z0-9])"
+        check(not any(re.search(word, text) for _, _, text in found["QH2"]), f"the name of {path} is in the wiki page QH2")
+        print(f"{path} not in the wiki page QH2")
 
 
 if __name__ == "__main__":
@@ -327,8 +349,9 @@ if __name__ == "__main__":
     examples()
     codes = vendors()
     up = uptime()
+    gtkg_names()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
         compare_histories(filename, names, up)
