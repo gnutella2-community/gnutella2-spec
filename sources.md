@@ -10,9 +10,19 @@ The Gnutella2 wiki was published at `g2.trillinux.org` and later at `g2.doxu.org
 |---|---|---|
 | ROOTS | `Template:Root packet list` and `Template:Packets`. Each lists the same 18 names. | 2918 of 2009-01-29 and 2935 of 2009-02-07 |
 | FRAME | [Packet Structure](https://g2.doxu.org/wiki/Packet_Structure), in particular its sections on the namespace and on the control byte | 1636 of 2005-05-01 |
+| HANDSHAKE | [TCP Stream Connection and Handshaking](https://g2.doxu.org/wiki/TCP_Stream_Connection_and_Handshaking), its sections on the handshake and on its headers | 2883 of 2008-12-31 |
 | LNI | [LNI](https://g2.doxu.org/wiki/LNI), in particular its section on `/LNI/V` | 85146 of 2014-02-09 |
 | PI | [PI](https://g2.doxu.org/wiki/PI) | 85126 of 2014-01-15 |
 | PO | [PO](https://g2.doxu.org/wiki/PO) | 2889 of 2009-01-01 |
+
+## GWebCache documents
+
+This repository holds no copy of these documents.
+
+| Key | Document | Version |
+|---|---|---|
+| GWC2 | [Gnutella Web Caching System, Version 2 Specifications Client Developers' Guide](https://www.gnucleus.org/gwebcache/newgwc.html), Hauke Dämpfling | 1.9.4 of 2003-06-18, marked beta |
+| GWCWIKI | [GWC specs](https://shareaza.sourceforge.net/mediawiki/index.php?title=GWC_specs&oldid=11518), a page of the Shareaza wiki | Revision 11518 of 2016-01-10 |
 
 ## Wiki exports
 
