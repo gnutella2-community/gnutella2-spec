@@ -1,7 +1,8 @@
 """Check the five synthetic frames, the word hash page and its vectors, the
 historical root inventory, the pages of names that the wiki lists in a hit, the
-vendor codes, the pages with a table of writers and the client commits that they
-and the pages under specifications/ cite.
+programs that the wiki names, the vendor codes, the pages with a table of
+writers and the client commits that they and the pages under specifications/
+cite.
 
 Run from any directory: python3 -I tools/check.py [export.xml ...]
 Each optional argument is a trusted, decompressed MediaWiki XML export. The
@@ -9,7 +10,8 @@ check then compares its main-space titles with the inventory. With the 2023
 export, it also finds the first revisions on the pages of names that the wiki
 lists in a hit and on the uptime page, and checks that the wiki page QH2 does not
 hold the names that a page calls unlisted. It finds the revisions that the word
-hash page cites, with the multiplier in the section of each.
+hash page cites, with the multiplier in the section of each, and the names and
+the revisions of the programs that the wiki names.
 """
 import json
 from pathlib import Path
@@ -95,6 +97,45 @@ def hit_table(slug, prefix):
         names[path] = ((listed, listed_on), (described, described_on))
     check(list(names) == sorted(names), f"{slug} rows out of order")
     return names
+
+
+def software():
+    # The names in the table of the wiki page SOFTWARE, with the revision that
+    # first lists each and the one from which it is not listed, if any.
+    page = (BASE / "identifiers/wiki-software.md").read_text(encoding="utf-8")
+    table = [line for line in page.splitlines() if "|" in line]
+    check("\n".join(table) in page, "one wiki-software table")
+    check(page.count("(source SOFTWARE)") == 1, "wiki-software source")
+    check(table[:2] == ["| Name | First listed | Not listed from |", "|---|---|---|"], "wiki-software table header")
+    names = {}
+    for index, row in enumerate(table[2:], 1):
+        match = re.fullmatch(rf"\| ([A-Za-z0-9]+(?: [A-Za-z0-9]+)*) \| {REVISION} \|(?: {REVISION})? \|", row)
+        check(match, f"wiki-software row {index} syntax")
+        name, first, first_on, last, last_on = match.groups()
+        check(name not in names, f"wiki-software row {name} repeated")
+        check(last is None or first_on <= last_on and first != last, f"wiki-software row {name} revisions")
+        names[name] = [(first, first_on), (last, last_on) if last else None]
+    check(names and list(names) == sorted(names, key=str.lower), "wiki-software rows out of order")
+    cited = {entry for pair in names.values() for entry in pair if entry}
+    check(cited == set(source_revisions("SOFTWARE").items()), "wiki-software revisions differ from the SOFTWARE source row")
+    return names
+
+
+def table_names(text):
+    # The first cell of each table row: up to a line break, and the text of a link.
+    cells = re.findall(r"(?s)<tr[^>]*>\s*<td[^>]*>(.*?)</td>", text)
+    return {re.sub(r"^\[\S+ (.+)\]$", r"\1", cell.split("<br>")[0].strip()) for cell in cells}
+
+
+def compare_software(ordered, names):
+    revisions = [((str(number), stamp[:10]), table_names(text)) for stamp, number, text in ordered]
+    check(set().union(*(listed for _, listed in revisions)) == set(names), "wiki-software names differ from the export")
+    for name, expected in names.items():
+        present = [name in listed for _, listed in revisions]
+        first = present.index(True)
+        end = present.index(False, first) if False in present[first:] else None
+        check(True not in present[end:] if end else True, f"wiki-software row {name} listed again")
+        check([revisions[first][0], revisions[end][0] if end else None] == expected, f"wiki-software row {name}")
 
 
 def is_heading_of(title, path):
@@ -380,8 +421,8 @@ def compare_first(ordered, names):
             check(first == expected[index], f"{name} first {label} in {first}")
 
 
-def compare_histories(path, names, up):
-    found = histories(path, ("LNI", "QH2", "Query Hash Tables"))
+def compare_histories(path, names, up, programs):
+    found = histories(path, ("LNI", "QH2", "Query Hash Tables", "Gnutella2-powered software"))
     if found is None:
         print("first revisions not compared: this is not the 2023 export")
         return
@@ -402,11 +443,14 @@ def compare_histories(path, names, up):
         section = sections.get((number, date), [])
         check(len(section) == 1 and re.search(r"\b0x4F1BBCDC\b", section[0]), f"WORDHASH revision {number}")
     print("word hash: cited revisions found, with the multiplier")
+    compare_software(found["Gnutella2-powered software"], programs)
+    print("programs that the wiki names: revisions found again")
 
 
 if __name__ == "__main__":
     titles = inventory()
     names = hit_names()
+    programs = software()
     examples()
     codes = vendors()
     up = uptime()
@@ -414,7 +458,7 @@ if __name__ == "__main__":
     size_in_hits(names)
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
-        compare_histories(filename, names, up)
+        compare_histories(filename, names, up, programs)

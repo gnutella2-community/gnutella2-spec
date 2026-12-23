@@ -14,6 +14,8 @@ A registry is a Markdown page whose tables have fixed columns, which `tools/chec
 
 The registry of vendor codes is [`identifiers/vendors.md`](identifiers/vendors.md). A row records one client's definition of a code at one commit, so a code can have more than one row. The registry accepts four ASCII capital letters or digits. The pull request that records the first code outside that set defines how to write it. Recording a code that a client's source already defines needs a pull request with evidence. Reserving a new one is an allocation.
 
+The names in [`identifiers/wiki-software.md`](identifiers/wiki-software.md) are names of programs, spelled as in the wiki. The rule for packet names does not apply to them.
+
 ## Choose the review route
 
 | Change | Route |
