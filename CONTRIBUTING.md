@@ -10,7 +10,9 @@ This page says what a contribution needs before review. Read the [security polic
 
 The key of a packet is its full path, such as `/X/A`. The slash is a display separator. Names are case-sensitive. A name has one to eight characters, and the registry accepts ASCII letters and digits only. The pull request that registers the first name outside that set defines how to write it.
 
-A registry is one Markdown table with fixed columns, which `tools/check.py` reads. A row records where a name is listed or proposed. Support claims do not belong in a registry. A proposed name is a reservation for coordination and gives no exclusive right on the network.
+A registry is a Markdown page whose tables have fixed columns, which `tools/check.py` reads. A row records where a name is listed or proposed. Support claims do not belong in a registry. A proposed name is a reservation for coordination and gives no exclusive right on the network.
+
+The registry of vendor codes is [`identifiers/vendors.md`](identifiers/vendors.md). A row records one client's definition of a code at one commit, so a code can have more than one row. The registry accepts four ASCII capital letters or digits. The pull request that records the first code outside that set defines how to write it. Recording a code that a client's source already defines needs a pull request with evidence. Reserving a new one is an allocation.
 
 ## Choose the review route
 

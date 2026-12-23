@@ -40,7 +40,7 @@ python3 -I tools/check_docs.py
 npx --yes markdownlint-cli2@0.25.0
 ```
 
-- A change to a fixture, to the root inventory or to the framing page must keep `tools/check.py` passing. Run it once with the rule deliberately broken and see it fail before you rely on it.
+- A change to a fixture, to a registry, to the client table of `sources.md` or to the framing page must keep `tools/check.py` passing. Run it once with the rule deliberately broken and see it fail before you rely on it.
 - A count on a page must be true at the commit that lands it. `sources.md` gives the command that reproduces the export counts.
 - The scripts use the Python standard library only. Keep them that way.
 - GitHub Actions are pinned by commit hash, with the version in a comment.

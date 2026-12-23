@@ -1,0 +1,60 @@
+# Vendor codes
+
+A vendor code is a four-byte name that a client gives to itself. The wiki uses it in several places, and two of them matter here.
+
+- **V1.** The optional child packet `/LNI/V` carries the four-byte vendor code of the software that runs the sending node (source LNI, section `/LNI/V`).
+- **V2.** By convention, the name of a private packet type starts with the vendor code of its owner (source FRAME, section on the namespace).
+
+No list of codes was found in either wiki export. This page records the codes that G2 clients define as their own, as read from their source.
+
+## What a row says
+
+A row records one client's definition of a code at one commit. It says that the cited source defines the code as the client's own, and that the named function writes the `/LNI/V` child. The notes name the symbols between the two and the conditions.
+
+A row does not say that a release sent the code or that the network carries it. It gives nobody an exclusive right to a code, and two clients can define the same one. An absent code is not a free one.
+
+A code in this registry has four ASCII capital letters or digits.
+
+## Codes at the catalogued commits
+
+| Code | Source | Definition | Writer of `/LNI/V` |
+|---|---|---|---|
+| ENVY | ENVY, commit `7737356f8054643e56894302a60483b476532aa1` | `Envy/Envy.h`, `VENDOR_CODE` | `Envy/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
+| G2CD | G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041` | `G2MainServer.h`, `OWN_VENDOR_CODE` | `G2Packet.c`, `g2_packet_add_LNI` |
+| GDNA | GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7` | `GnuCore.cpp`, `CGnuCore::m_ClientCode` | `G2Protocol.cpp`, `CG2Protocol::Encode_LNI` |
+| GTKG | GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93` | `src/gtk-gnutella.h`, `GTA_VENDOR_CODE` | `src/core/g2/build.c`, `g2_build_lni` |
+| QAZA | QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815` | `Quazaa/quazaaglobals.cpp`, `CQuazaaGlobals::VENDOR_CODE` | `Quazaa/NetworkCore/g2node.cpp`, `CG2Node::sendLNI` |
+| QAZB | QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815` | `Quazaa/quazaaglobals.cpp`, `CQuazaaGlobals::VENDOR_CODE` | `Quazaa/NetworkCore/g2node.cpp`, `CG2Node::sendLNI` |
+| RAZI | SHAREAZA, commit `82d9562582bbec055311691d4fa8d960382b7e49` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
+| SHLN | SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166` | `src/appdefs.hpp`, `app::vendor` and `app::vid` | `src/g2tools.cpp`, `composeLni` |
+
+- **GDNA** is a default, set in the constructor `CGnuCore::CGnuCore`. GnucDNA is a library, and the application that uses it can set another code through `CDnaCore::SetClientCode` in `DnaCore.cpp`. `CG2Control::GetLocalNodeInfo` and `CG2Control::Send_LNI` in `G2Control.cpp` pass the code to the writer.
+- **GTKG** reaches the packet through `g2_build_add_vendor` in the same file as the writer.
+- **QAZA and QAZB** are one client. Quazaa defines `QAZB` when `QT_DEBUG` is defined, and `QAZA` otherwise.
+- **RAZI** does not tell one Shareaza fork from another. It replaced `RAZA` in SHAREAZA, commit `64541b5d565147fc01679c83368516fe9590668d` of 2017-10-03, `shareaza/Shareaza.h`, `VENDOR_CODE`. The repository inherited that commit. Another fork with the same history can define the same code.
+- **SHLN** depends on the byte order of the machine. `NodeImpl::tick` in `src/g2net/node_impl.cpp` passes `app::vid`, a 32-bit integer, to `composeLni`, which writes its bytes as they are in memory. *Inferred*: the four bytes read `SHLN` on a big-endian machine and `NLHS` on a little-endian one.
+
+## Codes at earlier commits
+
+At the catalogued commit of SHAREAZA, `VENDOR_CODE` is `RAZI`. These earlier commits of the same repository define another code.
+
+| Code | Source | Definition | Writer of `/LNI/V` |
+|---|---|---|---|
+| RAZA | SHAREAZA, commit `98c83e15dce821c5dca4a9e0c897080c5f0fed83` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
+| RAZB | SHAREAZA, commit `620ca9c5cb5d65d9452612a9aa44d80bf9edb077` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::SendLNI` |
+
+The commit cited for `RAZA` dates from 2013-10-28 and the one for `RAZB` from 2005-10-10. They are examples: the definition changed between the two codes more than once. At the commit cited for `RAZB`, the macro `SHAREAZA_VENDOR_A` in `shareaza/Packet.h` stands between the definition and the writer.
+
+## Before you choose a code
+
+To reserve a new code here, open a numbered proposal with a compatibility analysis. To record a code that a client's source already defines, open a pull request with the evidence.
+
+Look for the code in this page first, and then in the lists of known codes that three clients keep, read here at the catalogued commits. These lists are longer, and they also cover clients of other networks. This page does not copy them.
+
+- SHAREAZA: `Data/Vendors.xml`, the `vendor` elements
+- ENVY: `Data/Vendors.xml`, the `vendor` elements
+- GTKG: `src/lib/vendors.c`, `vendor_map`, with the code constants in `src/lib/vendors.h`
+
+The lists are not complete either. None of the three holds `G2CD`.
+
+The [source catalogue](../sources.md) identifies the clients and the wiki pages.

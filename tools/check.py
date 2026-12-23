@@ -1,5 +1,5 @@
-"""Check the five synthetic frames, the historical root inventory and the
-client commits that the pages under specifications/ cite.
+"""Check the five synthetic frames, the historical root inventory, the vendor
+codes and the client commits that the pages under specifications/ cite.
 
 Run from any directory: python3 -I tools/check.py [export.xml ...]
 Each optional argument is a trusted, decompressed MediaWiki XML export. The
@@ -88,15 +88,55 @@ def examples():
         check(trees["F2-" + name] == trees["F3-" + name], "equivalence")
 
 
-def citations():
-    # A commit is cited as "KEY, commit `<full hash>`", with the client key of
-    # the catalogue and the commit pinned for it. A source claim cites one or
-    # names the claims whose commits it uses.
+def client_pins():
     sources = (BASE / "sources.md").read_text(encoding="utf-8")
     table = sources.split("## Client source code")[1].split("\n## ")[0]
     rows = re.findall(r"^\| ([A-Z0-9]+) \| .*\| `([0-9a-f]{40})` of ", table, re.M)
     pins = dict(rows)
     check(pins and len(pins) == len(rows), "client source table")
+    return pins
+
+
+def vendors():
+    # A row of the first table is read at the commit pinned for its client, a
+    # row of the second at another commit of that client. Whether the commit
+    # holds the definition is for a reviewer: this script has no clone.
+    pins = client_pins()
+    page = (BASE / "identifiers/vendors.md").read_text(encoding="utf-8")
+    symbols = r"`[^`|]+`, `[^`|]+`(?: and `[^`|]+`)*"
+    rows, tabled = set(), 0
+    for heading, pinned in (("## Codes at the catalogued commits", True), ("## Codes at earlier commits", False)):
+        check(page.count(heading + "\n") == 1, "vendor section")
+        section = page.split(heading + "\n")[1].split("\n## ")[0]
+        tables = re.findall(r"(?:^\|.*\n?)+", section, re.M)
+        check(len(tables) == 1, "one vendor table in a section")
+        table = tables[0].splitlines()
+        check(table[:2] == ["| Code | Source | Definition | Writer of `/LNI/V` |", "|---|---|---|---|"], "vendor table header")
+        check(len(table) > 2, "vendor table is empty")
+        tabled += len(table)
+        listed = []
+        for row in table[2:]:
+            match = re.fullmatch(rf"\| ([A-Z0-9]{{4}}) \| ([A-Z0-9]+), commit `([0-9a-f]{{40}})` \| {symbols} \| {symbols} \|", row)
+            check(match, "vendor row syntax")
+            code, key, commit = match.groups()
+            check(key in pins, "vendor row without a catalogued client")
+            check((commit == pins[key]) == pinned, "vendor row in the wrong table for its commit")
+            listed.append((code, key))
+        check(listed == sorted(listed), "vendor rows out of order")
+        check(len(set(listed)) == len(listed) and not rows & set(listed), "duplicate vendor row")
+        rows |= set(listed)
+    check(tabled == sum("|" in line for line in page.splitlines()), "table row outside the vendor tables")
+    cited = re.findall(r"\b([A-Z0-9]+), commit `[0-9a-f]{40}`", page)
+    check(len(cited) == len(re.findall(r"\bcommit `", page)) == len(re.findall(r"[0-9a-f]{12,}", page)), "vendor citation form")
+    check(set(cited) <= set(pins), "vendor citation without a catalogued client")
+    return len({code for code, _ in rows})
+
+
+def citations():
+    # A commit is cited as "KEY, commit `<full hash>`", with the client key of
+    # the catalogue and the commit pinned for it. A source claim cites one or
+    # names the claims whose commits it uses.
+    pins = client_pins()
     count = 0
     for page in sorted((BASE / "specifications").rglob("*.md")):
         for line in page.read_text(encoding="utf-8").splitlines():
@@ -132,7 +172,8 @@ def compare(path, expected):
 if __name__ == "__main__":
     titles = inventory()
     examples()
+    codes = vendors()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, 5 synthetic vectors, 2 equivalent pairs, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
