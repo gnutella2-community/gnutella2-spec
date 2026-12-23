@@ -11,7 +11,7 @@ The table maps each path to a licence, unless a file states its own.
 
 ## Historical material
 
-The Gnutella2 wiki states the GNU Free Documentation License 1.2 in its 2023 site metadata. This repository holds no wiki text today. When it does, that text keeps its own terms and notices, in a directory of its own, and is never relicensed.
+The Gnutella2 wiki states the GNU Free Documentation License 1.2 in its 2023 site metadata. Many of its pages overlap with an earlier draft that states no licence: see the [wiki catalogue](../archive/wiki.md#rights). This repository holds no wiki text. If it ever does, that text keeps its own terms and notices, in a directory of its own, and is never relicensed.
 
 ## Attribution
 

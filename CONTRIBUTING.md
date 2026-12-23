@@ -43,7 +43,7 @@ The project has no outside reviewer today. Until one takes part, no proposal pas
 
 - The input or the steps that reach a weakness, fixed or not. See the [security policy](SECURITY.md).
 - Raw captures, peer addresses, GUIDs, user content and anything else that identifies a peer or a user.
-- The wiki exports and extracts of wiki text, until their rights and their editors' privacy are reviewed.
+- The wiki exports, the draft of 2003 and extracts of either text. The [wiki catalogue](archive/wiki.md#rights) gives the reason.
 - Addresses of wiki editors.
 - Code copied from a client.
 
