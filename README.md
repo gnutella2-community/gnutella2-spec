@@ -22,8 +22,8 @@ Each page of the reference holds one of four kinds of text.
 
 | Kind of text | What it tells you | Where |
 |---|---|---|
-| Historical | What a source said, with its revision | [Source catalogue](sources.md), [root inventory](identifiers/packets.md), and the historical claims of the [framing page](specifications/framing.md) |
-| Descriptive | What a client does, with the evidence | The [framing page](specifications/framing.md): what three clients' writers and readers do with an empty packet, read from their source. The [vendor codes](identifiers/vendors.md): the code that each client defines as its own |
+| Historical | What a source said, with its revision | [Source catalogue](sources.md), [root inventory](identifiers/packets.md), and the historical claims of the [framing page](specifications/framing.md) and of the [GWebCache page](specifications/gwebcache.md) |
+| Descriptive | What a client does, with the evidence | The [framing page](specifications/framing.md): what three clients' writers and readers do with an empty packet, read from their source. The [vendor codes](identifiers/vendors.md): the code that each client defines as its own. The [GWebCache page](specifications/gwebcache.md): what seven clients ask a cache for, and what five of them read in the answer |
 | Proposed | A change under review | None yet |
 | Adopted | A requirement this project accepted, with its scope and its test | None yet |
 
@@ -39,10 +39,11 @@ Two cautions apply to every page.
 | Path | Holds |
 |---|---|
 | [`evidence.md`](evidence.md) | How a claim is stated and which kinds of evidence it can have |
-| [`sources.md`](sources.md) | The wiki revisions and the two wiki exports that the reference reads, with hashes and measured scope |
+| [`sources.md`](sources.md) | The wiki revisions, the GWebCache documents and the two wiki exports that the reference reads, with hashes and measured scope |
 | [`identifiers/packets.md`](identifiers/packets.md) | The 18 root packet names that the wiki lists |
 | [`identifiers/vendors.md`](identifiers/vendors.md) | The vendor codes that seven clients define as their own, with the source of each |
 | [`specifications/framing.md`](specifications/framing.md) | An empty ping and pong in two forms, what three clients' writers and readers do with them, and one compound packet |
+| [`specifications/gwebcache.md`](specifications/gwebcache.md) | How a client finds hubs through a GWebCache: the request, the lines of the answer, and the boundary with the G2 handshake |
 | [`tests/framing.json`](tests/framing.json) | The five synthetic byte strings of the example, with their decoded trees |
 | [`tests/run.md`](tests/run.md) | The blank sheet for a client run |
 | [`tests/run-1.md`](tests/run-1.md) | Run 1, a direct TCP exchange between Shareaza and gtk-gnutella |
@@ -60,7 +61,7 @@ python3 -I tools/check_docs.py
 npx --yes markdownlint-cli2@0.25.0
 ```
 
-`tools/check.py` decodes the five fixtures and compares them with the framing page. It checks that each source claim there names a client of the source catalogue and cites no commit other than the one pinned for it, and it checks the root inventory against the source catalogue. In the vendor codes it checks the form of the tables, the client keys, and that a row of the first table cites the pinned commit. A reviewer checks the definitions and the earlier commits against the client's source. The script makes no network connection and says nothing about any client. Pass it the decompressed wiki exports to compare their page titles with the inventory.
+`tools/check.py` decodes the five fixtures and compares them with the framing page. In the source rows under `specifications/` it checks the client keys and the pinned commits, and it checks the root inventory against the source catalogue. In the vendor codes it checks the form of the tables, the client keys, and that a row of the first table cites the pinned commit. A reviewer checks the definitions and the earlier commits against the client's source. The script makes no network connection and says nothing about any client. Pass it the decompressed wiki exports to compare their page titles with the inventory.
 
 ```sh
 python3 -I tools/check.py Gnutella2-20101023181035.xml g2.doxu.org-20231122-history.xml

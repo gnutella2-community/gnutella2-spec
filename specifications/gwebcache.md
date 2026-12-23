@@ -1,0 +1,77 @@
+# Finding hubs through a GWebCache
+
+**Status.** Working description. The source claims come from reading seven clients at pinned commits on 23 December 2026. No run is recorded.
+
+A GWebCache is an HTTP service that keeps two lists: addresses of nodes and addresses of other caches. A client that seeks hubs can ask one for candidate addresses. This page covers three things: how a request selects Gnutella2, which lines of the answer carry candidates, and where the cache's part ends and the G2 handshake begins.
+
+It does not specify GWebCache. This page cites two documents that describe the interface: a developers' guide, GWC2, and a page of the Shareaza wiki, GWCWIKI. The [source catalogue](../sources.md) lists both. Other ways to find hubs are outside this page. [Claims and evidence](../evidence.md) defines the kinds of evidence.
+
+## H1 to H6 · What the documents say
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| H1 | A client sends an HTTP GET request with its parameters in the query. `get=1` asks for the stored nodes and caches. The answer can hold either kind or both. | History. GWC2, version 1.9.4, Steps 2, 3 and 5. |
+| H2 | The parameter `net` names a network. The guide's two example requests use `net=shareaza`. A cache that does not serve the network adds a line that says so, and it can return a cache that does. | History. GWC2, version 1.9.4, section *Extras: Using the "Network" Parameter*. |
+| H3 | For Gnutella2 the wiki page gives `net=gnutella2`. | History. GWCWIKI, revision 11518, section *Specification 2*. |
+| H4 | The guide's parameter `client` holds four uppercase letters that identify the client, then a version of at most 16 characters. The wiki page has a parameter `version` beside `client`. | History. GWC2, version 1.9.4, Step 2. GWCWIKI, revision 11518, section *Specification 2*. |
+| H5 | Each line of an answer starts with a letter, and vertical bars separate its fields. An `H` line and a `U` line hold an address and an age, which is the number of seconds since the address was submitted. A client should allow further fields and other lines of the same form. | History. GWC2, version 1.9.4, Step 3. |
+| H6 | The pong line can also name the networks that the cache serves, joined by hyphens. The parameter `support` asks for details of the cache, and the page's example answer is a support line for `gnutella2`. | History. GWCWIKI, revision 11518, sections *Specification 2* for the pong line and *Specification 2.1* for the support line. |
+
+The lines have these layouts. The first four are in GWC2, and the last two are in GWCWIKI.
+
+```text
+H|address:port|age
+U|address of a cache|age
+I|pong|name and version of the cache
+I|net-not-supported
+I|pong|name and version of the cache|networks
+I|support|network
+```
+
+H2 and H3 give two names. No source read here says that `shareaza` and `gnutella2` name the same network for a cache.
+
+## R1 to R7 · What the clients request
+
+All seven inspected request paths send `get=1`. Six set `net=gnutella2`. GNUCDNA uses that value unless the application that embeds it supplies another (R6). None of the paths sets `net=shareaza`. The table gives the other parameters of a request for hubs, without the value of the version.
+
+| ID | Other parameters | Kind and evidence |
+|---|---|---|
+| R1 | `hostfile=1`, `ping=1`, `pv=4`, `client=RAZI` with the version appended, and `getleaves=1`, `getnetworks=1`, `getclusters=0`, `getvendors=1`, `getuptime=1`. A request for caches has `urlfile=1` in place of `hostfile=1`. | Source. SHAREAZA, commit `82d9562582bbec055311691d4fa8d960382b7e49`, `shareaza/DiscoveryServices.cpp`, `CDiscoveryServices::RunWebCacheGet`. Sending, when the query is for G2. |
+| R2 | As R1, with `client=ENVY`. | Source. ENVY, commit `7737356f8054643e56894302a60483b476532aa1`, `Envy/DiscoveryServices.cpp`, `CDiscoveryServices::RunWebCacheGet`. Sending, when the query is for G2. |
+| R3 | `client=GTKG` with the version appended. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/gwc.c`, `gwc_get_hosts` and `CLIENT_INFO`. Sending. |
+| R4 | `hostfile=1`, `client=G2CD`, `version`, `ping=1`. | Source. G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041`, `G2KHL.c`, `HTTP_GET_PARAM` in a build with libcurl and `HTTP_REQ_MID` in a build without it. Sending. |
+| R5 | `ping=1`, `client=QAZA`, `version`. A build that defines `QT_DEBUG` has `client=QAZB`. | Source. QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/Discovery/gwc.cpp`, `CGWC::doQuery`, and `Quazaa/quazaaglobals.cpp`, `CQuazaaGlobals::VENDOR_CODE`. Sending. |
+| R6 | `client=GDNA`, `version`. The network and the vendor code are defaults. The embedding application can replace them through `CDnaPrefs::SetNetworkName` in `DnaPrefs.cpp` and `CDnaCore::SetClientCode` in `DnaCore.cpp`. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Control.cpp`, `CG2Control::TryConnect`, and `GnuCache.cpp`, `CGnuCache::WebCacheGetRequest`, `WebCacheWorker` and `CGnuCache::WebCacheDoRequest`. Sending. |
+| R7 | `support=1`, `client=SHLN`, `version`. | Source. SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/g2net/discovery.cpp`, `Discovery::tick`. Sending. |
+
+Two consequences follow for a cache.
+
+- **The parameter `client` has two forms.** R1 to R3 append the version to the vendor code, as GWC2 describes. R4 to R7 send the vendor code alone and the version in a parameter of its own, as GWCWIKI describes. In both forms the first four characters are the [vendor code](../identifiers/vendors.md).
+- **`hostfile=1` is not always present.** R3, R5, R6 and R7 send `get=1` without `hostfile=1` or `urlfile=1`.
+
+## A1 to A5 · What the clients read in the answer
+
+This table covers GTKG, G2CD, QUAZAA, GNUCDNA and SHARELIN.
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| A1 | Reads the address and port of an `H` line and passes over its age. Reads the address of a `U` line only when another vertical bar follows it, as before an age. Passes over `I` lines. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/gwc.c`, `gwc_host_line`. Reading. |
+| A2 | Reads the address and port of an `H` line, and its age when present. Reads the address of a `U` line. In an `I` line it reads the number that follows the fields `access` and `period`. | Source. G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041`, `G2KHL.c`, `gwc_handle_line`. Reading. |
+| A3 | Reads the address and port of an `H` line and the address of a `U` line. Looks for `gnutella2` among the networks of a pong line. | Source. QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/Discovery/gwc.cpp`, `CGWC::requestCompleted`. Reading. |
+| A4 | Reads the address and port of an `H` line and the address of a `U` line. Also reads the older form, one address per line without a letter. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `GnuCache.cpp`, `CGnuCache::WebCacheParseResponse`. Reading. |
+| A5 | Uses the addresses of the `H` and `U` lines only if the answer also has a support line for `gnutella2`, in any position. | Source. SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/g2net/discovery.cpp`, `Discovery::HandleGwcReply`. Reading. |
+
+All five accept the letter that starts a line in upper and lower case. SHARELIN asks for the support line with `support=1` (R7). A cache that answers without that line gives SHARELIN no hub (A5).
+
+## B1 and B2 · Where the cache's part ends
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| B1 | After a TCP connection opens, a successful handshake has three header blocks. The two nodes agree on `application/x-gnutella2` in both directions through `Accept` and `Content-Type`, and `X-Hub` declares the role of its sender. An error can take the place of the last two blocks. | History. HANDSHAKE, revision 2883, sections *Handshaking* and *Headers*. |
+| B2 | An `H` line supplies a candidate address. It does not establish that the node is reachable now, or which protocol and role it will negotiate. | Inferred from H5 and B1. An `H` line in the layout of GWC2 holds an address, a port and an age. None of them states a role. |
+
+## Open questions
+
+- Does any cache treat `net=shareaza` and `net=gnutella2` as the same network?
+- What do caches in use answer when `net` is missing?
+- How does a hub announce itself to a cache? This page covers requests for hubs only.
