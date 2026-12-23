@@ -11,7 +11,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | ROOTS | `Template:Root packet list` and `Template:Packets`. Each lists the same 18 names. | 2918 of 2009-01-29 and 2935 of 2009-02-07 |
 | FRAME | [Packet Structure](https://g2.doxu.org/wiki/Packet_Structure), in particular its sections on the namespace and on the control byte | 1636 of 2005-05-01 |
 | HANDSHAKE | [TCP Stream Connection and Handshaking](https://g2.doxu.org/wiki/TCP_Stream_Connection_and_Handshaking), its sections on the handshake and on its headers | 2883 of 2008-12-31 |
-| LNI | [LNI](https://g2.doxu.org/wiki/LNI), in particular its section on `/LNI/V` | 85146 of 2014-02-09 |
+| LNI | [LNI](https://g2.doxu.org/wiki/LNI), in particular its sections on `/LNI/UP` and `/LNI/V` | 2893 of 2009-01-18, 85127 of 2014-01-18, 85146 of 2014-02-09 |
 | PI | [PI](https://g2.doxu.org/wiki/PI) | 85126 of 2014-01-15 |
 | PO | [PO](https://g2.doxu.org/wiki/PO) | 2889 of 2009-01-01 |
 | QH2 | [QH2](https://g2.doxu.org/wiki/QH2) | 1659 of 2005-03-20, 85129 of 2014-01-18, 85141 of 2014-02-09, 85142 of 2014-02-09, 85143 of 2014-02-09, 85144 of 2014-02-09 |

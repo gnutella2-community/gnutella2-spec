@@ -2,7 +2,7 @@
 
 A vendor code is a four-byte name that a client gives to itself. The wiki uses it in several places, and two of them matter here.
 
-- **V1.** The optional child packet `/LNI/V` carries the four-byte vendor code of the software that runs the sending node (source LNI, section `/LNI/V`).
+- **V1.** The optional child packet `/LNI/V` carries the four-byte vendor code of the software that runs the sending node (source LNI, revision 85146, section `/LNI/V`).
 - **V2.** By convention, the name of a private packet type starts with the vendor code of its owner (source FRAME, section on the namespace).
 
 No list of codes was found in either wiki export. This page records the codes that G2 clients define as their own, as read from their source.

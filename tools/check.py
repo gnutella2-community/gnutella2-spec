@@ -1,11 +1,12 @@
 """Check the five synthetic frames, the historical root inventory, the pages
-about names in a hit, the vendor codes and the client commits that the pages
-under specifications/ cite.
+about names in a hit, the vendor codes, the uptime page and the client commits
+that it and the pages under specifications/ cite.
 
 Run from any directory: python3 -I tools/check.py [export.xml ...]
 Each optional argument is a trusted, decompressed MediaWiki XML export. The
 check then compares its main-space titles with the inventory. With the 2023
-export, it also finds the first revisions on the pages about names in a hit.
+export, it also finds the first revisions on the pages about names in a hit and
+on the uptime page.
 """
 import json
 from pathlib import Path
@@ -46,15 +47,20 @@ def inventory():
     return present
 
 
-def hit_names():
+def source_revisions(key):
     sources = (BASE / "sources.md").read_text(encoding="utf-8")
     cited = sources.split("## Historical wiki pages")[1].split("\n## ")[0]
-    source = re.findall(r"^\| QH2 \| [^|\n]+ \| ([^|\n]+) \|$", cited, re.M)
-    check(len(source) == 1, "QH2 source row")
+    source = re.findall(rf"^\| {key} \| [^|\n]+ \| ([^|\n]+) \|$", cited, re.M)
+    check(len(source) == 1, f"{key} source row")
     entries = [re.fullmatch(REVISION, entry) for entry in source[0].split(", ")]
-    check(all(entries), "QH2 source revision syntax")
+    check(all(entries), f"{key} source revision syntax")
     catalogued = dict(entry.groups() for entry in entries)
-    check(len(catalogued) == len(entries), "duplicate QH2 source revision")
+    check(len(catalogued) == len(entries), f"duplicate {key} source revision")
+    return catalogued
+
+
+def hit_names():
+    catalogued = source_revisions("QH2")
     names = {}
     for slug, prefix in HIT_PAGES.items():
         rows = hit_table(slug, prefix)
@@ -88,9 +94,9 @@ def is_heading_of(title, path):
     return bool(re.match(rf"/?{re.escape(path[1:])}(?![\w/])", title))
 
 
-def find_hit_name(text, path):
-    # Whether a revision of the wiki page lists a path, and describes it. This
-    # knows the forms that the page uses: a "Children" list with the name or the
+def find_name(text, path):
+    # Whether a revision of a wiki page lists a path, and describes it. This
+    # knows the forms that the pages use: a "Children" list with the name or the
     # full path, a section headed by the path, and the sentence "The NAME child
     # ..." below the list.
     parent, _, name = path.rpartition("/")
@@ -104,7 +110,7 @@ def find_hit_name(text, path):
             depth = len(marks)
         described |= is_heading_of(title, path)
         if depth is not None and len(marks) == depth + 1 and title == "Children":
-            listed |= bool(re.search(rf"^\* *(?:{path}|{name}) - ", body, re.M))
+            listed |= bool(re.search(rf"^\* *(?:{path}|{name})(?: - |[ \t]*$)", body, re.M))
             described |= bool(re.search(rf"^The ''{name}'' child \w", body, re.M))
     return listed, described
 
@@ -200,13 +206,48 @@ def vendors():
     return len({code for code, _ in rows})
 
 
+def uptime():
+    # The revisions that the page gives for /LNI/UP, and the form of its table
+    # of writers. citations() checks that each commit is the pinned one.
+    page = (BASE / "identifiers/node-uptime.md").read_text(encoding="utf-8")
+    first = []
+    for claim, verb in (("H1", "lists"), ("H2", "describes")):
+        found = re.findall(rf"^- \*\*{claim}\.\*\* The page \*LNI\* {verb} `/LNI/UP`.* \(source LNI, revision {REVISION}\)\.$", page, re.M)
+        check(len(found) == 1, f"uptime claim {claim}")
+        first += found
+    check(first[0][1] <= first[1][1], "uptime described before it is listed")
+    check(len(re.findall(r"\brevision \d", page)) == len(first), "uptime revision outside its claim")
+    absent = r"^- \*\*H3\.\*\* The page \*QH2\* does not list a child `UP` of `/QH2` \(source QH2, every revision in the 2023 export\)\.$"
+    check(len(re.findall(absent, page, re.M)) == 1, "uptime claim H3")
+    catalogued = source_revisions("LNI")
+    check(set(first) <= set(catalogued.items()), "uptime revision not in the LNI source row")
+    vendor = re.findall(r"^- \*\*V1\.\*\* .* \(source LNI, revision (\d+), section `/LNI/V`\)\.$", (BASE / "identifiers/vendors.md").read_text(encoding="utf-8"), re.M)
+    check(len(vendor) == 1, "vendor claim V1")
+    check({number for number, _ in first} | set(vendor) == set(catalogued), "LNI source revision that no page cites")
+    tables = re.findall(r"(?:^\|.*\n?)+", page, re.M)
+    check(len(tables) == 1, "one uptime table")
+    table = tables[0].splitlines()
+    check(len(table) == sum("|" in line for line in page.splitlines()), "table row outside the uptime table")
+    check(table[:2] == ["| ID | Path | Source | Writer | Encoder | Payload |", "|---|---|---|---|---|---|"], "uptime table header")
+    check(len(table) > 2, "uptime table is empty")
+    symbols = r"`[^`|]+`, `[^`|]+`(?: and `[^`|]+`)*"
+    writers = []
+    for index, row in enumerate(table[2:], 1):
+        match = re.fullmatch(rf"\| W{index} \| (/LNI/UP|/QH2/UP) \| ([A-Z0-9]+), commit `[0-9a-f]{{40}}` \| {symbols} \| {symbols} \| [^|\s][^|]* \|", row)
+        check(match, f"uptime row W{index} syntax")
+        writers.append(match.groups())
+    check(writers == sorted(set(writers)), "uptime rows out of order or repeated")
+    check(set(re.findall(r"\bW\d+\b", page)) == {f"W{index}" for index in range(1, len(writers) + 1)}, "uptime claim without a row")
+    return tuple(first)
+
+
 def citations():
     # A commit is cited as "KEY, commit `<full hash>`", with the client key of
     # the catalogue and the commit pinned for it. A source claim cites one or
     # names the claims whose commits it uses.
     pins = client_pins()
     count = 0
-    for page in sorted((BASE / "specifications").rglob("*.md")):
+    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/node-uptime.md"]:
         for line in page.read_text(encoding="utf-8").splitlines():
             for token in re.findall(r"`([0-9a-fA-F]{7,})`", line) + re.findall(r"\bcommit\s+([^\s,.;]+)", line):
                 check(re.fullmatch(r"`?[0-9a-f]{40}`?", token), "abbreviated or uppercase commit")
@@ -237,27 +278,47 @@ def compare(path, expected):
     check(found == expected, "XML title set differs from inventory")
 
 
-def compare_hit_names(path, names):
-    revisions = {}
+def histories(path, titles):
+    # The revisions of each page in time order, from the 2023 export only.
+    revisions = {title: {} for title in titles}
     namespaced = False
     for _, page in ET.iterparse(path, events=("end",)):
         if page.tag.split("}")[-1] != "page":
             continue
-        if page.findtext("{*}title") == "QH2":
+        title = page.findtext("{*}title")
+        if title in revisions:
             # Only the 2023 export gives a page its namespace.
             namespaced |= page.find("{*}ns") is not None
             for rev in page.findall("{*}revision"):
-                revisions[rev.findtext("{*}id")] = (rev.findtext("{*}timestamp"), rev.findtext("{*}text") or "")
+                revisions[title][rev.findtext("{*}id")] = (rev.findtext("{*}timestamp"), rev.findtext("{*}text") or "")
         page.clear()
     if not namespaced:
-        print("names in hits not compared: this is not the 2023 export")
-        return
-    ordered = sorted((stamp, int(number), text) for number, (stamp, text) in revisions.items())
+        return None
+    return {title: sorted((stamp, int(number), text) for number, (stamp, text) in found.items()) for title, found in revisions.items()}
+
+
+def compare_first(ordered, names):
     for name, expected in names.items():
         for index, label in enumerate(("listed", "described")):
-            first = next(((str(number), stamp[:10]) for stamp, number, text in ordered if find_hit_name(text, name)[index]), None)
+            first = next(((str(number), stamp[:10]) for stamp, number, text in ordered if find_name(text, name)[index]), None)
             check(first == expected[index], f"{name} first {label} in {first}")
+
+
+def compare_histories(path, names, up):
+    found = histories(path, ("LNI", "QH2"))
+    if found is None:
+        print("first revisions not compared: this is not the 2023 export")
+        return
+    check(all(found.values()), "wiki page missing from the export")
+    compare_first(found["QH2"], names)
     print("names in hits: first revisions found again")
+    compare_first(found["LNI"], {"/LNI/UP": up})
+    dated = {(str(number), stamp[:10]) for stamp, number, _ in found["LNI"]}
+    check(set(source_revisions("LNI").items()) <= dated, "LNI source revision not in the export")
+    # A revision whose list cannot be read would prove no absence. Each one lists BUP.
+    check(all(find_name(text, "/QH2/BUP")[0] for _, _, text in found["QH2"]), "wiki page QH2 without a readable list")
+    check(not any(any(find_name(text, "/QH2/UP")) for _, _, text in found["QH2"]), "/QH2/UP is in the wiki page QH2")
+    print("uptime: first revisions found again, /QH2/UP not in the wiki page QH2")
 
 
 if __name__ == "__main__":
@@ -265,8 +326,9 @@ if __name__ == "__main__":
     names = hit_names()
     examples()
     codes = vendors()
+    up = uptime()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
-        compare_hit_names(filename, names)
+        compare_histories(filename, names, up)
