@@ -281,6 +281,22 @@ def gtkg_names():
     check(len(re.findall(absent, page, re.M)) == 1, "gtk-gnutella-in-hits claim H1")
 
 
+def size_in_hits(names):
+    page, writers = writer_table("size-in-hits", "Encoder", ("/QH2/H/DN", "/QH2/H/SZ"))
+    check(writers == [(path, key) for path in ("/QH2/H/DN", "/QH2/H/SZ") for key in ("GNUCDNA", "GTKG")], "size-in-hits names or clients")
+    # Each claim names its children and cites the revision that first describes them.
+    claims = {"H1": ["DN"], "H2": ["SZ", "DN"], "H3": ["SZ"]}
+    check(re.findall(r"\*\*(H\d+)\.\*\*", page) == list(claims), "size-in-hits claims")
+    check(set(re.findall(r"\bH\d+\b", page)) == set(claims), "size-in-hits reference to a missing claim")
+    for claim, children in claims.items():
+        found = re.findall(rf"^- \*\*{claim}\.\*\* (.+) \(source QH2, revision {REVISION}\)\.$", page, re.M)
+        check(len(found) == 1, f"size-in-hits claim {claim}")
+        body, number, date = found[0]
+        check(re.findall(r"`/QH2/H/(\w+)`", body) == children, f"size-in-hits names in {claim}")
+        check(all(names[f"/QH2/H/{child}"][1] == (number, date) for child in children), f"size-in-hits revision of {claim}")
+    check(len(re.findall(r"\brevision \d", page)) == len(claims), "size-in-hits revision outside its claim")
+
+
 def uptime():
     # The revisions that the page gives for /LNI/UP, and its table of writers.
     page, _ = writer_table("node-uptime", "Encoder", ("/LNI/UP", "/QH2/UP"))
@@ -307,7 +323,7 @@ def citations():
     # names the claims whose commits it uses.
     pins = client_pins()
     count = 0
-    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/gtk-gnutella-in-hits.md", BASE / "identifiers/node-uptime.md"]:
+    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/gtk-gnutella-in-hits.md", BASE / "identifiers/node-uptime.md", BASE / "identifiers/size-in-hits.md"]:
         for line in page.read_text(encoding="utf-8").splitlines():
             for token in re.findall(r"`([0-9a-fA-F]{7,})`", line) + re.findall(r"\bcommit\s+([^\s,.;]+)", line):
                 check(re.fullmatch(r"`?[0-9a-f]{40}`?", token), "abbreviated or uppercase commit")
@@ -395,9 +411,10 @@ if __name__ == "__main__":
     codes = vendors()
     up = uptime()
     gtkg_names()
+    size_in_hits(names)
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
         compare_histories(filename, names, up)
