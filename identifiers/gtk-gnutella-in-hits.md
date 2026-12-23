@@ -20,4 +20,4 @@ Each row says what the cited code writes at one commit. It does not say that a r
 
 `g2_build_qh2_start` also adds `/QH2/UP`, which the [uptime page](node-uptime.md) records.
 
-The [source catalogue](../sources.md) identifies the client, the wiki page and the export.
+Related pages record names that the wiki lists: [names that describe the file](file-in-hits.md) and [names for what a host offers](host-offers-in-hits.md). The [source catalogue](../sources.md) identifies the client, the wiki page and the export.

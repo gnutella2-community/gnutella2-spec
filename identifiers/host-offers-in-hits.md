@@ -23,4 +23,4 @@ Each row gives a name by its full path. The slash only separates the names. Name
 - Revision 1659 is the earliest one of the wiki page in the 2023 export. A name can be older.
 - Revision 85141 does not write the path `/QH2/BH` in full. It lists `BH` as a child of `/QH2`.
 
-The [source catalogue](../sources.md) identifies the page and the export.
+Related pages record [names that describe the file](file-in-hits.md) and [names that gtk-gnutella adds](gtk-gnutella-in-hits.md). The [source catalogue](../sources.md) identifies the page and the export.

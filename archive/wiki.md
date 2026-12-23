@@ -82,7 +82,7 @@ The Gnutella2 wiki held the working text of the protocol from 2005. This page li
 
 A word is a sequence of ASCII letters and digits, in lower case. A simple filter removes comments and everything that has the form of a tag, which includes tags in XML examples and placeholders in angle brackets. Wiki markup stays, so a link target counts as words. One changed word breaks up to eight runs, so the percentage is usually lower than the share of words in common.
 
-The wiki also has two templates that list the root packets. The [root inventory](../identifiers/packets.md) records their names. The 2023 export has pages in other namespaces, such as talk and user pages. This page does not list them, because some of their titles are user names.
+The wiki also has two templates that list the root packets. The [root inventory](../identifiers/packets.md) records their names. Another page records the [programs that the wiki names](../identifiers/wiki-software.md) in the table of *Gnutella2-powered software*. The 2023 export has pages in other namespaces, such as talk and user pages. This page does not list them, because some of their titles are user names.
 
 ## Where the text comes from
 
@@ -102,7 +102,7 @@ If you hold rights in one of these texts, or know of such a statement, please op
 
 ## Reproducing the table
 
-Download the three sources, taking the draft from the link marked *as served then*. Check their SHA-256 values against the source catalogue and unpack the two exports. With `--check` the script compares its table with the one on this page. Without it, the script prints the table. It does not check the text around the table.
+Download the three sources, taking the draft from the link marked *as served then*. Check their SHA-256 values against the source catalogue and unpack the two exports. With `--check` the script compares its table with the one on this page. Without it, the script prints the table. It does not check the text around the table. Continuous integration does not run it, because the sources are not in this repository.
 
 ```sh
 python3 -I tools/wiki_catalogue.py g2.doxu.org-20231122-history.xml Gnutella2-20101023181035.xml gnutella2_draft.htm --check

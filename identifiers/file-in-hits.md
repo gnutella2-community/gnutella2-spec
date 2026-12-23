@@ -16,6 +16,8 @@ Each row gives a name by its full path. The slash only separates the names. Name
 | /QH2/H/SZ | The size of the file | 1659 of 2005-03-20 | 1659 of 2005-03-20 | QH2 |
 | /QH2/H/URN | A uniform resource name (URN) for the file, which can contain a hash | 1659 of 2005-03-20 | 1659 of 2005-03-20 | QH2 |
 
+The page on [the size of a file](size-in-hits.md) gives what the wiki says about the size in `DN` and `SZ`, and what two clients' writers put there.
+
 ## How to read the revisions
 
 - **Listed** means that the name is in the list of children of its parent. **Described** means that the page also has a section or a sentence about it.
@@ -23,4 +25,4 @@ Each row gives a name by its full path. The slash only separates the names. Name
 - Revision 1659 is the earliest one of that page in the export. A name can be older than the wiki: the [wiki catalogue](../archive/wiki.md#where-the-text-comes-from) says where much of the text comes from.
 - The text of the page does not write the path `/QH2/H/PART/MT` in full. It lists `MT` as a child of `/QH2/H/PART`.
 
-The [source catalogue](../sources.md) identifies the page and the export.
+Related pages record [names for what a host offers](host-offers-in-hits.md) and [names that gtk-gnutella adds](gtk-gnutella-in-hits.md). The [source catalogue](../sources.md) identifies the page and the export.

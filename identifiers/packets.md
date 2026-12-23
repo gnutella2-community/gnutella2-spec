@@ -1,6 +1,6 @@
 # Historical root inventory
 
-The two wiki templates list 18 root packet names. 17 of the names have a page of their own in both exports. `KHLR` is listed without a page. A row here records that the wiki lists the name. It makes no claim about client support.
+A root packet is one that no other packet contains. Its name is written here with a leading slash. The two wiki templates list 18 root packet names. 17 of the names have a page of their own in both exports. `KHLR` is listed without a page. A row here records that the wiki lists the name. It makes no claim about client support.
 
 | Path | Page in both exports | Source |
 |---|---|---|
@@ -23,4 +23,10 @@ The two wiki templates list 18 root packet names. 17 of the names have a page of
 | /UPROC | yes | ROOTS |
 | /UPROD | yes | ROOTS |
 
-The [source catalogue](../sources.md) identifies both templates and both exports. The [framing example](../specifications/framing.md) uses illustrative names that are outside this inventory.
+The [source catalogue](../sources.md) identifies both templates and both exports. The names X and A in the compound example of the [framing page](../specifications/framing.md) are illustrative and are outside this inventory.
+
+## Pages of this reference about these packets
+
+- `/PI` and `/PO`: [direct TCP ping and pong](../specifications/framing.md).
+- `/LNI`: [the uptime that a node reports](node-uptime.md), and [vendor codes](vendors.md) for `/LNI/V`.
+- `/QH2`: [names that describe the file](file-in-hits.md), [names for what a host offers](host-offers-in-hits.md), [the size of a file](size-in-hits.md), [names that gtk-gnutella adds](gtk-gnutella-in-hits.md), and [the uptime that a node reports](node-uptime.md) for `/QH2/UP`.

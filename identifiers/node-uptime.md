@@ -25,4 +25,4 @@ Each row says what the cited code writes at the catalogued commit. It does not s
 - **Byte order.** W1 has the byte order of the machine, with no conversion. W2 and W3 have little-endian order.
 - **Length.** W1 has a fixed length. W2 and W3 have a variable one.
 
-The [source catalogue](../sources.md) identifies the clients, the wiki pages and the export.
+A related page records [other names that gtk-gnutella adds to a query hit](gtk-gnutella-in-hits.md). The [source catalogue](../sources.md) identifies the clients, the wiki pages and the export.

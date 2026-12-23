@@ -1,17 +1,40 @@
-"""Check the five synthetic frames, the word hash page and its vectors, the
-historical root inventory, the pages of names that the wiki lists in a hit, the
-programs that the wiki names, the vendor codes, the pages with a table of
-writers and the client commits that they and the pages under specifications/
-cite.
+"""Check the fixtures, the registries and the citations of this reference.
 
 Run from any directory: python3 -I tools/check.py [export.xml ...]
 Each optional argument is a trusted, decompressed MediaWiki XML export. The
-check then compares its main-space titles with the inventory. With the 2023
-export, it also finds the first revisions on the pages of names that the wiki
-lists in a hit and on the uptime page, and checks that the wiki page QH2 does not
-hold the names that a page calls unlisted. It finds the revisions that the word
-hash page cites, with the multiplier in the section of each, and the names and
-the revisions of the programs that the wiki names.
+script makes no network connection and says nothing about any client.
+
+Without an export it checks:
+- the framing page: the five fixtures decode to their trees and match the page
+- the word hash page: the script implements the steps and compares its results
+  with the vectors in the file and on the page, and the wiki revisions that the
+  page cites match the source catalogue
+- the root inventory: the names, the form of the rows and their source keys
+- the pages of names that the wiki lists in a hit and the programs that the wiki
+  names: the form and the order of the rows, and the set of revisions that they
+  cite, against the source catalogue. This does not show that a revision belongs
+  to its name
+- the vendor codes: the form and the order of the rows, the client keys, and that
+  a row of the first table cites the pinned commit and a row of the second table
+  another one
+- the pages with a table of writers (uptime, gtk-gnutella's names, size of a
+  file): the form and the order of the rows, the pinned commits and, except on
+  the page of gtk-gnutella's names, the cited revisions
+- the pages under specifications/: the client keys and the pinned commits in the
+  source rows
+
+With any export it compares the main-space titles with the root inventory.
+
+With the 2023 export it also checks:
+- the first revisions on the pages of names that the wiki lists in a hit and on
+  the uptime page, and the catalogued revisions of the wiki page LNI
+- that no revision of the wiki page QH2 holds a name that a page calls unlisted
+- the revisions that the word hash page cites, with the multiplier in the section
+  of each
+- each name and its revisions on the page of programs that the wiki names
+
+A reviewer checks the definitions, the writers and the earlier commits against
+the client's source.
 """
 import json
 from pathlib import Path

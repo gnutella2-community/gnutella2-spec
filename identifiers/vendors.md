@@ -57,4 +57,4 @@ Look for the code in this page first, and then in the lists of known codes that 
 
 The lists are not complete either. None of the three holds `G2CD`.
 
-The [source catalogue](../sources.md) identifies the clients and the wiki pages.
+The [GWebCache page](../specifications/gwebcache.md#r1-to-r7--what-the-clients-request) gives the codes in the clients' requests to a cache, as read from their source. The [source catalogue](../sources.md) identifies the clients and the wiki pages.
