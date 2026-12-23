@@ -22,7 +22,7 @@ Each page of the reference holds one of four kinds of text.
 
 | Kind of text | What it tells you | Where |
 |---|---|---|
-| Historical | What a source said, with its revision | [Source catalogue](sources.md), [root inventory](identifiers/packets.md), and the historical claims of the [framing page](specifications/framing.md) and of the [GWebCache page](specifications/gwebcache.md) |
+| Historical | What a source said, with its revision | [Source catalogue](sources.md), [wiki catalogue](archive/wiki.md), [root inventory](identifiers/packets.md), and the historical claims of the [framing page](specifications/framing.md) and of the [GWebCache page](specifications/gwebcache.md) |
 | Descriptive | What a client does, with the evidence | The [framing page](specifications/framing.md): what three clients' writers and readers do with an empty packet, read from their source. The [vendor codes](identifiers/vendors.md): the code that each client defines as its own. The [GWebCache page](specifications/gwebcache.md): what seven clients ask a cache for, and what five of them read in the answer |
 | Proposed | A change under review | None yet |
 | Adopted | A requirement this project accepted, with its scope and its test | None yet |
@@ -39,7 +39,8 @@ Two cautions apply to every page.
 | Path | Holds |
 |---|---|
 | [`evidence.md`](evidence.md) | How a claim is stated and which kinds of evidence it can have |
-| [`sources.md`](sources.md) | The wiki revisions, the GWebCache documents and the two wiki exports that the reference reads, with hashes and measured scope |
+| [`sources.md`](sources.md) | The wiki revisions, the draft of 2003, the GWebCache documents and the two wiki exports that the reference reads, with hashes and measured scope |
+| [`archive/wiki.md`](archive/wiki.md) | The main-space pages that the two exports of the Gnutella2 wiki hold, with their revisions, links to lists of captures and a measure of their overlap with the draft of 2003. It holds no wiki text |
 | [`identifiers/packets.md`](identifiers/packets.md) | The 18 root packet names that the wiki lists |
 | [`identifiers/vendors.md`](identifiers/vendors.md) | The vendor codes that seven clients define as their own, with the source of each |
 | [`specifications/framing.md`](specifications/framing.md) | An empty ping and pong in two forms, what three clients' writers and readers do with them, and one compound packet |
@@ -49,7 +50,7 @@ Two cautions apply to every page.
 | [`tests/run-1.md`](tests/run-1.md) | Run 1, a direct TCP exchange between Shareaza and gtk-gnutella |
 | [`tools/`](tools/check.py) | The local checks |
 
-Directories for implementation profiles, proposals, decisions and the historical archive appear when they have content.
+Directories for implementation profiles, proposals and decisions appear when they have content.
 
 ## Checks
 
@@ -67,7 +68,9 @@ npx --yes markdownlint-cli2@0.25.0
 python3 -I tools/check.py Gnutella2-20101023181035.xml g2.doxu.org-20231122-history.xml
 ```
 
-`tools/check_docs.py` checks the links and anchors between the pages. Continuous integration runs the same commands and builds the site.
+`tools/wiki_catalogue.py` rebuilds the table of the wiki catalogue from local copies of its three sources. Continuous integration does not run it, because the sources are not in this repository.
+
+`tools/check_docs.py` checks the links and anchors between the pages. Continuous integration runs the three commands of the first block and builds the site.
 
 ## Licences
 
