@@ -21,8 +21,8 @@ The page on [the size of a file](size-in-hits.md) gives what the wiki says about
 ## How to read the revisions
 
 - **Listed** means that the name is in the list of children of its parent. **Described** means that the page also has a section or a sentence about it.
-- **First** means the earliest by timestamp among the revisions of the page *QH2* in the 2023 export. That export splits the page over several `page` elements, and all of them count.
+- **First** means the earliest by timestamp among the revisions of the page *QH2* in the 2023 export. That export holds the revisions of the page in several XML `page` elements, and all of them count.
 - Revision 1659 is the earliest one of that page in the export. A name can be older than the wiki: the [wiki catalogue](../archive/wiki.md#where-the-text-comes-from) says where much of the text comes from.
-- The text of the page does not write the path `/QH2/H/PART/MT` in full. It lists `MT` as a child of `/QH2/H/PART`.
+- The wiki page lists `MT` as a child of `/QH2/H/PART`. It does not write the full path that the table gives.
 
 Related pages record [names for what a host offers](host-offers-in-hits.md) and [names that gtk-gnutella adds](gtk-gnutella-in-hits.md). The [source catalogue](../sources.md) identifies the page and the export.

@@ -27,15 +27,15 @@ Everything pushed here is public or will be, and GitHub keeps pushed commits rea
 - A claim never gains strength in passing. A synthetic example, a source reading, one run and an interoperability result are different kinds of evidence. Do not turn "the inspected writers produce" into "the network carries".
 - Cite a client's source by repository, full commit, file and symbol. Do not copy its code.
 - A run uses released builds, in isolation, and publishes only the fields that its sheet asks for.
-- A registry row records a listing or a proposal, never support.
+- A registry row records a listing, a definition in a client's source, or a proposal. It never records support.
 - Each thing has one name. Use it everywhere.
 
 ## Checks
 
 Run the three commands of the section [Checks](README.md#checks) in the README before you commit, from the repository root.
 
-- A change to a fixture, to a registry, to the client table of `sources.md` or to a page under `specifications/` must keep `tools/check.py` passing. Run it once with the rule deliberately broken and see it fail before you rely on it.
+- A change to a fixture, to a registry, to the client table of `sources.md` or to a page under `identifiers/` or `specifications/` must keep `tools/check.py` passing. Before you rely on a rule of the script, change the page so that it breaks the rule, see the script fail, and undo the change.
 - A count on a page must be true at the commit that lands it. `sources.md` gives the command that reproduces the export counts, and `archive/wiki.md` the one for its table.
 - The scripts use the Python standard library only. Keep them that way.
 - GitHub Actions are pinned by commit hash, with the version in a comment.
-- The site is a Jekyll view of the same Markdown files. Do not add front matter or generator-specific markup to a page. The site does not render `CONTRIBUTING.md`, so a rule that a reader needs goes in a page of its own.
+- The site is a Jekyll view of the same Markdown files. Do not add front matter or generator-specific markup to a page. `_config.yml` names `CONTRIBUTING.md`, which the site generator would otherwise leave out.

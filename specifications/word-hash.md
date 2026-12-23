@@ -2,14 +2,14 @@
 
 **Status.** Working description. The vectors are synthetic. The source claims come from reading clients at pinned commits on 23 December 2026. No run is recorded.
 
-This page covers one function: how a word becomes a number of a given count of bits, which is its index in a query hash table. It covers words made of ASCII letters and digits. The rest of the wiki page *Query Hash Tables* is outside its topic. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) lists the wiki page and the client repositories.
+This page covers one function: it turns a word into a number of *n* bits, which is the index of the word in a query hash table. It covers words made of ASCII letters and digits. The rest of the wiki page *Query Hash Tables* is outside its topic. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) lists the wiki page and the client repositories.
 
 ## The algorithm
 
 For a word in lower case and a count of bits *n*:
 
 1. Start from a 32-bit number of value zero.
-2. Take the characters of the word in order. For the character at position *i*, counted from zero, take its ASCII code as a 32-bit number, shift it left by 8 × (*i* mod 4) bits, and combine it into the running number by exclusive or.
+2. Take the characters of the word in order. Count positions from zero. For the character at position *i*, take its ASCII code as a 32-bit number. Shift it left by 8 × (*i* mod 4) bits. Combine it into the running number by exclusive or.
 3. Multiply the number by `0x4F1BBCDC` and keep the low 32 bits of the product.
 4. The result is the highest *n* bits of those 32 bits, read as a number.
 
@@ -17,7 +17,7 @@ For a word in lower case and a count of bits *n*:
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| H1 | The wiki gives a function that takes a word and a count of bits. For a word in lower case it gives the result of steps 1 to 4. The function is the same in each cited revision. | History. WORDHASH, revisions 6 and 85162, section *Word Hashing*. That the result and the function are the same rests on a reading. |
+| H1 | The wiki gives a function that takes a word and a count of bits. For a word in lower case it gives the result of steps 1 to 4. The function is the same in each cited revision. | History. WORDHASH, revisions 6 and 85162, section *Word Hashing*. That it gives this result, and that it is the same in both revisions, comes from reading them. |
 | H2 | The function lowers the case of each character before it uses it. | History. WORDHASH, revisions 6 and 85162, section *Word Hashing*. |
 
 ## S1 to S3 · What the clients' functions compute

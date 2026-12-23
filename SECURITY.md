@@ -19,4 +19,4 @@ The report stays private between you and the maintainers. Use the same route for
 
 ## What this project cannot do
 
-This project maintains documents. It cannot fix a client and it sets no deadline for one. Where it can, and with the reporter's agreement, it passes a report on to the affected maintainers. It keeps the detail private.
+This project maintains documents. It cannot fix a client, and it sets no deadline for a fix. Where it can, and with the reporter's agreement, it passes a report on to the affected maintainers. It keeps the detail private.

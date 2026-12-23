@@ -9,7 +9,7 @@ No list of codes was found in either wiki export. This page records the codes th
 
 ## What a row says
 
-A row records one client's definition of a code at one commit. It says that the cited source defines the code as the client's own, and that the named function writes the `/LNI/V` child. The notes name the symbols between the two and the conditions.
+A row records one client's definition of a code at one commit. It says that the cited source defines the code as the client's own, and that the named function writes the `/LNI/V` child. The notes below the table say how the code reaches the writer and under which conditions. Read them with the table: some codes are defaults, or depend on the build or on the machine.
 
 A row does not say that a release sent the code or that the network carries it. It gives nobody an exclusive right to a code, and two clients can define the same one. An absent code is not a free one.
 
@@ -55,6 +55,6 @@ Look for the code in this page first, and then in the lists of known codes that 
 - ENVY: `Data/Vendors.xml`, the `vendor` elements
 - GTKG: `src/lib/vendors.c`, `vendor_map`, with the code constants in `src/lib/vendors.h`
 
-The lists are not complete either. None of the three holds `G2CD`.
+The lists are not complete either. At the catalogued commits, none of the three holds `G2CD`.
 
 The [GWebCache page](../specifications/gwebcache.md#r1-to-r7--what-the-clients-request) gives the codes in the clients' requests to a cache, as read from their source. The [source catalogue](../sources.md) identifies the clients and the wiki pages.

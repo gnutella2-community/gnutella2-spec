@@ -1,6 +1,6 @@
 # Names that gtk-gnutella adds to a query hit
 
-This page covers names inside `/QH2` that gtk-gnutella's query hit writers add and that the wiki's page *QH2* does not list. The writers are `g2_build_qh2_start` and `g2_build_qh2_add`, read as the table cites them. Other children of `/QH2` are outside its topic.
+In the wiki, `/QH2` is a query hit and `/QH2/H` describes one result in it (QH2, revision 1659). This page covers names inside `/QH2` that gtk-gnutella's query hit writers add and that the wiki's page *QH2* does not list. The writers are `g2_build_qh2_start` and `g2_build_qh2_add`, read as the table cites them. Other children of `/QH2` are outside its topic.
 
 ## What the wiki says
 
@@ -13,10 +13,10 @@ Each row says what the cited code writes at one commit. It does not say that a r
 | ID | Path | Source | Writer | Payload from | Payload |
 |---|---|---|---|---|---|
 | W1 | /QH2/H/DN/P | GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93` | `src/core/g2/build.c`, `g2_build_qh2_add` | `src/core/share.c`, `shared_file_relative_path` | The path of the file's directory, relative to the shared directory |
-| W2 | /QH2/gtkgV | GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93` | `src/core/g2/build.c`, `g2_build_qh2_start` and `g2_build_add_gtkgv` | `src/core/ggep_type.c`, `ggept_gtkgv_build` | A binary structure that identifies the build: format version, program version, release date, build number, flags, source revision and operating system |
+| W2 | /QH2/gtkgV | GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93` | `src/core/g2/build.c`, `g2_build_qh2_start` and `g2_build_add_gtkgv` | `src/core/ggep_type.c`, `ggept_gtkgv_build` | A binary structure that identifies the build: format version, program version, release date, build number, flags, source revision when it is known, and operating system |
 
 - **Conditions of W1.** The writer adds `P` when it writes `DN`, gtk-gnutella has stored a relative path for the file, and the setting `search_results_expose_relative_paths` is on. The setting is off by default, and a change takes full effect after a new scan of the shared files (`src/if/gnet_props.ag`, `search_results_expose_relative_paths`, at W1's commit).
-- **Conditions of W2.** The writer adds `gtkgV` to a `/QH2` packet when it judges that the query came from gtk-gnutella, and to every `/QH2` packet built through `g2_build_qh2_results` in the same file.
+- **Conditions of W2.** The writer adds `gtkgV` to a `/QH2` packet when it judges that the query came from gtk-gnutella. It also adds the child to every `/QH2` packet built through `g2_build_qh2_results` in the same file.
 
 `g2_build_qh2_start` also adds `/QH2/UP`, which the [uptime page](node-uptime.md) records.
 

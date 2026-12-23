@@ -49,7 +49,7 @@ jobs:
           destination: ./_site
       - name: Check that the pages were rendered
         run: |
-          for page in index.html evidence.html SECURITY.html LICENSES/index.html sources.html archive/wiki.html identifiers/packets.html identifiers/file-in-hits.html identifiers/host-offers-in-hits.html identifiers/gtk-gnutella-in-hits.html identifiers/node-uptime.html identifiers/size-in-hits.html identifiers/vendors.html identifiers/wiki-software.html specifications/framing.html specifications/gwebcache.html specifications/word-hash.html tests/run.html tests/framing.json tests/word-hash.json; do
+          for page in index.html evidence.html CONTRIBUTING.html SECURITY.html LICENSES/index.html sources.html archive/wiki.html identifiers/packets.html identifiers/file-in-hits.html identifiers/host-offers-in-hits.html identifiers/gtk-gnutella-in-hits.html identifiers/node-uptime.html identifiers/size-in-hits.html identifiers/vendors.html identifiers/wiki-software.html specifications/framing.html specifications/gwebcache.html specifications/word-hash.html tests/run.html tests/run-1.html tests/framing.json tests/word-hash.json; do
             test -s "_site/$page" || { echo "missing: $page"; exit 1; }
           done
       # The build is kept for review. Nothing is deployed from here.

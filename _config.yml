@@ -2,6 +2,9 @@
 title: Gnutella2 Protocol Reference
 description: A community reference for Gnutella2 interoperability. Working draft.
 theme: jekyll-theme-primer
+# The site generator leaves this page out unless it is named here.
+include:
+  - CONTRIBUTING.md
 exclude:
   - AGENTS.md
   - CLAUDE.md

@@ -37,19 +37,21 @@ This repository holds no copy of these documents.
 
 ## Wiki exports
 
-Two exports of the wiki are known. This repository holds neither of them. The [wiki catalogue](archive/wiki.md) lists the main-space pages that they hold and says why the wiki text is not here.
+Two exports of the wiki are known. This repository holds neither of them. Their main-space pages are the content pages, as opposed to talk, user and template pages. The [wiki catalogue](archive/wiki.md) lists the main-space pages that they hold and says why the wiki text is not here.
 
 | Export | File and SHA-256 | Measured scope |
 |---|---|---|
 | 2010 MediaWiki export, from the [Gnutella2 project files on SourceForge](https://sourceforge.net/projects/gnutella2/files/). Copy retrieved on 2026-12-11. | `Gnutella2_MediaWiki_Import.zip`, `b120b77fe5ffaa9c8a79382dc92ac7ee574882c91a5c32cbf7e775c7a718898b`. Its member `Gnutella2-20101023181035.xml`, `750fb479c66996c45933e1e0843d3188b0d9b4b6fab8eca25dba299a0680a2ef`. | 61 titles, of which 59 are main-space pages and 2 are templates. 342 revisions, 328 of them in the main namespace. The export states no licence. |
-| 2023 WikiTeam history, from the [Internet Archive item](https://archive.org/details/wiki-g2.doxu.org-20231122). Copy retrieved on 2026-12-12. | `g2.doxu.org-20231122-history.xml.zst`, `406b180adabbd048e2737ea4cac5da8e698c4a0d4fbcb201a08db7f685b90ef5`. The decompressed XML, `40ad99374d61cdcb600ca9643dcf755f8c8ff2ab8566d2013c84314ac4200fd4`. | 91 titles, of which 55 are main-space pages. 502 revisions, 377 of them in the main namespace. The site metadata reports MediaWiki 1.38.4, a dump time of 2023-11-22 and the rights "GNU Free Documentation License 1.2". |
+| 2023 WikiTeam history, from the [Internet Archive item](https://archive.org/details/wiki-g2.doxu.org-20231122). Copy retrieved on 2026-12-12. | `g2.doxu.org-20231122-history.xml.zst`, `406b180adabbd048e2737ea4cac5da8e698c4a0d4fbcb201a08db7f685b90ef5`. The decompressed XML, `40ad99374d61cdcb600ca9643dcf755f8c8ff2ab8566d2013c84314ac4200fd4`. | 91 titles, of which 55 are main-space pages. 502 revisions, 377 of them in the main namespace. |
+
+The site metadata of the 2023 export reports MediaWiki 1.38.4, a dump time of 2023-11-22 and the rights "GNU Free Documentation License 1.2".
 
 ### How the two exports compare
 
-Neither export holds the other. The comparison covers the main-space titles that both hold.
+Neither export holds the other.
 
 - Four main-space titles exist only in the 2010 export: *Current events*, *Main index*, *Root packets index* and *Zootella*.
-- 322 revision texts of the 2010 export were compared. 311 match a 2023 revision by title, timestamp and text. The other 11 have no 2023 revision with the same title and timestamp.
+- For the main-space titles that both exports hold, 322 revision texts of the 2010 export were compared. 311 match a 2023 revision by title, timestamp and text. The other 11 have no 2023 revision with the same title and timestamp.
 - The 2023 export has 66 main-space revisions made after 2010, on 15 pages. The last one dates from 2022.
 
 ### Limits
@@ -70,7 +72,7 @@ The script counts a page in the namespace that its `ns` element gives. The 2010 
 
 ## Client source code
 
-Pages that cite a client's source name the client by the key in the first column. Each citation also gives the full commit, the file and the symbol. [Claims and evidence](evidence.md) says what a source reading supports.
+Pages that cite a client's source name the client by the key in the first column. Each citation also gives the file and the symbol, and either the full commit or the claims of the same page whose commit it uses. [Claims and evidence](evidence.md) says what a source reading supports.
 
 | Key | Client | Repository | Commit read |
 |---|---|---|---|

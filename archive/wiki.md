@@ -2,7 +2,7 @@
 
 **Status.** Catalogue only. It lists the main-space pages that the two known exports hold, and none of their text. The counts were made on 23 December 2026.
 
-The Gnutella2 wiki held the working text of the protocol from 2005. This page lists the main-space pages of its two known exports, so that a reader can find a page, name one of its revisions, and see which pages repeat an earlier document. The wiki may have had other pages: see the [limits of the exports](../sources.md#limits). The [source catalogue](../sources.md) identifies the two exports and the draft of 2003 that the counts use.
+The Gnutella2 wiki held the working text of the protocol from 2005. With this page a reader can find a wiki page, name one of its revisions, and see which pages repeat an earlier document. The wiki may have had other pages: see the [limits of the exports](../sources.md#limits). The [source catalogue](../sources.md) identifies the two exports and the draft of 2003 that the counts use.
 
 ## How to read the text
 
@@ -16,7 +16,7 @@ The Gnutella2 wiki held the working text of the protocol from 2005. This page li
 | Revisions in 2023, in 2010 | The number of revisions that each export holds. |
 | First revision | The earliest date of a revision in either export. |
 | Latest revision | Its number and date, in the 2023 export. For a page that only the 2010 export has, in that one. |
-| In DRAFT | The overlap of the latest revision with the draft of 2003: the percentage of its overlapping eight-word runs that also occur in the draft, rounded down. *Short* marks a revision with fewer than 50 runs. |
+| In DRAFT | How much of the latest revision also occurs in the draft of 2003. Take every sequence, or run, of eight consecutive words in the revision: the figure is the percentage of these runs that also occur in the draft, rounded down. *Short* marks a revision with fewer than 50 runs. |
 
 | Page | Revisions in 2023 | Revisions in 2010 | First revision | Latest revision | In DRAFT |
 |---|---|---|---|---|---|
@@ -96,7 +96,11 @@ A high overlap does not show who wrote the text or how it reached the wiki. A lo
 
 ## Rights
 
-The footer of the wiki's main page names the GNU Free Documentation License 1.2 in captures of [2005](https://web.archive.org/web/20050413003215/http://www.gnutella2.com:80/index.php/Main_Page), [2007](https://web.archive.org/web/20071219232202/http://g2.trillinux.org:80/index.php?title=Main_Page) and [2022](https://web.archive.org/web/20221202221554/https://g2.doxu.org/wiki/Main_Page), and the site metadata of the 2023 export names it too. The draft of 2003 ends with a copyright notice of Shareaza Pty. Ltd. and states no licence. It was published at `gnutella2.com`, where the wiki also was in 2005. In what it has read so far, this project has found no statement by the author or the company about a licence for the draft's text. The project has therefore chosen to publish neither the wiki text nor the draft. The wiki text would also need a review of its editors' privacy.
+The footer of the wiki's main page names the GNU Free Documentation License 1.2 in captures of [2005](https://web.archive.org/web/20050413003215/http://www.gnutella2.com:80/index.php/Main_Page), [2007](https://web.archive.org/web/20071219232202/http://g2.trillinux.org:80/index.php?title=Main_Page) and [2022](https://web.archive.org/web/20221202221554/https://g2.doxu.org/wiki/Main_Page), and the site metadata of the 2023 export names it too.
+
+The draft of 2003 ends with a copyright notice of Shareaza Pty. Ltd. and states no licence. It was published at `gnutella2.com`, where the wiki also was in 2005.
+
+In what it has read so far, this project has found no statement by the author or the company about a licence for the draft's text. The project has therefore chosen to publish neither the wiki text nor the draft. The wiki text would also need a review of its editors' privacy.
 
 If you hold rights in one of these texts, or know of such a statement, please open an issue.
 
