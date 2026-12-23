@@ -21,7 +21,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check the fixtures and the root inventory
+      - name: Check the fixtures and the registries
         run: python3 -I tools/check.py
       - name: Check links, anchors and site hazards
         run: python3 -I tools/check_docs.py
@@ -49,7 +49,7 @@ jobs:
           destination: ./_site
       - name: Check that the pages were rendered
         run: |
-          for page in index.html evidence.html SECURITY.html LICENSES/index.html sources.html identifiers/packets.html specifications/framing.html tests/run.html tests/framing.json; do
+          for page in index.html evidence.html SECURITY.html LICENSES/index.html sources.html identifiers/packets.html identifiers/vendors.html specifications/framing.html tests/run.html tests/framing.json; do
             test -s "_site/$page" || { echo "missing: $page"; exit 1; }
           done
       # The build is kept for review. Nothing is deployed from here.

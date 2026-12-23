@@ -10,6 +10,7 @@ The Gnutella2 wiki was published at `g2.trillinux.org` and later at `g2.doxu.org
 |---|---|---|
 | ROOTS | `Template:Root packet list` and `Template:Packets`. Each lists the same 18 names. | 2918 of 2009-01-29 and 2935 of 2009-02-07 |
 | FRAME | [Packet Structure](https://g2.doxu.org/wiki/Packet_Structure), in particular its sections on the namespace and on the control byte | 1636 of 2005-05-01 |
+| LNI | [LNI](https://g2.doxu.org/wiki/LNI), in particular its section on `/LNI/V` | 85146 of 2014-02-09 |
 | PI | [PI](https://g2.doxu.org/wiki/PI) | 85126 of 2014-01-15 |
 | PO | [PO](https://g2.doxu.org/wiki/PO) | 2889 of 2009-01-01 |
 
@@ -55,3 +56,7 @@ Pages that cite a client's source name the client by the key in the first column
 | SHAREAZA | Shareaza, a fork of `ansani/Shareaza` | [Prev-I/Shareaza](https://github.com/Prev-I/Shareaza) | `82d9562582bbec055311691d4fa8d960382b7e49` of 2026-12-17 |
 | GTKG | gtk-gnutella | [gtk-gnutella/gtk-gnutella](https://github.com/gtk-gnutella/gtk-gnutella) | `34547e9bc9f00f1bba140631a0ed67119b77cb93` of 2026-12-16 |
 | G2CD | g2cd, a G2 hub | [kaffeemonster/g2cd](https://github.com/kaffeemonster/g2cd) | `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041` of 2026-06-07 |
+| ENVY | Envy | [GetEnvy/Envy](https://github.com/GetEnvy/Envy) | `7737356f8054643e56894302a60483b476532aa1` of 2026-08-06 |
+| QUAZAA | Quazaa | [quazaa-development-team/Quazaa](https://github.com/quazaa-development-team/Quazaa) | `850a70bdb58a7c1bab5182249cc77bb3739f5815` of 2018-11-01 |
+| GNUCDNA | GnucDNA, a network library | [swax/GnucDNA](https://github.com/swax/GnucDNA) | `75633f57984e8dd43740a1e3f0438f084db383b7` of 2006-03-30 |
+| SHARELIN | Sharelin, a G2 leaf. The repository is a Git mirror of the project's Subversion history, and the commit hash is the mirror's. | [gnutella2-community/sharelin](https://github.com/gnutella2-community/sharelin) | `7449688bc055cf05acc747563d6a0f5448d8b166` of 2014-07-31 |
