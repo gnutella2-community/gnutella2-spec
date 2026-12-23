@@ -1,9 +1,11 @@
-"""Check the five synthetic frames, the historical root inventory, the vendor
-codes and the client commits that the pages under specifications/ cite.
+"""Check the five synthetic frames, the historical root inventory, the page about
+the file in a hit, the vendor codes and the client commits that the pages under
+specifications/ cite.
 
 Run from any directory: python3 -I tools/check.py [export.xml ...]
 Each optional argument is a trusted, decompressed MediaWiki XML export. The
-check then compares its main-space titles with the inventory.
+check then compares its main-space titles with the inventory. With the 2023
+export, it also finds the first revisions on the page about the file in a hit.
 """
 import json
 from pathlib import Path
@@ -39,6 +41,60 @@ def inventory():
     present = {k for k, v in pages.items() if v == "yes"}
     check(ROOTS - present == {"KHLR"}, "page coverage")
     return present
+
+
+def hit_names():
+    page = (BASE / "identifiers/file-in-hits.md").read_text(encoding="utf-8")
+    sources = (BASE / "sources.md").read_text(encoding="utf-8")
+    cited = sources.split("## Historical wiki pages")[1].split("\n## ")[0]
+    source = re.findall(r"^\| QH2 \| .* \| (.+) \|$", cited, re.M)
+    check(len(source) == 1, "QH2 source row")
+    revision = r"(\d+) of (\d{4}-\d\d-\d\d)"
+    entries = [re.fullmatch(revision, entry) for entry in source[0].split(", ")]
+    check(all(entries), "QH2 source revision syntax")
+    catalogued = dict(entry.groups() for entry in entries)
+    check(len(catalogued) == len(entries), "duplicate QH2 source revision")
+    tables = re.findall(r"(?:^\|.*\n?)+", page, re.M)
+    check(len(tables) == 1, "one file-in-hits table")
+    table = tables[0].splitlines()
+    check(len(table) == sum("|" in line for line in page.splitlines()), "table row outside the file-in-hits table")
+    check(table[:2] == ["| Path | What it describes | First listed | First described | Source |", "|---|---|---|---|---|"], "file-in-hits table header")
+    check(len(table) > 2, "file-in-hits table is empty")
+    names = {}
+    for row in table[2:]:
+        match = re.fullmatch(rf"\| (/QH2/H(?:/[a-zA-Z0-9]{{1,8}})+) \| [^|\s][^|]* \| {revision} \| {revision} \| QH2 \|", row)
+        check(match, "file-in-hits row syntax")
+        path, listed, listed_on, described, described_on = match.groups()
+        check(path not in names, "duplicate name in the file-in-hits table")
+        check(listed_on <= described_on, "name described before it is listed")
+        names[path] = ((listed, listed_on), (described, described_on))
+    check(list(names) == sorted(names), "file-in-hits rows out of order")
+    check({entry for pair in names.values() for entry in pair} == set(catalogued.items()), "file-in-hits revisions differ from the QH2 source row")
+    return names
+
+
+def is_heading_of(title, path):
+    return bool(re.match(rf"/?{re.escape(path[1:])}(?![\w/])", title))
+
+
+def find_hit_name(text, path):
+    # Whether a revision of the wiki page lists a path, and describes it. This
+    # knows the forms that the page uses: a "Children" list, a section headed
+    # by the path, and the sentence "The NAME child ..." below the list.
+    parent, _, name = path.rpartition("/")
+    parts = re.split(r"^(=+) *(.+?) *=+ *$", re.sub(r"(?s)<!--.*?-->", "", text), flags=re.M)
+    listed = described = False
+    depth = None
+    for marks, title, body in zip(parts[1::3], parts[2::3], parts[3::3]):
+        if depth is not None and len(marks) <= depth:
+            depth = None
+        if is_heading_of(title, parent):
+            depth = len(marks)
+        described |= is_heading_of(title, path)
+        if depth is not None and len(marks) == depth + 1 and title == "Children":
+            listed |= bool(re.search(rf"^\* *{name} - ", body, re.M))
+            described |= bool(re.search(rf"^The ''{name}'' child \w", body, re.M))
+    return listed, described
 
 
 def decode(raw, level=0):
@@ -169,11 +225,36 @@ def compare(path, expected):
     check(found == expected, "XML title set differs from inventory")
 
 
+def compare_hit_names(path, names):
+    revisions = {}
+    namespaced = False
+    for _, page in ET.iterparse(path, events=("end",)):
+        if page.tag.split("}")[-1] != "page":
+            continue
+        if page.findtext("{*}title") == "QH2":
+            # Only the 2023 export gives a page its namespace.
+            namespaced |= page.find("{*}ns") is not None
+            for rev in page.findall("{*}revision"):
+                revisions[rev.findtext("{*}id")] = (rev.findtext("{*}timestamp"), rev.findtext("{*}text") or "")
+        page.clear()
+    if not namespaced:
+        print("file-in-hits table not compared: this is not the 2023 export")
+        return
+    ordered = sorted((stamp, int(number), text) for number, (stamp, text) in revisions.items())
+    for name, expected in names.items():
+        for index, label in enumerate(("listed", "described")):
+            first = next(((str(number), stamp[:10]) for stamp, number, text in ordered if find_hit_name(text, name)[index]), None)
+            check(first == expected[index], f"{name} first {label} in {first}")
+    print("file-in-hits table: first revisions found again")
+
+
 if __name__ == "__main__":
     titles = inventory()
+    names = hit_names()
     examples()
     codes = vendors()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, file-in-hits table, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
+        compare_hit_names(filename, names)

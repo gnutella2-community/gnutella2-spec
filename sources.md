@@ -4,7 +4,7 @@ This page lists the sources that the reference cites. Other pages name a source 
 
 ## Historical wiki pages
 
-The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.org` and `g2.doxu.org`. The original hosts may not answer. Each row names the page revision that this reference read. Every revision listed here is in the 2023 export below.
+The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.org` and `g2.doxu.org`. The original hosts may not answer. Each row names the page revision, or revisions, that this reference cites. Every revision listed here is in the 2023 export below.
 
 | Key | Page | Revision |
 |---|---|---|
@@ -14,6 +14,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | LNI | [LNI](https://g2.doxu.org/wiki/LNI), in particular its section on `/LNI/V` | 85146 of 2014-02-09 |
 | PI | [PI](https://g2.doxu.org/wiki/PI) | 85126 of 2014-01-15 |
 | PO | [PO](https://g2.doxu.org/wiki/PO) | 2889 of 2009-01-01 |
+| QH2 | [QH2](https://g2.doxu.org/wiki/QH2), in particular its section on `/QH2/H` | 1659 of 2005-03-20, 85129 of 2014-01-18, 85143 of 2014-02-09, 85144 of 2014-02-09 |
 
 ## Specification draft of 2003
 
