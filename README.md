@@ -22,7 +22,7 @@ Each page of the reference holds one of four kinds of text.
 
 | Kind of text | What it tells you | Where |
 |---|---|---|
-| Historical | What a source said, with its revision | [Source catalogue](sources.md), [wiki catalogue](archive/wiki.md), [root inventory](identifiers/packets.md), [names that describe the file in a hit](identifiers/file-in-hits.md), and the historical claims of the [framing page](specifications/framing.md) and of the [GWebCache page](specifications/gwebcache.md) |
+| Historical | What a source said, with its revision | [Source catalogue](sources.md), [wiki catalogue](archive/wiki.md), [root inventory](identifiers/packets.md), [names that describe the file in a hit](identifiers/file-in-hits.md), [names for what a host offers in a hit](identifiers/host-offers-in-hits.md), and the historical claims of the [framing page](specifications/framing.md) and of the [GWebCache page](specifications/gwebcache.md) |
 | Descriptive | What a client does, with the evidence | The [framing page](specifications/framing.md): what three clients' writers and readers do with an empty packet, read from their source. The [vendor codes](identifiers/vendors.md): the code that each client defines as its own. The [GWebCache page](specifications/gwebcache.md): what seven clients ask a cache for, and what five of them read in the answer |
 | Proposed | A change under review | None yet |
 | Adopted | A requirement this project accepted, with its scope and its test | None yet |
@@ -43,6 +43,7 @@ Two cautions apply to every page.
 | [`archive/wiki.md`](archive/wiki.md) | The main-space pages that the two exports of the Gnutella2 wiki hold, with their revisions, links to lists of captures and a measure of their overlap with the draft of 2003. It holds no wiki text |
 | [`identifiers/packets.md`](identifiers/packets.md) | The 18 root packet names that the wiki lists |
 | [`identifiers/file-in-hits.md`](identifiers/file-in-hits.md) | Names that describe the file itself in a query hit, with the wiki revisions that first list and first describe each |
+| [`identifiers/host-offers-in-hits.md`](identifiers/host-offers-in-hits.md) | Names for what the host of the files offers: uploads by hit group, browsing, chat and a profile, with the wiki revisions that first list and first describe each |
 | [`identifiers/vendors.md`](identifiers/vendors.md) | The vendor codes that seven clients define as their own, with the source of each |
 | [`specifications/framing.md`](specifications/framing.md) | An empty ping and pong in two forms, what three clients' writers and readers do with them, and one compound packet |
 | [`specifications/gwebcache.md`](specifications/gwebcache.md) | How a client finds hubs through a GWebCache: the request, the lines of the answer, and the boundary with the G2 handshake |
@@ -63,7 +64,7 @@ python3 -I tools/check_docs.py
 npx --yes markdownlint-cli2@0.25.0
 ```
 
-`tools/check.py` decodes the five fixtures and compares them with the framing page. In the source rows under `specifications/` it checks the client keys and the pinned commits, and it checks the root inventory and the page about the file in a hit against the source catalogue. In the vendor codes it checks the form of the tables, the client keys, and that a row of the first table cites the pinned commit. A reviewer checks the definitions and the earlier commits against the client's source. The script makes no network connection and says nothing about any client. Pass it the decompressed wiki exports to compare their page titles with the inventory. With the 2023 export it also checks the first revisions on the page about the file in a hit.
+`tools/check.py` decodes the five fixtures and compares them with the framing page. In the source rows under `specifications/` it checks the client keys and the pinned commits, and it checks the root inventory and the two pages about names in a hit against the source catalogue. In the vendor codes it checks the form of the tables, the client keys, and that a row of the first table cites the pinned commit. A reviewer checks the definitions and the earlier commits against the client's source. The script makes no network connection and says nothing about any client. Pass it the decompressed wiki exports to compare their page titles with the inventory. With the 2023 export it also checks the first revisions on the two pages about names in a hit.
 
 ```sh
 python3 -I tools/check.py Gnutella2-20101023181035.xml g2.doxu.org-20231122-history.xml
