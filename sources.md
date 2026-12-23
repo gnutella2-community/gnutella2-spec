@@ -4,7 +4,7 @@ This page lists the sources that the reference cites. Other pages name a source 
 
 ## Historical wiki pages
 
-The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.org` and `g2.doxu.org`. The original hosts may not answer. Each row names the page revision, or revisions, that this reference cites. Every revision listed here is in the 2023 export below.
+The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.org` and `g2.doxu.org`. The original hosts may not answer. Each row names the page revision, or revisions, that this reference cites. Every revision listed here is in the 2023 export below. The [wiki catalogue](archive/wiki.md#pages) gives the latest revision of each main-space page.
 
 | Key | Page | Revision |
 |---|---|---|

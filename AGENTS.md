@@ -32,13 +32,7 @@ Everything pushed here is public or will be, and GitHub keeps pushed commits rea
 
 ## Checks
 
-Run all three before you commit, from the repository root.
-
-```sh
-python3 -I tools/check.py
-python3 -I tools/check_docs.py
-npx --yes markdownlint-cli2@0.25.0
-```
+Run the three commands of the section [Checks](README.md#checks) in the README before you commit, from the repository root.
 
 - A change to a fixture, to a registry, to the client table of `sources.md` or to a page under `specifications/` must keep `tools/check.py` passing. Run it once with the rule deliberately broken and see it fail before you rely on it.
 - A count on a page must be true at the commit that lands it. `sources.md` gives the command that reproduces the export counts, and `archive/wiki.md` the one for its table.

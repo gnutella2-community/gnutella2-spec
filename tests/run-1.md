@@ -1,6 +1,6 @@
 # Direct TCP exchange record: run 1
 
-**Status.** Recorded. One controlled observation, 2026-12-18. Copied from [`run.md`](run.md).
+**Status.** Recorded. One controlled observation, 2026-12-18. Copied from [`run.md`](run.md). The [framing page](../specifications/framing.md#f1--reading-the-historical-description) defines the forms F2 and F3.
 
 | Field | Record |
 |---|---|

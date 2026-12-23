@@ -51,13 +51,7 @@ The project has no outside reviewer today. Until one takes part, no proposal pas
 
 ## Run the checks
 
-```sh
-python3 -I tools/check.py
-python3 -I tools/check_docs.py
-npx --yes markdownlint-cli2@0.25.0
-```
-
-Continuous integration runs the same checks on every pull request and builds the site. When a count or a byte string changes, change the fixture or the script that produces it in the same pull request.
+Run the three commands of the section [Checks](README.md#checks) in the README. Continuous integration runs them on every pull request. When a count or a byte string changes, change the fixture or the script that produces it in the same pull request.
 
 ## Style
 
