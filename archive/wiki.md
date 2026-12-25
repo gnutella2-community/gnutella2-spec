@@ -82,7 +82,7 @@ The Gnutella2 wiki held the working text of the protocol from 2005. With this pa
 
 A word is a sequence of ASCII letters and digits, in lower case. A simple filter removes comments and everything that has the form of a tag, which includes tags in XML examples and placeholders in angle brackets. Wiki markup stays, so a link target counts as words. One changed word breaks up to eight runs, so the percentage is usually lower than the share of words in common.
 
-The wiki also has two templates that list the root packets. The [root inventory](../identifiers/packets.md) records their names. Another page records the [programs that the wiki names](../identifiers/wiki-software.md) in the table of *Gnutella2-powered software*. The 2023 export has pages in other namespaces, such as talk and user pages. This page does not list them, because some of their titles are user names.
+The wiki also has two templates that list the root packets. The [inventory of root packets](../identifiers/packets.md) records their names. Another page records the [programs that the wiki names](wiki-software.md) in the table of *Gnutella2-powered software*. The 2023 export has pages in other namespaces, such as talk and user pages. This page does not list them, because some of their titles are user names.
 
 ## Where the text comes from
 

@@ -1,26 +1,38 @@
 # Gnutella2 Protocol Reference
 
-A community reference for Gnutella2 (G2) interoperability. It records what the historical standard says, what clients do, and which questions are open.
+Gnutella2 (G2) is a peer-to-peer protocol for finding and sharing files. This reference describes its packets and exchanges for people who write or maintain a client, and gives the evidence for each claim.
 
-**Status.** Working draft. No page is reviewed yet. One client run is recorded.
+**Status.** Working draft. It covers a small part of the protocol. No page is reviewed yet. One client run is recorded.
 
-## What this project does
+New to Gnutella2? Read [words and notation](#words-and-notation), then [direct TCP ping and pong](specifications/framing.md), which goes from the bytes of two small packets to a recorded run.
 
-The Gnutella2 standard was maintained on a wiki. The last edit in the known exports of that wiki dates from 2022, and its original hosts may not answer.
+## The protocol
 
-This project has three jobs, and each can progress without the others.
+### Packets on the wire
 
-1. Preserve the sources: say which historical texts exist, where, and in which revision.
-2. Explain interoperability: describe what clients send and accept, with the evidence for each claim.
-3. Review compatible changes: give a proposal a place, a compatibility analysis and a test.
+- [Direct TCP ping and pong](specifications/framing.md): the bytes of `/PI` and `/PO` with an empty body, what the inspected writers and readers of three clients do with them, and one compound packet.
+- [Root packets](identifiers/packets.md): the names that the wiki lists, and the pages of this reference about some of them.
 
-The project claims no succession to the original authors and no authority over deployed clients. A page here binds nobody.
+### Finding hubs
 
-## Where to start
+- [Finding hubs through a GWebCache](specifications/gwebcache.md): the request, the lines of the answer, and where the G2 handshake begins.
 
-- **New to Gnutella2.** Read the next section, then [direct TCP ping and pong](specifications/framing.md), which follows two small packets from the wiki to a recorded run.
-- **Looking up a packet, a name or a behaviour.** Use the [contents](#contents), or start from the packet's name in the [root inventory](identifiers/packets.md).
-- **Adding or correcting a claim.** Read [claims and evidence](evidence.md), then [Contributing](CONTRIBUTING.md).
+### Searching
+
+- [The word hash of query hash tables](specifications/word-hash.md): the steps that turn a word into an index, with test vectors.
+- [The file in a query hit](identifiers/file-in-hits.md): names inside `/QH2/H` such as `DN`, `SZ` and `URN`, and where the size of the file goes.
+- [What a host offers in a query hit](identifiers/host-offers-in-hits.md): uploads by hit group, browsing, chat and a profile.
+- [Names that gtk-gnutella adds to a query hit](identifiers/gtk-gnutella-in-hits.md): names that its query hit writers add and that the wiki page *QH2* does not list, with the payload of each.
+
+### Information about a node
+
+- [The uptime of a node](identifiers/node-uptime.md): the payload of `/LNI/UP`, and what the cited writers put there and in `/QH2/UP`.
+- [Vendor codes](identifiers/vendors.md): the four-byte codes that seven clients define as their own.
+
+### Tests
+
+- Fixtures: the [five byte strings](tests/framing.json) of the ping and pong page and the [vectors](tests/word-hash.json) of the word hash page.
+- [Run 1](tests/run-1.md): a direct TCP exchange between Shareaza and gtk-gnutella. The [blank sheet](tests/run.md) is for another run of that exchange.
 
 ## Words and notation
 
@@ -33,60 +45,44 @@ The project claims no succession to the original authors and no authority over d
 
 ## How to read a page
 
-The reference has four kinds of text. A page can hold more than one: the [framing page](specifications/framing.md) says what the wiki describes and also what three clients' code does.
+A page about the protocol gives the bytes, the fields, the names or the steps first. What the clients do comes next. The history of the sources comes last. The reference has four kinds of text, and a page can hold more than one.
 
 | Kind of text | What it tells you |
 |---|---|
-| Historical | What a source said, with its revision |
 | Descriptive | What a client does, with the evidence |
+| Historical | What a source said, with its revision |
 | Proposed | A change under review. There is none yet |
 | Adopted | A requirement this project accepted, with its scope and its test. There is none yet |
 
 Two cautions apply to every page.
 
-- A name in a historical list shows that the wiki listed it. It does not show that a client supports it.
+- A name that comes from the wiki shows that the wiki listed it. It does not show that a client supports it.
 - A description of one client under stated conditions is not a statement about the network.
 
 [Claims and evidence](evidence.md) explains the kinds of evidence that a claim can have.
 
-## Contents
+## About this project
 
-### Packet names and client codes
+This project has three jobs, and each can progress without the others.
 
-- [Root inventory](identifiers/packets.md): the 18 root packet names that the wiki lists, with links to the pages about some of them.
-- [Vendor codes](identifiers/vendors.md): the four-byte codes that seven clients define as their own, with the source of each.
-- [Programs that the wiki names](identifiers/wiki-software.md): the names in the wiki's table of clients, with the revision that first lists each and, where there is one, the revision from which it is not listed.
+1. Explain interoperability: describe what clients send and accept, with the evidence for each claim.
+2. Review compatible changes: give a proposal a place, a compatibility analysis and a test.
+3. Preserve the sources: say which historical texts exist, where, and in which revision.
 
-### Query hits, `/QH2`
+The project claims no succession to the original authors and no authority over deployed clients. A page here binds nobody.
 
-- [Names that describe the file](identifiers/file-in-hits.md): names inside `/QH2/H` that describe the file itself, such as `DN`, `SZ` and `URN`.
-- [Names for what the host offers](identifiers/host-offers-in-hits.md): uploads by hit group, browsing, chat and a profile.
-- [The size of a file](identifiers/size-in-hits.md): where the wiki puts it in `/QH2/H/DN` and `/QH2/H/SZ`, and what gtk-gnutella's and GnucDNA's writers put there.
-- [Names that gtk-gnutella adds](identifiers/gtk-gnutella-in-hits.md): names that its query hit writers add and that the wiki page *QH2* does not list, with the code that writes each.
+## Taking part
 
-### Node information, `/LNI`
+Read [Contributing](CONTRIBUTING.md) before you open a pull request. Report a weakness in a client or in the protocol privately, as the [security policy](SECURITY.md) describes, and never in an issue.
 
-- [The uptime that a node reports](identifiers/node-uptime.md): `/LNI/UP` in the wiki, and what the cited writers put in `/LNI/UP` and in `/QH2/UP`.
-- The [vendor codes](identifiers/vendors.md) page also names the function of each client that writes `/LNI/V`.
+## Sources and history
 
-### Exchanges and functions
+The Gnutella2 standard was maintained on a wiki. The last edit in the known exports of that wiki dates from 2022, and its original hosts may not answer. These pages record where the claims come from. You do not need them to read the rest.
 
-- [Direct TCP ping and pong](specifications/framing.md): `/PI` and `/PO` with an empty body in two forms, what three clients' writers and readers do with them, and one compound packet.
-- [Finding hubs through a GWebCache](specifications/gwebcache.md): the request, the lines of the answer, and where the G2 handshake begins.
-- [The word hash of query hash tables](specifications/word-hash.md): the steps that turn a word into an index, the functions that compute it, and synthetic vectors.
-
-### Tests
-
-- Fixtures: the [five byte strings](tests/framing.json) of the framing page and the [vectors](tests/word-hash.json) of the word hash page.
-- [Run 1](tests/run-1.md): a direct TCP exchange between Shareaza and gtk-gnutella. The [blank sheet](tests/run.md) is for another run of that exchange.
-
-### Sources and evidence
-
-- [Claims and evidence](evidence.md): how a claim is stated and which kinds of evidence it can have.
-- [Source catalogue](sources.md): the wiki revisions, the other documents, the two wiki exports and the client repositories that the reference cites, with hashes and commits.
+- [Source catalogue](sources.md): the client repositories, the documents, the wiki revisions and the two wiki exports that the reference cites, with commits and hashes.
 - [Wiki catalogue](archive/wiki.md): the main-space pages that the two wiki exports hold, with their revisions and links to lists of captures. It holds no wiki text.
-
-Directories for implementation profiles, proposals and decisions appear when they have content.
+- [Wiki revisions for some names in query hits](archive/names-in-hits.md): the revisions behind two of the pages on query hits.
+- [Programs that the wiki names](archive/wiki-software.md): the names in the wiki's table of clients, with the revision that first lists each and, where there is one, the revision from which it is not listed.
 
 ## Checks
 
@@ -110,8 +106,4 @@ The [source catalogue](sources.md#reproducing-the-counts) and the [wiki catalogu
 
 ## Licences
 
-Pages are under CC BY 4.0, except those in `identifiers/` and `tests/`. Those two directories, registries and fixtures included, are under CC0 1.0. The scripts are under the MIT licence. A file can state its own licence. Historical material keeps its own terms. [`LICENSES/README.md`](LICENSES/README.md) maps each path to its licence.
-
-## Taking part
-
-Read [Contributing](CONTRIBUTING.md) before you open a pull request. Report a weakness in a client or in the protocol privately, as the [security policy](SECURITY.md) describes, and never in an issue.
+Pages are under CC BY 4.0, except those in `identifiers/` and `tests/` and two lists in `archive/`. Those two directories, registries and fixtures included, and the two lists are under CC0 1.0. The scripts are under the MIT licence. A file can state its own licence. Historical material keeps its own terms. [`LICENSES/README.md`](LICENSES/README.md) maps each path to its licence.

@@ -25,4 +25,4 @@ A row shows that the wiki listed a name in a revision. It does not tell whether 
 - **First listed** is the revision with the earliest timestamp whose table has an entry with the name.
 - **Not listed from** is the first revision after that one whose table has no entry with the name, when no later revision in the export has one again. An empty cell means that every later revision in the export has the entry.
 
-A related page records [vendor codes](vendors.md). The [source catalogue](../sources.md) identifies the wiki page and the export.
+The [vendor codes](../identifiers/vendors.md) that clients define are on another page. The [source catalogue](../sources.md) identifies the wiki page and the export.

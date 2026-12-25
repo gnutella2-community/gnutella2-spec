@@ -6,29 +6,12 @@ This page covers one function: it turns a word into a number of *n* bits, which 
 
 ## The algorithm
 
-For a word in lower case and a count of bits *n*:
+For a word in lower case and a count of bits *n*, these steps give the result of the function in the wiki (H1) and of the inspected functions of three clients (S1 to S3):
 
 1. Start from a 32-bit number of value zero.
 2. Take the characters of the word in order. Count positions from zero. For the character at position *i*, take its ASCII code as a 32-bit number. Shift it left by 8 × (*i* mod 4) bits. Combine it into the running number by exclusive or.
 3. Multiply the number by `0x4F1BBCDC` and keep the low 32 bits of the product.
 4. The result is the highest *n* bits of those 32 bits, read as a number.
-
-## H1 and H2 · What the wiki says
-
-| ID | Claim | Kind and evidence |
-|---|---|---|
-| H1 | The wiki gives a function that takes a word and a count of bits. For a word in lower case it gives the result of steps 1 to 4. The function is the same in each cited revision. | History. WORDHASH, revisions 6 and 85162, section *Word Hashing*. That it gives this result, and that it is the same in both revisions, comes from reading them. |
-| H2 | The function lowers the case of each character before it uses it. | History. WORDHASH, revisions 6 and 85162, section *Word Hashing*. |
-
-## S1 to S3 · What the clients' functions compute
-
-Each claim holds for a word made of ASCII letters and digits, at the cited commit. The functions compute a number from a string. They neither read nor write a packet. A source reading does not show that a release ran the function.
-
-| ID | Claim | Kind and evidence |
-|---|---|---|
-| S1 | For a word in lower case, `qrp_hashcode` computes steps 1 to 3 and `qrp_hash` applies step 4. `qrp_hashcode` uses the characters as it gets them. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/qrp.c`, `qrp_hashcode` and `qrp_hash`, and `src/lib/hashing.h`, `GOLDEN_RATIO_31` for the multiplier. |
-| S2 | `CGnuWordHash::Hash` lowers the case of each character, then computes steps 1 to 4. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `GnuWordHash.cpp`, `CGnuWordHash::Hash`. |
-| S3 | `QueryHash::HashWord` lowers the case of each character, then computes steps 1 to 4. | Source. SHAREAZA, commit `82d9562582bbec055311691d4fa8d960382b7e49`, `shareaza/QueryHashWord.h`, `QueryHash::HashWord`. |
 
 ## Vectors
 
@@ -48,3 +31,20 @@ The vectors are *Synthetic*. The words were chosen for these examples. The colum
 | V10 | `marshmarigold` | `0x6D7C6B08` | `0x375DDAE0` | 20 | 226781 |
 
 The [vector file](../tests/word-hash.json) holds the same values. `tools/check.py` implements the four steps and compares its results with the file and the table. That shows only that the vectors agree with the steps. No client was run on them.
+
+## What the clients' functions compute
+
+Each claim holds for a word made of ASCII letters and digits, at the cited commit. The functions compute a number from a string. They neither read nor write a packet. A source reading does not show that a release ran the function.
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| S1 | For a word in lower case, `qrp_hashcode` computes steps 1 to 3 and `qrp_hash` applies step 4. `qrp_hashcode` uses the characters as it gets them. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/qrp.c`, `qrp_hashcode` and `qrp_hash`, and `src/lib/hashing.h`, `GOLDEN_RATIO_31` for the multiplier. |
+| S2 | `CGnuWordHash::Hash` lowers the case of each character, then computes steps 1 to 4. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `GnuWordHash.cpp`, `CGnuWordHash::Hash`. |
+| S3 | `QueryHash::HashWord` lowers the case of each character, then computes steps 1 to 4. | Source. SHAREAZA, commit `82d9562582bbec055311691d4fa8d960382b7e49`, `shareaza/QueryHashWord.h`, `QueryHash::HashWord`. |
+
+## What the wiki says
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| H1 | The wiki gives a function that takes a word and a count of bits. For a word in lower case it gives the result of steps 1 to 4. The function is the same in each cited revision. | History. WORDHASH, revisions 6 and 85162, section *Word Hashing*. That it gives this result, and that it is the same in both revisions, comes from reading them. |
+| H2 | The function lowers the case of each character before it uses it. | History. WORDHASH, revisions 6 and 85162, section *Word Hashing*. |

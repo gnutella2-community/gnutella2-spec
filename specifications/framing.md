@@ -1,16 +1,21 @@
 # Direct TCP ping and pong
 
-**Status.** Working description. The byte examples are synthetic. The source claims come from reading three clients at pinned commits on 18 December 2026. One client run is recorded, for one pair of builds in one pair of roles: see [P2](#p1-and-p2--what-to-observe).
+**Status.** Working description. The byte examples are synthetic. The source claims come from reading three clients at pinned commits on 18 December 2026. One client run is recorded, for one pair of builds in one pair of roles: see [P2](#what-a-run-showed).
 
-This page covers a ping, `/PI`, and a pong, `/PO`, with an empty body, and one compound example. Other pages cite a claim by the page name and its identifier: `framing#F2` is F2 below. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) lists the historical pages and the client repositories.
+This page covers a ping, `/PI`, and a pong, `/PO`, with an empty body, and one compound example. In the wiki, a direct ping checks that the other end of a TCP connection is present, and a pong answers it (P1). Other pages cite a claim by the page name and its identifier: `framing#F2` is F2 below. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) lists the historical pages and the client repositories.
 
-## F1 · Reading the historical description
+## The bytes of an empty ping and pong
 
-| ID | Claim | Kind and evidence |
-|---|---|---|
-| F1 | The historical page states two things. Its framing overview says that the control byte is followed by one or more length octets. Its control-byte section says that the number of length octets can be zero for a packet of zero length, and its notes call that compact form desirable. | History. FRAME, revision 1636, sections *Framing*, *The Control Byte*, *The Length Field* and *Notes on the Control Byte*. |
+A packet starts with a control byte. The octets of the length field, if there are any, follow, then the name, then the body. The control byte gives the sizes of the length field and of the name (source FRAME, revision 1636, sections *Framing* and *The Control Byte*).
 
-For an empty body the control byte can therefore indicate zero length octets. With a two-byte name, the following two forms give the same decoded packet.
+| Bits of the control byte | What they store |
+|---|---|
+| 7 and 6 | The number of length octets |
+| 5 to 3 | One less than the length of the name |
+
+In the four examples below, the other bits are zero.
+
+For an empty body the control byte can indicate zero length octets, although another section of the wiki page says one or more (F1). With a two-byte name, the following two forms give the same decoded packet.
 
 | Claim | Length field | Name | Synthetic bytes |
 |---|---|---|---|
@@ -19,9 +24,9 @@ For an empty body the control byte can therefore indicate zero length octets. Wi
 | F3 | One zero octet | /PI | `48 00 50 49` |
 | F3 | One zero octet | /PO | `48 00 50 4F` |
 
-The upper two bits of the control byte store the number of length octets. Bits 5 through 3 store one less than the name length. The two forms preserve the same name and empty body. Keep the original bytes with the decoded tree to distinguish the forms.
+The two forms preserve the same name and empty body. Keep the original bytes with the decoded tree to distinguish the forms.
 
-## E1 to E3 · What the inspected writers produce
+## What the inspected writers produce
 
 Each claim applies only when the cited path is reached. A source reading does not show what a client sends on the network.
 
@@ -33,22 +38,21 @@ Each claim applies only when the cited path is reached. A source reading does no
 
 Between them, the inspected writers produce both forms under the stated conditions. The Shareaza writers produce F3, and the gtk-gnutella and g2cd writers produce F2. F2 and F3 have different bytes and identical decoded trees for each name.
 
-## D1 · What the inspected readers accept
+## What the inspected readers accept
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
 | D1 | For packets with the byte-order flag clear, the cited readers take the number of length octets from the control byte, and the inspected paths accommodate both zero and one length octet. The reading of Shareaza covers child packets only. | Source, at the commits of E1 to E3. Reading. SHAREAZA `CG2Packet::ReadPacket` in `shareaza/G2Packet.cpp`, for a child packet. GTKG `g2_frame_recursive_deserialize` and `g2_frame_whole_length` in `src/core/g2/frame.c`. G2CD `check_control_byte_p` and `read_length_p` in `G2PacketSerializer.c`, reached through `g2_packet_extract_from_stream` and `g2_packet_decode`. |
 
-## P1 and P2 · What to observe
+## What a run showed
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| P1 | The wiki describes a direct ping and its answer. | History. PI, revision 85126, sections *Sending* and *Receiving*, and PO, revision 2889, section *Sending*. |
 | P2 | On an established direct TCP connection, does a build send an empty ping, and in which form? In which form does the other build answer? | Run, for one pair of builds. The empty pings that [run 1](../tests/run-1.md) records were sent by Shareaza 2.7.11.10 as a hub, in form F3. The empty pongs it records were sent by gtk-gnutella 1.3.2 as a leaf, in form F2. Other builds, roles and directions are open. |
 
 A run can establish which form each endpoint actually emits for its role. Record the request and the response independently using the [run sheet](../tests/run.md). One exchange shows one endpoint sending a ping and the other answering. Scope conclusions to the observed builds, roles and conditions.
 
-## F4 and E4 · A compound example
+## A compound packet
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
@@ -57,9 +61,16 @@ A run can establish which form each endpoint actually emits for its role. Record
 
 The four final zeros are the child's payload. The parent has no payload.
 
-The path is `/X/A`. This notation follows FRAME. X and A are fixture names with no assigned semantics here. They are outside the [historical root inventory](../identifiers/packets.md). The four payload octets exercise the length field independently of the direct exchange.
+The path is `/X/A`. This notation follows FRAME. X and A are fixture names with no assigned semantics here. They are outside the [inventory of root packets](../identifiers/packets.md). The four payload octets exercise the length field independently of the direct exchange.
 
 The [fixtures](../tests/framing.json) hold all five byte strings with their decoded trees. `tools/check.py` decodes them and checks the length field of F2 and F3 and that both forms decode to the same tree. Its result describes the fixtures only.
+
+## What the wiki says
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| F1 | The historical page states two things. Its framing overview says that the control byte is followed by one or more length octets. Its control-byte section says that the number of length octets can be zero for a packet of zero length, and its notes call that compact form desirable. | History. FRAME, revision 1636, sections *Framing*, *The Control Byte*, *The Length Field* and *Notes on the Control Byte*. |
+| P1 | The wiki describes a direct ping and its answer. It says that when one end of a TCP connection has received no valid packet from the other for some time, it can send a ping to check that the other end is present, and that the other end should answer with a pong at once. | History. PI, revision 85126, sections *Sending* and *Receiving*, and PO, revision 2889, section *Sending*. |
 
 ## Open questions
 
