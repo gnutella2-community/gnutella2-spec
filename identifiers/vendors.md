@@ -13,10 +13,12 @@ The notes below the table belong to it: some codes are defaults, or depend on th
 
 | Code | Source | Definition | Writer of `/LNI/V` |
 |---|---|---|---|
+| AGIO | ADAGIO, commit `b9d01e37115c93da8bdc0b6751fb1461075d3272` | `src/g2/adagio-g2.ads`, `Adagio.G2.Vendor_code` | `src/g2/adagio-g2-core.adb`, `Adagio.G2.Core.Create_LNI` |
 | ENVY | ENVY, commit `7737356f8054643e56894302a60483b476532aa1` | `Envy/Envy.h`, `VENDOR_CODE` | `Envy/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
 | G2CD | G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041` | `G2MainServer.h`, `OWN_VENDOR_CODE` | `G2Packet.c`, `g2_packet_add_LNI` |
 | GDNA | GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7` | `GnuCore.cpp`, `CGnuCore::m_ClientCode` | `G2Protocol.cpp`, `CG2Protocol::Encode_LNI` |
 | GTKG | GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93` | `src/gtk-gnutella.h`, `GTA_VENDOR_CODE` | `src/core/g2/build.c`, `g2_build_lni` |
+| MLDK | MLDONKEY, commit `0d4463568fa6374fec964d139a769c5966bb7599` | `src/networks/gnutella2/g2Proto.ml`, `server_send_lni` | `src/networks/gnutella2/g2Proto.ml`, `server_send_lni` |
 | QAZA | QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815` | `Quazaa/quazaaglobals.cpp`, `CQuazaaGlobals::VENDOR_CODE` | `Quazaa/NetworkCore/g2node.cpp`, `CG2Node::sendLNI` |
 | QAZB | QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815` | `Quazaa/quazaaglobals.cpp`, `CQuazaaGlobals::VENDOR_CODE` | `Quazaa/NetworkCore/g2node.cpp`, `CG2Node::sendLNI` |
 | RAZI | SHAREAZA, commit `82d9562582bbec055311691d4fa8d960382b7e49` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
@@ -24,6 +26,7 @@ The notes below the table belong to it: some codes are defaults, or depend on th
 
 - **GDNA** is a default, set in the constructor `CGnuCore::CGnuCore`. GnucDNA is a library, and the application that uses it can set another code through `CDnaCore::SetClientCode` in `DnaCore.cpp`. `CG2Control::GetLocalNodeInfo` and `CG2Control::Send_LNI` in `G2Control.cpp` pass the code to the writer.
 - **GTKG** reaches the packet through `g2_build_add_vendor` in the same file as the writer.
+- **MLDK** is a literal in the writer, not a named constant. The default configuration in `config/configure.in` leaves Gnutella2 out, and the option `--enable-gnutella2` adds it.
 - **QAZA and QAZB** are one client. Quazaa defines `QAZB` when `QT_DEBUG` is defined, and `QAZA` otherwise.
 - **RAZI** does not tell one Shareaza fork from another. It replaced `RAZA` in SHAREAZA, commit `64541b5d565147fc01679c83368516fe9590668d` of 2017-10-03, `shareaza/Shareaza.h`, `VENDOR_CODE`. The repository inherited that commit. Another fork with the same history can define the same code.
 - **SHLN** depends on the byte order of the machine. `NodeImpl::tick` in `src/g2net/node_impl.cpp` passes `app::vid`, a 32-bit integer, to `composeLni`, which writes its bytes as they are in memory. *Inferred*: the four bytes read `SHLN` on a big-endian machine and `NLHS` on a little-endian one.
@@ -61,4 +64,4 @@ The commit cited for `RAZA` dates from 2013-10-28 and the one for `RAZB` from 20
 
 ## Related pages
 
-The [GWebCache page](../specifications/gwebcache.md#what-the-inspected-clients-request) gives the codes in the clients' requests to a cache, as read from their source. The [source catalogue](../sources.md) identifies the clients and the wiki pages.
+The [GWebCache page](../specifications/gwebcache.md#what-the-inspected-clients-request) gives the codes that seven clients send in their requests to a cache, as read from their source. The [source catalogue](../sources.md) identifies the clients and the wiki pages.
