@@ -5,17 +5,11 @@ A vendor code is a four-byte name that a client gives to itself. The wiki uses i
 - **V1.** The optional child packet `/LNI/V` carries the four-byte vendor code of the software that runs the sending node (source LNI, revision 85146, section `/LNI/V`).
 - **V2.** By convention, the name of a private packet type starts with the vendor code of its owner (source FRAME, section on the namespace).
 
-No list of codes was found in either wiki export. This page records the codes that G2 clients define as their own, as read from their source.
-
-## What a row says
-
-A row records one client's definition of a code at one commit. It says that the cited source defines the code as the client's own, and that the named function writes the `/LNI/V` child. The notes below the table say how the code reaches the writer and under which conditions. Read them with the table: some codes are defaults, or depend on the build or on the machine.
-
-A row does not say that a release sent the code or that the network carries it. It gives nobody an exclusive right to a code, and two clients can define the same one. An absent code is not a free one.
-
-A code in this registry has four ASCII capital letters or digits.
+This page records the codes that G2 clients define as their own, as read from their source.
 
 ## Codes at the catalogued commits
+
+The notes below the table belong to it: some codes are defaults, or depend on the build or on the machine.
 
 | Code | Source | Definition | Writer of `/LNI/V` |
 |---|---|---|---|
@@ -34,6 +28,26 @@ A code in this registry has four ASCII capital letters or digits.
 - **RAZI** does not tell one Shareaza fork from another. It replaced `RAZA` in SHAREAZA, commit `64541b5d565147fc01679c83368516fe9590668d` of 2017-10-03, `shareaza/Shareaza.h`, `VENDOR_CODE`. The repository inherited that commit. Another fork with the same history can define the same code.
 - **SHLN** depends on the byte order of the machine. `NodeImpl::tick` in `src/g2net/node_impl.cpp` passes `app::vid`, a 32-bit integer, to `composeLni`, which writes its bytes as they are in memory. *Inferred*: the four bytes read `SHLN` on a big-endian machine and `NLHS` on a little-endian one.
 
+## What a row says
+
+A row records one client's definition of a code at one commit. It says that the cited source defines the code as the client's own, and that the named function writes the `/LNI/V` child. The notes below the first table say how the code reaches the writer and under which conditions.
+
+A row does not say that a release sent the code or that the network carries it. It gives nobody an exclusive right to a code, and two clients can define the same one. An absent code is not a free one.
+
+A code in this registry has four ASCII capital letters or digits.
+
+## Before you choose a code
+
+To reserve a new code here, open a numbered proposal with a compatibility analysis. To record a code that a client's source already defines, open a pull request with the evidence.
+
+Look for the code in this page first, and then in the lists of known codes that three clients keep, read here at the catalogued commits. These lists are longer, and they also cover clients of other networks. This page does not copy them. No list of codes was found in either wiki export.
+
+- SHAREAZA: `Data/Vendors.xml`, the `vendor` elements
+- ENVY: `Data/Vendors.xml`, the `vendor` elements
+- GTKG: `src/lib/vendors.c`, `vendor_map`, with the code constants in `src/lib/vendors.h`
+
+The lists are not complete either. At the catalogued commits, none of the three holds `G2CD`.
+
 ## Codes at earlier commits
 
 At the catalogued commit of SHAREAZA, `VENDOR_CODE` is `RAZI`. These earlier commits of the same repository define another code.
@@ -45,16 +59,6 @@ At the catalogued commit of SHAREAZA, `VENDOR_CODE` is `RAZI`. These earlier com
 
 The commit cited for `RAZA` dates from 2013-10-28 and the one for `RAZB` from 2005-10-10. They are examples: the definition changed between the two codes more than once. At the commit cited for `RAZB`, the macro `SHAREAZA_VENDOR_A` in `shareaza/Packet.h` stands between the definition and the writer.
 
-## Before you choose a code
+## Related pages
 
-To reserve a new code here, open a numbered proposal with a compatibility analysis. To record a code that a client's source already defines, open a pull request with the evidence.
-
-Look for the code in this page first, and then in the lists of known codes that three clients keep, read here at the catalogued commits. These lists are longer, and they also cover clients of other networks. This page does not copy them.
-
-- SHAREAZA: `Data/Vendors.xml`, the `vendor` elements
-- ENVY: `Data/Vendors.xml`, the `vendor` elements
-- GTKG: `src/lib/vendors.c`, `vendor_map`, with the code constants in `src/lib/vendors.h`
-
-The lists are not complete either. At the catalogued commits, none of the three holds `G2CD`.
-
-The [GWebCache page](../specifications/gwebcache.md#r1-to-r7--what-the-clients-request) gives the codes in the clients' requests to a cache, as read from their source. The [source catalogue](../sources.md) identifies the clients and the wiki pages.
+The [GWebCache page](../specifications/gwebcache.md#what-the-inspected-clients-request) gives the codes in the clients' requests to a cache, as read from their source. The [source catalogue](../sources.md) identifies the clients and the wiki pages.

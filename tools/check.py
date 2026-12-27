@@ -10,23 +10,24 @@ Without an export it checks:
   with the vectors in the file and on the page, and the wiki revisions that the
   page cites match the source catalogue
 - the root inventory: the names, the form of the rows and their source keys
-- the pages of names that the wiki lists in a hit and the programs that the wiki
-  names: the form and the order of the rows, and the set of revisions that they
-  cite, against the source catalogue. This does not show that a revision belongs
-  to its name
+- the two pages of names that the wiki lists in a hit: the form and the order of
+  the rows, and that the archive page gives revisions for the same names
+- that archive page and the programs that the wiki names: the form and the order
+  of the rows, and the set of revisions that they cite, against the source
+  catalogue. This does not show that a revision belongs to its name
 - the vendor codes: the form and the order of the rows, the client keys, and that
   a row of the first table cites the pinned commit and a row of the second table
   another one
-- the pages with a table of writers (uptime, gtk-gnutella's names, size of a
-  file): the form and the order of the rows, the pinned commits and, except on
-  the page of gtk-gnutella's names, the cited revisions
+- the tables of writers (uptime, gtk-gnutella's names, size of a file): the form
+  and the order of the rows, the names of the clients, the pinned commits and,
+  except on the page of gtk-gnutella's names, the cited revisions
 - the pages under specifications/: the client keys and the pinned commits in the
   source rows
 
 With any export it compares the main-space titles with the root inventory.
 
 With the 2023 export it also checks:
-- the first revisions on the pages of names that the wiki lists in a hit and on
+- the first revisions on the archive page of names in a hit and on
   the uptime page, and the catalogued revisions of the wiki page LNI
 - that no revision of the wiki page QH2 holds a name that a page calls unlisted
 - the revisions that the word hash page cites, with the multiplier in the section
@@ -44,10 +45,17 @@ import xml.etree.ElementTree as ET
 
 BASE = Path(__file__).resolve().parents[1]
 ROOTS = set("CRAWLA CRAWLR HAW KHL KHLA KHLR LNI PI PO PUSH Q2 QA QH2 QHT QKA QKR UPROC UPROD".split())
-# Each page of names that the wiki lists in a hit, with the path that its rows start with.
-HIT_PAGES = {"file-in-hits": "/QH2/H", "host-offers-in-hits": "/QH2"}
+# Each page of names that the wiki lists in a hit, with the path that its rows
+# start with and the section of archive/names-in-hits.md that gives the revisions.
+HIT_PAGES = {
+    "file-in-hits": ("/QH2/H", "Names that describe the file"),
+    "host-offers-in-hits": ("/QH2", "Names for what a host offers"),
+}
+# The sections of those pages that hold a table, with the names first.
+HIT_SECTIONS = {"file-in-hits": ["Names", "The size of the file"], "host-offers-in-hits": ["Names"]}
 # Names that gtk-gnutella writes and that the wiki page QH2 does not list.
 GTKG_NAMES = ("/QH2/H/DN/P", "/QH2/gtkgV")
+WRITERS_HEADER = "| ID | Path | Client | Payload | Source |"
 # The bit counts that the vectors of the word hash page use.
 WORD_HASH_VECTOR_BITS = {10, 13, 16, 20}
 REVISION = r"(\d+) of (\d{4}-\d\d-\d\d)"
@@ -91,31 +99,58 @@ def source_revisions(key):
     return catalogued
 
 
+def section(page, heading):
+    # The text below a second-level heading, up to the next one.
+    found = page.split(f"\n## {heading}\n")
+    check(len(found) == 2, f"one section {heading}")
+    return found[1].split("\n## ")[0]
+
+
+def only_tables_in(page, headings, label):
+    # A table in another place would pass unread.
+    sections = [section(page, heading) for heading in headings]
+    check(sum(text.count("|") for text in sections) == page.count("|"), f"table row outside the sections of {label}")
+    return sections
+
+
+def table_rows(text, header, label):
+    # The rows of the only table in the text, without its two header lines.
+    tables = re.findall(r"(?:^\|.*\n?)+", text, re.M)
+    check(len(tables) == 1, f"one {label} table")
+    table = tables[0].splitlines()
+    check(len(table) == sum("|" in line for line in text.splitlines()), f"table row outside the {label} table")
+    check(table[:2] == [header, "|" + "---|" * (header.count("|") - 1)], f"{label} table header")
+    check(len(table) > 2, f"{label} table is empty")
+    return table[2:]
+
+
 def hit_names():
-    catalogued = source_revisions("QH2")
+    archive = (BASE / "archive/names-in-hits.md").read_text(encoding="utf-8")
+    revised = only_tables_in(archive, [heading for _, heading in HIT_PAGES.values()], "names in hits")
     names = {}
-    for slug, prefix in HIT_PAGES.items():
-        rows = hit_table(slug, prefix)
+    for (slug, (prefix, _)), text in zip(HIT_PAGES.items(), revised):
+        page = (BASE / f"identifiers/{slug}.md").read_text(encoding="utf-8")
+        check(page.count("\nThe names and their meanings come from the wiki page *QH2* (source QH2). ") == 1, f"{slug} source")
+        described = []
+        for row in table_rows(only_tables_in(page, HIT_SECTIONS[slug], slug)[0], "| Path | What it describes |", slug):
+            match = re.fullmatch(rf"\| ({prefix}(?:/[a-zA-Z0-9]{{1,8}})+) \| [^|\s][^|]* \|", row)
+            check(match, f"{slug} row syntax")
+            described.append(match[1])
+        rows = hit_revisions(text, prefix, slug)
+        check(described == list(rows), f"{slug} names differ from the archive page")
         check(not names.keys() & rows.keys(), f"{slug} repeats a name of another page")
         names.update(rows)
-    check({entry for pair in names.values() for entry in pair} == set(catalogued.items()), "revisions of names in hits differ from the QH2 source row")
+    check({entry for pair in names.values() for entry in pair} == set(source_revisions("QH2").items()), "revisions of names in hits differ from the QH2 source row")
     return names
 
 
-def hit_table(slug, prefix):
-    page = (BASE / f"identifiers/{slug}.md").read_text(encoding="utf-8")
-    tables = re.findall(r"(?:^\|.*\n?)+", page, re.M)
-    check(len(tables) == 1, f"one {slug} table")
-    table = tables[0].splitlines()
-    check(len(table) == sum("|" in line for line in page.splitlines()), f"table row outside the {slug} table")
-    check(table[:2] == ["| Path | What it describes | First listed | First described | Source |", "|---|---|---|---|---|"], f"{slug} table header")
-    check(len(table) > 2, f"{slug} table is empty")
+def hit_revisions(text, prefix, slug):
     names = {}
-    for row in table[2:]:
-        match = re.fullmatch(rf"\| ({prefix}(?:/[a-zA-Z0-9]{{1,8}})+) \| [^|\s][^|]* \| {REVISION} \| {REVISION} \| QH2 \|", row)
-        check(match, f"{slug} row syntax")
+    for row in table_rows(text, "| Path | First listed | First described | Source |", f"{slug} revision"):
+        match = re.fullmatch(rf"\| ({prefix}(?:/[a-zA-Z0-9]{{1,8}})+) \| {REVISION} \| {REVISION} \| QH2 \|", row)
+        check(match, f"{slug} revision row syntax")
         path, listed, listed_on, described, described_on = match.groups()
-        check(path not in names, f"duplicate name in the {slug} table")
+        check(path not in names, f"duplicate name in the {slug} revisions")
         check(listed_on <= described_on, f"{path} described before it is listed")
         names[path] = ((listed, listed_on), (described, described_on))
     check(list(names) == sorted(names), f"{slug} rows out of order")
@@ -125,7 +160,7 @@ def hit_table(slug, prefix):
 def software():
     # The names in the table of the wiki page SOFTWARE, with the revision that
     # first lists each and the one from which it is not listed, if any.
-    page = (BASE / "identifiers/wiki-software.md").read_text(encoding="utf-8")
+    page = (BASE / "archive/wiki-software.md").read_text(encoding="utf-8")
     table = [line for line in page.splitlines() if "|" in line]
     check("\n".join(table) in page, "one wiki-software table")
     check(page.count("(source SOFTWARE)") == 1, "wiki-software source")
@@ -258,7 +293,8 @@ def word_hash_page():
         rows.append(f"| {v['id']} | `{v['word']}` | `{v['number']}` | `{v['product']}` | {v['bits']} | {v['result']} |")
     check(len({(v["word"], v["bits"]) for v in vectors}) == len(vectors), "word hash vector repeated")
     header = ["| ID | Word | After step 2 | After step 3 | *n* | Result |", "|---|---|---|---|---|---|"]
-    check([line for line in page.split("\n## Vectors\n")[-1].splitlines() if "|" in line] == header + rows, "word hash vectors differ from the page")
+    check([line for line in section(page, "Vectors").splitlines() if "|" in line] == header + rows, "word hash vectors differ from the page")
+    check(len(re.findall(r"^\| V\d", page, re.M)) == len(rows), "word hash vector outside its section")
     check(page.count("\n3. Multiply the number by `0x4F1BBCDC` and keep the low 32 bits of the product.\n") == 1, "word hash step 3")
     first, last = sorted(source_revisions("WORDHASH"), key=int)
     for claim in ("H1", "H2"):
@@ -270,13 +306,21 @@ def word_hash_page():
         check(len(re.findall(rf"^\| {claim} \| [^|\n]+ \| {evidence}[^|\n]* \|$", page, re.M)) == 1, f"word hash claim {claim}")
 
 
-def client_pins():
+def client_table():
+    # Each client key with the name of the client and the pinned commit.
     sources = (BASE / "sources.md").read_text(encoding="utf-8")
-    table = sources.split("## Client source code")[1].split("\n## ")[0]
-    rows = re.findall(r"^\| ([A-Z0-9]+) \| .*\| `([0-9a-f]{40})` of ", table, re.M)
-    pins = dict(rows)
-    check(pins and len(pins) == len(rows), "client source table")
-    return pins
+    clients = {}
+    for row in table_rows(section(sources, "Client source code"), "| Key | Client | Repository | Commit read |", "client source"):
+        match = re.fullmatch(r"\| ([A-Z0-9]+) \| ([\w-]+)[^|]* \| [^|]+ \| `([0-9a-f]{40})` of \d{4}-\d\d-\d\d \|", row)
+        check(match, "client source row syntax")
+        key, name, commit = match.groups()
+        check(key not in clients, f"client source row {key} repeated")
+        clients[key] = (name, commit)
+    return clients
+
+
+def client_pins():
+    return {key: commit for key, (_, commit) in client_table().items()}
 
 
 def vendors():
@@ -287,10 +331,8 @@ def vendors():
     page = (BASE / "identifiers/vendors.md").read_text(encoding="utf-8")
     symbols = r"`[^`|]+`, `[^`|]+`(?: and `[^`|]+`)*"
     rows, tabled = set(), 0
-    for heading, pinned in (("## Codes at the catalogued commits", True), ("## Codes at earlier commits", False)):
-        check(page.count(heading + "\n") == 1, "vendor section")
-        section = page.split(heading + "\n")[1].split("\n## ")[0]
-        tables = re.findall(r"(?:^\|.*\n?)+", section, re.M)
+    for heading, pinned in (("Codes at the catalogued commits", True), ("Codes at earlier commits", False)):
+        tables = re.findall(r"(?:^\|.*\n?)+", section(page, heading), re.M)
         check(len(tables) == 1, "one vendor table in a section")
         table = tables[0].splitlines()
         check(table[:2] == ["| Code | Source | Definition | Writer of `/LNI/V` |", "|---|---|---|---|"], "vendor table header")
@@ -314,30 +356,28 @@ def vendors():
     return len({code for code, _ in rows})
 
 
-def writer_table(slug, column, paths):
-    # The rows of a table of writers, as pairs of path and client. citations()
-    # checks that each commit is the pinned one.
+def writer_table(slug, heading, label, paths):
+    # The rows of the table of writers in a section, as pairs of path and client.
+    # citations() checks that each commit is the pinned one.
     page = (BASE / f"identifiers/{slug}.md").read_text(encoding="utf-8")
-    tables = re.findall(r"(?:^\|.*\n?)+", page, re.M)
-    check(len(tables) == 1, f"one {slug} table")
-    table = tables[0].splitlines()
-    check(len(table) == sum("|" in line for line in page.splitlines()), f"table row outside the {slug} table")
-    check(table[:2] == [f"| ID | Path | Source | Writer | {column} | Payload |", "|---|---|---|---|---|---|"], f"{slug} table header")
-    check(len(table) > 2, f"{slug} table is empty")
+    only_tables_in(page, HIT_SECTIONS.get(slug, [heading]), slug)
+    clients = client_table()
     symbol = r"`[^`|\s][^`|]*`"
     symbols = f"{symbol}, {symbol}(?: and {symbol})*"
     writers = []
-    for index, row in enumerate(table[2:], 1):
-        match = re.fullmatch(rf"\| W{index} \| ({'|'.join(paths)}) \| ([A-Z0-9]+), commit `[0-9a-f]{{40}}` \| {symbols} \| {symbols} \| [^|\s][^|]* \|", row)
+    for index, row in enumerate(table_rows(section(page, heading), WRITERS_HEADER, slug), 1):
+        match = re.fullmatch(rf"\| W{index} \| ({'|'.join(paths)}) \| ([\w-]+) \| [^|\s][^|]* \| ([A-Z0-9]+), commit `[0-9a-f]{{40}}`, {symbols}\. {label}: {symbols} \|", row)
         check(match, f"{slug} row W{index} syntax")
-        writers.append(match.groups())
+        path, client, key = match.groups()
+        check(key in clients and clients[key][0] == client, f"{slug} row W{index} names another client than its source")
+        writers.append((path, key))
     check(writers == sorted(set(writers)), f"{slug} rows out of order or repeated")
     check(set(re.findall(r"\bW\d+\b", page)) == {f"W{index}" for index in range(1, len(writers) + 1)}, f"{slug} claim without a row")
     return page, writers
 
 
 def gtkg_names():
-    page, writers = writer_table("gtk-gnutella-in-hits", "Payload from", GTKG_NAMES)
+    page, writers = writer_table("gtk-gnutella-in-hits", "Names and payloads", "Payload from", GTKG_NAMES)
     check(writers == [(path, "GTKG") for path in GTKG_NAMES], "gtk-gnutella-in-hits names or client")
     conditions = re.findall(r"^- \*\*Conditions of (W\d+)\.\*\* ", page, re.M)
     check(conditions == [f"W{index}" for index in range(1, len(writers) + 1)], "gtk-gnutella-in-hits conditions")
@@ -346,27 +386,27 @@ def gtkg_names():
 
 
 def size_in_hits(names):
-    page, writers = writer_table("size-in-hits", "Encoder", ("/QH2/H/DN", "/QH2/H/SZ"))
-    check(writers == [(path, key) for path in ("/QH2/H/DN", "/QH2/H/SZ") for key in ("GNUCDNA", "GTKG")], "size-in-hits names or clients")
+    page, writers = writer_table("file-in-hits", "The size of the file", "Encoder", ("/QH2/H/DN", "/QH2/H/SZ"))
+    check(writers == [(path, key) for path in ("/QH2/H/DN", "/QH2/H/SZ") for key in ("GNUCDNA", "GTKG")], "size of a file: names or clients")
     # Each claim names its children and cites the revision that first describes them.
     claims = {"H1": ["DN"], "H2": ["SZ", "DN"], "H3": ["SZ"]}
-    check(re.findall(r"\*\*(H\d+)\.\*\*", page) == list(claims), "size-in-hits claims")
-    check(set(re.findall(r"\bH\d+\b", page)) == set(claims), "size-in-hits reference to a missing claim")
+    check(re.findall(r"\*\*(H\d+)\.\*\*", page) == list(claims), "size of a file: claims")
+    check(set(re.findall(r"\bH\d+\b", page)) == set(claims), "size of a file: reference to a missing claim")
     for claim, children in claims.items():
         found = re.findall(rf"^- \*\*{claim}\.\*\* (.+) \(source QH2, revision {REVISION}\)\.$", page, re.M)
-        check(len(found) == 1, f"size-in-hits claim {claim}")
+        check(len(found) == 1, f"size of a file: claim {claim}")
         body, number, date = found[0]
-        check(re.findall(r"`/QH2/H/(\w+)`", body) == children, f"size-in-hits names in {claim}")
-        check(all(names[f"/QH2/H/{child}"][1] == (number, date) for child in children), f"size-in-hits revision of {claim}")
-    check(len(re.findall(r"\brevision \d", page)) == len(claims), "size-in-hits revision outside its claim")
+        check(re.findall(r"`/QH2/H/(\w+)`", body) == children, f"size of a file: names in {claim}")
+        check(all(names[f"/QH2/H/{child}"][1] == (number, date) for child in children), f"size of a file: revision of {claim}")
+    check(len(re.findall(r"\brevision \d", section(page, "The size of the file"))) == len(claims), "size of a file: revision outside its claim")
 
 
 def uptime():
     # The revisions that the page gives for /LNI/UP, and its table of writers.
-    page, _ = writer_table("node-uptime", "Encoder", ("/LNI/UP", "/QH2/UP"))
+    page, _ = writer_table("node-uptime", "What the inspected writers put in it", "Encoder", ("/LNI/UP", "/QH2/UP"))
     first = []
     for claim, verb in (("H1", "lists"), ("H2", "describes")):
-        found = re.findall(rf"^- \*\*{claim}\.\*\* The page \*LNI\* {verb} `/LNI/UP`.* \(source LNI, revision {REVISION}\)\.$", page, re.M)
+        found = re.findall(rf"^- \*\*{claim}\.\*\* The (?:page \*LNI\*|wiki) {verb} `/LNI/UP`.* \(source LNI, revision {REVISION}\)\.$", page, re.M)
         check(len(found) == 1, f"uptime claim {claim}")
         first += found
     check(first[0][1] <= first[1][1], "uptime described before it is listed")
@@ -387,7 +427,7 @@ def citations():
     # names the claims whose commits it uses.
     pins = client_pins()
     count = 0
-    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/gtk-gnutella-in-hits.md", BASE / "identifiers/node-uptime.md", BASE / "identifiers/size-in-hits.md"]:
+    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/gtk-gnutella-in-hits.md", BASE / "identifiers/node-uptime.md", BASE / "identifiers/file-in-hits.md"]:
         for line in page.read_text(encoding="utf-8").splitlines():
             for token in re.findall(r"`([0-9a-fA-F]{7,})`", line) + re.findall(r"\bcommit\s+([^\s,.;]+)", line):
                 check(re.fullmatch(r"`?[0-9a-f]{40}`?", token), "abbreviated or uppercase commit")
@@ -397,7 +437,7 @@ def citations():
             check(len(paired) == len(cited), "commit without its client key")
             check(all(pins.get(key) == commit for key, commit in paired), "commit not pinned for its client")
             cells = line.split(" | ")
-            if line.startswith("| ") and len(cells) >= 3 and cells[-1].startswith("Source"):
+            if line.startswith("| ") and len(cells) >= 3 and cells[-1].startswith("Source") and line != WRITERS_HEADER:
                 count += 1
                 check(any(re.search(rf"\b{key}\b", line) for key in pins), "source row without a client key")
                 check(cited or "at the commits of" in line, "source row without a commit")
@@ -463,8 +503,8 @@ def compare_histories(path, names, up, programs):
         print(f"{path} not in the wiki page QH2")
     sections = {(str(number), stamp[:10]): re.findall(r"(?ms)^== *Word Hashing *==$(.*?)(?=^==[^=]|\Z)", text) for stamp, number, text in found["Query Hash Tables"]}
     for number, date in source_revisions("WORDHASH").items():
-        section = sections.get((number, date), [])
-        check(len(section) == 1 and re.search(r"\b0x4F1BBCDC\b", section[0]), f"WORDHASH revision {number}")
+        found_in = sections.get((number, date), [])
+        check(len(found_in) == 1 and re.search(r"\b0x4F1BBCDC\b", found_in[0]), f"WORDHASH revision {number}")
     print("word hash: cited revisions found, with the multiplier")
     compare_software(found["Gnutella2-powered software"], programs)
     print("programs that the wiki names: revisions found again")

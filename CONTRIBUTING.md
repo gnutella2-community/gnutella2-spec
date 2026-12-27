@@ -6,6 +6,12 @@ This page says what a contribution needs before review. Read the [security polic
 
 [Claims and evidence](evidence.md) defines a claim, the five kinds of evidence, how to cite a client's source and how to record a run. A pull request that adds a claim follows it.
 
+## Put the protocol first
+
+A page about the protocol opens with what a reader needs to write or read the packet: the bytes, the fields, the names or the steps. A statement there that rests on the wiki or another document names its source. What the clients do comes next, with the evidence. The history of the sources, such as when the wiki first listed a name, comes last. Lists that only record such history go under `archive/`.
+
+A summary at the top of a page names the claims that it rests on, and says no more than they do.
+
 ## Register identifiers
 
 A registry is a Markdown page whose tables have fixed columns, which `tools/check.py` reads. A row records a listing in a historical source, a definition in a client's source, or a proposal. Support claims do not belong in a registry. A proposed name is a reservation for coordination and gives no exclusive right on the network.
@@ -20,7 +26,7 @@ The registry of vendor codes is [`identifiers/vendors.md`](identifiers/vendors.m
 
 ### Names of programs
 
-The names in [`identifiers/wiki-software.md`](identifiers/wiki-software.md) are names of programs, spelled as in the wiki. The rule for packet names does not apply to them.
+The names in [`archive/wiki-software.md`](archive/wiki-software.md) are names of programs, spelled as in the wiki. The rule for packet names does not apply to them.
 
 ## Choose the review route
 

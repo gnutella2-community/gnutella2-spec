@@ -10,6 +10,9 @@ title, an angle-bracket target, a reference-style link or an HTML anchor is
 reported, because this check cannot follow it. A link to a directory or a
 target that starts at the repository root is reported as missing. Anchors
 follow the rule GitHub uses for plain headings.
+
+A table row must start in the first column, because tools/check.py reads the rows
+that do.
 """
 from pathlib import Path
 import re
@@ -23,6 +26,7 @@ LINK = re.compile(r"\]\(([^)\n]*)\)")
 UNSUPPORTED = re.compile(r"^\[[^\]\n]+\]:[ \t]|<a[ \t][^>]*href", re.M | re.I)
 HEADING = re.compile(r"^#{1,6}[ \t]+(.+?)[ \t]*$", re.M)
 SCHEME = re.compile(r"[a-z][a-z0-9+.-]*:", re.I)
+INDENTED_ROW = re.compile(r"^[ \t]+\|", re.M)
 LIQUID = re.compile(r"\{\{|\{%")
 
 
@@ -49,6 +53,8 @@ def problems(page, text):
     if LIQUID.search(text):
         yield "holds a Liquid delimiter"
     prose = CODE.sub("", FENCE.sub("", text))
+    if INDENTED_ROW.search(prose):
+        yield "holds an indented table row, which check.py would not read"
     if UNSUPPORTED.search(prose):
         yield "holds a reference-style link or an HTML anchor"
     for target in LINK.findall(prose):

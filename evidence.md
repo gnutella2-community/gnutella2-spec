@@ -10,11 +10,11 @@ Attach every piece of evidence that applies. The five kinds of evidence can coex
 
 | Kind of evidence | Minimum reference | What it supports |
 |---|---|---|
-| History | Source key from the [source catalogue](sources.md), revision, section | What a historical author wrote |
-| Project documentation | Product, release, link and date | What a project reports supporting |
 | Source | Repository, full commit, file, symbol, direction and conditions | A code path that can be reached under the stated conditions |
 | Run | Released builds, configuration, roles, transport, scenario, result and date | What happened during one controlled run |
 | Interoperability | Both endpoints, an assessment that their code is independent, expected outcome and reproducible result | That a specific exchange completed as intended |
+| Project documentation | Product, release, link and date | What a project reports supporting |
+| History | Source key from the [source catalogue](sources.md), revision, section | What a historical author wrote |
 
 Two labels are not kinds of evidence. *Synthetic* marks a constructed example. *Inferred* marks a conclusion drawn from other claims.
 

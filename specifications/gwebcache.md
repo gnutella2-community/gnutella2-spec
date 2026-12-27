@@ -4,20 +4,24 @@
 
 A GWebCache is an HTTP service that keeps two lists: addresses of nodes and addresses of other caches. A client that seeks hubs can ask one for candidate addresses. This page covers three things: how a request selects Gnutella2, which lines of the answer carry candidates, and where the cache's part ends and the G2 handshake begins.
 
-It does not specify GWebCache. This page cites two documents that describe the interface: a developers' guide, GWC2, and a page of the Shareaza wiki, GWCWIKI. The [source catalogue](../sources.md) lists both. Other ways to find hubs are outside this page. [Claims and evidence](../evidence.md) defines the kinds of evidence.
+It does not specify GWebCache. Other ways to find hubs are outside this page. [Claims and evidence](../evidence.md) defines the kinds of evidence.
 
-## H1 to H6 · What the documents say
+## The request
 
-| ID | Claim | Kind and evidence |
+A client sends an HTTP GET request with its parameters in the query (H1). The table gives the parameter that asks for addresses, and those that name the network and identify the client.
+
+| Parameter | What it does | Claims |
 |---|---|---|
-| H1 | A client sends an HTTP GET request with its parameters in the query. `get=1` asks for the stored nodes and caches. The answer can hold either kind or both. | History. GWC2, version 1.9.4, Steps 2, 3 and 5. |
-| H2 | The parameter `net` names a network. The guide's two example requests use `net=shareaza`. A cache that does not serve the network adds a line that says so, and it can return a cache that does. | History. GWC2, version 1.9.4, section *Extras: Using the "Network" Parameter*. |
-| H3 | For Gnutella2 the wiki page gives `net=gnutella2`. | History. GWCWIKI, revision 11518, section *Specification 2*. |
-| H4 | The guide's parameter `client` holds four uppercase letters that identify the client, then a version of at most 16 characters. The wiki page has a parameter `version` beside `client`. | History. GWC2, version 1.9.4, Step 2. GWCWIKI, revision 11518, section *Specification 2*. |
-| H5 | Each line of an answer starts with a letter or a digit, and vertical bars separate its fields. The guide defines lines that start with `H`, `U` and `I`. An `H` line gives the address of a node, and a `U` line the address of a cache. Both also hold an age, which is the number of seconds since the address was submitted. A client should allow further fields and other lines of the same form. | History. GWC2, version 1.9.4, Step 3. |
-| H6 | The pong line can also name the networks that the cache serves, joined by hyphens. The parameter `support` asks for details of the cache, and the page's example answer is a support line for `gnutella2`. | History. GWCWIKI, revision 11518, sections *Specification 2* for the pong line and *Specification 2.1* for the support line. |
+| `get=1` | Asks for the stored nodes and caches. The answer can hold either kind or both | H1 |
+| `net=gnutella2` | Names the network. The developers' guide has `net=shareaza` in its examples | H2, H3 |
+| `client` | Identifies the client. The inspected request paths send a [vendor code](../identifiers/vendors.md) of four characters, and some append the version | H4, R1 to R7 |
+| `version` | Gives the version when it does not follow the code in `client` | H4, R4 to R7 |
 
-The lines have these layouts. The first four are in GWC2, and the last two are in GWCWIKI.
+The guide describes the code as four uppercase letters, and the version after it as at most 16 characters (H4). All seven inspected request paths send `get=1` (R1 to R7). Six set `net=gnutella2`. GnucDNA uses that value unless the application that embeds it supplies another (R6).
+
+## The answer
+
+Each line of an answer starts with a letter or a digit, and vertical bars separate its fields (H5). The lines have these layouts. The first four come from the developers' guide, GWC2, and the last two from a page of the Shareaza wiki, GWCWIKI.
 
 ```text
 H|address:port|age
@@ -28,11 +32,20 @@ I|pong|name and version of the cache|networks
 I|support|network
 ```
 
-H2 and H3 give two names. No source read here says that `shareaza` and `gnutella2` name the same network for a cache.
+- An `H` line gives the address of a node, which is a candidate, and a `U` line gives the address of a cache. The age is the number of seconds since the address was submitted (H5, B2).
+- A pong line can name the networks that the cache serves, joined by hyphens (H6).
+- The guide says that a client should allow further fields and other lines of the same form (H5).
 
-## R1 to R7 · What the clients request
+## From a candidate to a hub
 
-All seven inspected request paths send `get=1`. Six set `net=gnutella2`. GnucDNA uses that value unless the application that embeds it supplies another (R6). None of the paths uses `net=shareaza` by default. The table gives the other parameters of a request for hubs, without the value of the version. R1 and R2 also cover a request for caches.
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| B1 | After a TCP connection opens, a successful handshake has three header blocks. The two nodes agree on `application/x-gnutella2` in both directions through `Accept` and `Content-Type`. The header `X-Hub` declares the role of its sender. An error can take the place of the last two blocks. | History. HANDSHAKE, revision 2883, sections *Handshaking* and *Headers*. |
+| B2 | An `H` line supplies a candidate address. It does not establish that the node is reachable now, or which protocol and role it will negotiate. | Inferred from H5 and B1. An `H` line in the layout of GWC2 holds an address, a port and an age. None of them states a role. |
+
+## What the inspected clients request
+
+The table gives the parameters of a request for hubs other than `get` and `net`, without the value of the version. None of the inspected paths uses `net=shareaza` by default. R1 and R2 also cover a request for caches.
 
 | ID | Other parameters | Kind and evidence |
 |---|---|---|
@@ -49,7 +62,7 @@ Two consequences follow for a cache.
 - **The parameter `client` has two forms.** R1 to R3 append the version to the vendor code, as GWC2 describes. R4 to R7 send the vendor code alone and the version in a parameter of its own, as GWCWIKI describes. In both forms the first four characters are the [vendor code](../identifiers/vendors.md).
 - **`hostfile=1` is not always present.** R3, R5, R6 and R7 send `get=1` without `hostfile=1` or `urlfile=1`.
 
-## A1 to A5 · What the clients read in the answer
+## What the inspected clients read in the answer
 
 This table covers gtk-gnutella, g2cd, Quazaa, GnucDNA and Sharelin.
 
@@ -63,12 +76,20 @@ This table covers gtk-gnutella, g2cd, Quazaa, GnucDNA and Sharelin.
 
 All five accept the letter that starts a line in upper and lower case. Sharelin asks for the support line with `support=1` (R7). A cache that answers without that line gives Sharelin no hub (A5).
 
-## B1 and B2 · Where the cache's part ends
+## What the documents say
+
+This page cites two documents that describe the interface: a developers' guide, GWC2, and a page of the Shareaza wiki, GWCWIKI. The [source catalogue](../sources.md) lists both.
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| B1 | After a TCP connection opens, a successful handshake has three header blocks. The two nodes agree on `application/x-gnutella2` in both directions through `Accept` and `Content-Type`. The header `X-Hub` declares the role of its sender. An error can take the place of the last two blocks. | History. HANDSHAKE, revision 2883, sections *Handshaking* and *Headers*. |
-| B2 | An `H` line supplies a candidate address. It does not establish that the node is reachable now, or which protocol and role it will negotiate. | Inferred from H5 and B1. An `H` line in the layout of GWC2 holds an address, a port and an age. None of them states a role. |
+| H1 | A client sends an HTTP GET request with its parameters in the query. `get=1` asks for the stored nodes and caches. The answer can hold either kind or both. | History. GWC2, version 1.9.4, Steps 2, 3 and 5. |
+| H2 | The parameter `net` names a network. The guide's two example requests use `net=shareaza`. A cache that does not serve the network adds a line that says so, and it can return a cache that does. | History. GWC2, version 1.9.4, section *Extras: Using the "Network" Parameter*. |
+| H3 | For Gnutella2 the wiki page gives `net=gnutella2`. | History. GWCWIKI, revision 11518, section *Specification 2*. |
+| H4 | The guide's parameter `client` holds four uppercase letters that identify the client, then a version of at most 16 characters. The wiki page has a parameter `version` beside `client`. | History. GWC2, version 1.9.4, Step 2. GWCWIKI, revision 11518, section *Specification 2*. |
+| H5 | Each line of an answer starts with a letter or a digit, and vertical bars separate its fields. The guide defines lines that start with `H`, `U` and `I`. An `H` line gives the address of a node, and a `U` line the address of a cache. Both also hold an age, which is the number of seconds since the address was submitted. A client should allow further fields and other lines of the same form. | History. GWC2, version 1.9.4, Step 3. |
+| H6 | The pong line can also name the networks that the cache serves, joined by hyphens. The parameter `support` asks for details of the cache, and the page's example answer is a support line for `gnutella2`. | History. GWCWIKI, revision 11518, sections *Specification 2* for the pong line and *Specification 2.1* for the support line. |
+
+H2 and H3 give two names. No source read here says that `shareaza` and `gnutella2` name the same network for a cache.
 
 ## Open questions
 

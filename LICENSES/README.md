@@ -5,7 +5,7 @@ The table maps each path to a licence, unless a file states its own.
 | Path | Licence | Text |
 |---|---|---|
 | Markdown pages outside the paths below | Creative Commons Attribution 4.0 International | [`CC-BY-4.0.txt`](CC-BY-4.0.txt) |
-| `identifiers/` and `tests/` | CC0 1.0 Universal | [`CC0-1.0.txt`](CC0-1.0.txt) |
+| `identifiers/`, `tests/`, `archive/names-in-hits.md` and `archive/wiki-software.md` | CC0 1.0 Universal | [`CC0-1.0.txt`](CC0-1.0.txt) |
 | `tools/`, `.github/` and the configuration files in the root | MIT | [`MIT.txt`](MIT.txt) |
 | `LICENSES/*.txt` | Each text belongs to its publisher and is copied unchanged | |
 

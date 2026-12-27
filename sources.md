@@ -2,6 +2,29 @@
 
 This page lists the sources that the reference cites. Other pages name a source by the key in the first column.
 
+## Client source code
+
+Pages that cite a client's source name the client by the key in the first column. Each citation also gives the file and the symbol, and either the full commit or the claims of the same page whose commit it uses. [Claims and evidence](evidence.md) says what a source reading supports.
+
+| Key | Client | Repository | Commit read |
+|---|---|---|---|
+| SHAREAZA | Shareaza, a fork of `ansani/Shareaza` | [Prev-I/Shareaza](https://github.com/Prev-I/Shareaza) | `82d9562582bbec055311691d4fa8d960382b7e49` of 2026-12-17 |
+| GTKG | gtk-gnutella | [gtk-gnutella/gtk-gnutella](https://github.com/gtk-gnutella/gtk-gnutella) | `34547e9bc9f00f1bba140631a0ed67119b77cb93` of 2026-12-16 |
+| G2CD | g2cd, a G2 hub | [kaffeemonster/g2cd](https://github.com/kaffeemonster/g2cd) | `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041` of 2026-06-07 |
+| ENVY | Envy | [GetEnvy/Envy](https://github.com/GetEnvy/Envy) | `7737356f8054643e56894302a60483b476532aa1` of 2026-08-06 |
+| QUAZAA | Quazaa | [quazaa-development-team/Quazaa](https://github.com/quazaa-development-team/Quazaa) | `850a70bdb58a7c1bab5182249cc77bb3739f5815` of 2018-11-01 |
+| GNUCDNA | GnucDNA, a network library | [swax/GnucDNA](https://github.com/swax/GnucDNA) | `75633f57984e8dd43740a1e3f0438f084db383b7` of 2006-03-30 |
+| SHARELIN | Sharelin, a G2 leaf. The repository is a Git mirror of the project's Subversion history, and the commit hash is the mirror's. | [gnutella2-community/sharelin](https://github.com/gnutella2-community/sharelin) | `7449688bc055cf05acc747563d6a0f5448d8b166` of 2014-07-31 |
+
+## GWebCache documents
+
+This repository holds no copy of these documents.
+
+| Key | Document | Version |
+|---|---|---|
+| GWC2 | [Gnutella Web Caching System, Version 2 Specifications Client Developers' Guide](https://www.gnucleus.org/gwebcache/newgwc.html), Hauke Dämpfling | 1.9.4 of 2003-06-18, marked beta |
+| GWCWIKI | [GWC specs](https://shareaza.sourceforge.net/mediawiki/index.php?title=GWC_specs&oldid=11518), a page of the Shareaza wiki | Revision 11518 of 2016-01-10 |
+
 ## Historical wiki pages
 
 The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.org` and `g2.doxu.org`. The original hosts may not answer. Each row names the page revision, or revisions, that this reference cites. Every revision listed here is in the 2023 export below. The [wiki catalogue](archive/wiki.md#pages) gives the latest revision of each main-space page.
@@ -25,15 +48,6 @@ This repository holds no copy of this document. The [wiki catalogue](archive/wik
 | Key | Document | Copy read |
 |---|---|---|
 | DRAFT | [Gnutella2 Specification Document, First Draft](https://web.archive.org/web/20030401182127/http://www.gnutella2.com:80/gnutella2_draft.htm), Michael Stokes, dated 2003-03-26 | The Internet Archive's capture of 2003-04-01, [as served then](https://web.archive.org/web/20030401182127id_/http://www.gnutella2.com:80/gnutella2_draft.htm). SHA-256 `e1b432edbabf1b3a672899ed78c696de7fb26f17c4f0e3a7b461596e0c27a099`. |
-
-## GWebCache documents
-
-This repository holds no copy of these documents.
-
-| Key | Document | Version |
-|---|---|---|
-| GWC2 | [Gnutella Web Caching System, Version 2 Specifications Client Developers' Guide](https://www.gnucleus.org/gwebcache/newgwc.html), Hauke Dämpfling | 1.9.4 of 2003-06-18, marked beta |
-| GWCWIKI | [GWC specs](https://shareaza.sourceforge.net/mediawiki/index.php?title=GWC_specs&oldid=11518), a page of the Shareaza wiki | Revision 11518 of 2016-01-10 |
 
 ## Wiki exports
 
@@ -69,17 +83,3 @@ python3 -I tools/count_wiki_dumps.py g2.doxu.org-20231122-history.xml Gnutella2-
 ```
 
 The script counts a page in the namespace that its `ns` element gives. The 2010 export has no such element, so there the script reads the namespace from the title prefix.
-
-## Client source code
-
-Pages that cite a client's source name the client by the key in the first column. Each citation also gives the file and the symbol, and either the full commit or the claims of the same page whose commit it uses. [Claims and evidence](evidence.md) says what a source reading supports.
-
-| Key | Client | Repository | Commit read |
-|---|---|---|---|
-| SHAREAZA | Shareaza, a fork of `ansani/Shareaza` | [Prev-I/Shareaza](https://github.com/Prev-I/Shareaza) | `82d9562582bbec055311691d4fa8d960382b7e49` of 2026-12-17 |
-| GTKG | gtk-gnutella | [gtk-gnutella/gtk-gnutella](https://github.com/gtk-gnutella/gtk-gnutella) | `34547e9bc9f00f1bba140631a0ed67119b77cb93` of 2026-12-16 |
-| G2CD | g2cd, a G2 hub | [kaffeemonster/g2cd](https://github.com/kaffeemonster/g2cd) | `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041` of 2026-06-07 |
-| ENVY | Envy | [GetEnvy/Envy](https://github.com/GetEnvy/Envy) | `7737356f8054643e56894302a60483b476532aa1` of 2026-08-06 |
-| QUAZAA | Quazaa | [quazaa-development-team/Quazaa](https://github.com/quazaa-development-team/Quazaa) | `850a70bdb58a7c1bab5182249cc77bb3739f5815` of 2018-11-01 |
-| GNUCDNA | GnucDNA, a network library | [swax/GnucDNA](https://github.com/swax/GnucDNA) | `75633f57984e8dd43740a1e3f0438f084db383b7` of 2006-03-30 |
-| SHARELIN | Sharelin, a G2 leaf. The repository is a Git mirror of the project's Subversion history, and the commit hash is the mirror's. | [gnutella2-community/sharelin](https://github.com/gnutella2-community/sharelin) | `7449688bc055cf05acc747563d6a0f5448d8b166` of 2014-07-31 |

@@ -29,12 +29,13 @@ Everything pushed here is public or will be, and GitHub keeps pushed commits rea
 - A run uses released builds, in isolation, and publishes only the fields that its sheet asks for.
 - A registry row records a listing, a definition in a client's source, or a proposal. It never records support.
 - Each thing has one name. Use it everywhere.
+- A page about the protocol gives the protocol first, then what the clients do, then the history. `CONTRIBUTING.md` says how.
 
 ## Checks
 
 Run the three commands of the section [Checks](README.md#checks) in the README before you commit, from the repository root.
 
-- A change to a fixture, to a registry, to the client table of `sources.md` or to a page under `identifiers/` or `specifications/` must keep `tools/check.py` passing. Before you rely on a rule of the script, change the page so that it breaks the rule, see the script fail, and undo the change.
+- A change to a fixture, to a registry, to the client table of `sources.md` or to a page under `archive/`, `identifiers/` or `specifications/` must keep `tools/check.py` passing. Before you rely on a rule of the script, change the page so that it breaks the rule, see the script fail, and undo the change.
 - A count on a page must be true at the commit that lands it. `sources.md` gives the command that reproduces the export counts, and `archive/wiki.md` the one for its table.
 - The scripts use the Python standard library only. Keep them that way.
 - GitHub Actions are pinned by commit hash, with the version in a comment.
