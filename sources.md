@@ -15,6 +15,8 @@ Pages that cite a client's source name the client by the key in the first column
 | QUAZAA | Quazaa | [quazaa-development-team/Quazaa](https://github.com/quazaa-development-team/Quazaa) | `850a70bdb58a7c1bab5182249cc77bb3739f5815` of 2018-11-01 |
 | GNUCDNA | GnucDNA, a network library | [swax/GnucDNA](https://github.com/swax/GnucDNA) | `75633f57984e8dd43740a1e3f0438f084db383b7` of 2006-03-30 |
 | SHARELIN | Sharelin, a G2 leaf. The repository is a Git mirror of the project's Subversion history, and the commit hash is the mirror's. | [gnutella2-community/sharelin](https://github.com/gnutella2-community/sharelin) | `7449688bc055cf05acc747563d6a0f5448d8b166` of 2014-07-31 |
+| ADAGIO | Adagio | [mosteo/adagio](https://github.com/mosteo/adagio) | `b9d01e37115c93da8bdc0b6751fb1461075d3272` of 2012-10-01 |
+| MLDONKEY | MLDonkey | [ygrek/mldonkey](https://github.com/ygrek/mldonkey) | `0d4463568fa6374fec964d139a769c5966bb7599` of 2025-01-28 |
 
 ## GWebCache documents
 

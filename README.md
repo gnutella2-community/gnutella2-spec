@@ -27,7 +27,7 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [direct T
 ### Information about a node
 
 - [The uptime of a node](identifiers/node-uptime.md): the payload of `/LNI/UP`, and what the cited writers put there and in `/QH2/UP`.
-- [Vendor codes](identifiers/vendors.md): the four-byte codes that seven clients define as their own.
+- [Vendor codes](identifiers/vendors.md): the four-byte codes that nine clients define as their own.
 
 ### Tests
 
