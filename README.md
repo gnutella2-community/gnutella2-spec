@@ -1,8 +1,8 @@
 # Gnutella2 Protocol Reference
 
-Gnutella2 (G2) is a peer-to-peer protocol for finding and sharing files. This reference describes its packets and exchanges for people who write or maintain a client, and gives the evidence for each claim.
+Gnutella2 (G2) is a peer-to-peer protocol for finding and sharing files. This reference describes its packets and exchanges for people who write or maintain a client, and gives the evidence for each claim. Its pages are kept in a [GitHub repository](https://github.com/gnutella2-community/gnutella2-spec), and the [site](https://gnutella2-community.github.io/gnutella2-spec/) shows the same pages.
 
-**Status.** Working draft. It covers a small part of the protocol. No page is reviewed yet. One client run is recorded.
+**Status.** Working draft. It covers a small part of the protocol. No page has had an independent technical review. One client run is recorded.
 
 New to Gnutella2? Read [words and notation](#words-and-notation), then [direct TCP ping and pong](specifications/framing.md), which goes from the bytes of two small packets to a recorded run.
 
@@ -94,7 +94,7 @@ python3 -I tools/check_docs.py
 npx --yes markdownlint-cli2@0.25.0
 ```
 
-The first command compares the fixtures, the registries and the citations with the rest of this repository. The second checks the links and anchors between the pages, and the third the Markdown style. They make no statement about any client: a reviewer checks each citation of a client against its source. Continuous integration runs the three commands and builds the site.
+The first command compares the fixtures, the registries and the citations with the rest of this repository. The second checks the links and anchors between the pages, and the third the Markdown style. They make no statement about any client: a reviewer checks each citation of a client against its source. Continuous integration runs the three commands, builds the site and publishes it from `main`.
 
 With local copies of the two wiki exports, [`tools/check.py`](tools/check.py) also compares the names and revisions on some pages with the wiki. The head of the script says what it checks with the exports and without them.
 
