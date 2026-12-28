@@ -2,6 +2,9 @@
 title: Gnutella2 Protocol Reference
 description: A community reference for Gnutella2 interoperability. Working draft.
 theme: jekyll-theme-primer
+# Fixed here, so that every build gives the links of the published site.
+url: https://gnutella2-community.github.io
+baseurl: /gnutella2-spec
 # The site generator leaves this page out unless it is named here.
 include:
   - CONTRIBUTING.md

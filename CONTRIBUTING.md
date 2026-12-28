@@ -78,4 +78,4 @@ You license your contribution under the licence of the path that it changes. [`L
 
 ## Review
 
-Work reaches `main` through a pull request. Today one maintainer reviews and merges documented observations and records that self-review in the pull request. An adopted protocol change needs review from outside the maintainer's own project.
+Work reaches `main` through a pull request. Today one maintainer reviews and merges documented observations, their own included. An adopted protocol change needs review from outside the maintainer's own project.

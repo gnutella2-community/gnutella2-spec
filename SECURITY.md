@@ -11,11 +11,10 @@ A page of this reference may name a fixed weakness by its class and by the funct
 
 ## Reporting privately to this project
 
-1. Open the Security tab of this repository.
-2. Choose **Report a vulnerability**. This is GitHub's private vulnerability reporting.
-3. Describe what you found and how you found it.
+1. Open the [private report form](https://github.com/gnutella2-community/gnutella2-spec/security/advisories/new) on GitHub. It needs a GitHub account.
+2. Describe what you found and how you found it.
 
-The report stays private between you and the maintainers. Use the same route for a problem in this repository's own scripts or workflows.
+The report stays private until an advisory is published. You, the maintainers and anyone they add to it can read it. Use the same route for a problem in this repository's own scripts or workflows.
 
 ## What this project cannot do
 
