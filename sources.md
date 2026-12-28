@@ -8,7 +8,7 @@ Pages that cite a client's source name the client by the key in the first column
 
 | Key | Client | Repository | Commit read |
 |---|---|---|---|
-| SHAREAZA | Shareaza, a fork of `ansani/Shareaza` | [Prev-I/Shareaza](https://github.com/Prev-I/Shareaza) | `82d9562582bbec055311691d4fa8d960382b7e49` of 2026-12-17 |
+| SHAREAZA | Shareaza, a fork of `ansani/Shareaza` | [gnutella2-community/Shareaza](https://github.com/gnutella2-community/Shareaza) | `82d9562582bbec055311691d4fa8d960382b7e49` of 2026-12-17 |
 | GTKG | gtk-gnutella | [gtk-gnutella/gtk-gnutella](https://github.com/gtk-gnutella/gtk-gnutella) | `34547e9bc9f00f1bba140631a0ed67119b77cb93` of 2026-12-16 |
 | G2CD | g2cd, a G2 hub | [kaffeemonster/g2cd](https://github.com/kaffeemonster/g2cd) | `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041` of 2026-06-07 |
 | ENVY | Envy | [GetEnvy/Envy](https://github.com/GetEnvy/Envy) | `7737356f8054643e56894302a60483b476532aa1` of 2026-08-06 |
