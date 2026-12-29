@@ -22,6 +22,9 @@ Without an export it checks:
   catalogued revision
 - the examples of a query, a query hit and a /PUSH: the hit answers the query, and the
   push goes to the node of the hit and gives the address in the query
+- the page on query hash tables: the script builds the bytes of both examples, compares
+  them with the fixtures and the page, decompresses the patch, and compares its bits
+  with the word hashes of the strings on the page.
 - the framing page: the five fixtures decode to their trees and match the page
 - the page on names inside a ping and a pong: the fixtures decode to their trees and
   match the page, its tables name the same paths, and its claims about the wiki
@@ -77,6 +80,8 @@ With the 2023 export it also checks:
   page on asking for hubs, and no others
 - that the cited revision of the wiki page QH2 lists the names in the tables of the page
   on query hits, and that the one of the wiki page PUSH lists /PUSH/TLS and names the child /?/TO
+- that the wiki page QHT has the fields of a reset and of a patch in the order and with
+  the sizes that the page on query hash tables gives
 - the revisions that the word hash page cites, with the multiplier in the section
   of each
 - each name and its revisions on the page of programs that the wiki names
@@ -89,6 +94,7 @@ from pathlib import Path
 import re
 import sys
 import xml.etree.ElementTree as ET
+import zlib
 
 BASE = Path(__file__).resolve().parents[1]
 ROOTS = set("CRAWLA CRAWLR HAW KHL KHLA KHLR LNI PI PO PUSH Q2 QA QH2 QHT QKA QKR UPROC UPROD".split())
@@ -554,6 +560,48 @@ def answer_and_push():
     check(bytes.fromhex(push["payload"]) == value(query, "UDP")[:6], "the push gives another address")
 
 
+# The fields of a /QHT: the name on the page, the name and the type in the wiki, the bytes.
+QHT_RESET = [("Command", "BYTE command", 1), ("Size of the table in bits", "LONG table_size_in_entries", 4), ("Infinity", "BYTE infinity", 1)]
+QHT_PATCH = [("Command", "BYTE command", 1), ("Number of this part", "BYTE fragment_no", 1), ("Number of parts", "BYTE fragment_count", 1), ("Compression", "BYTE compression", 1), ("Bits for each entry", "BYTE bits", 1)]
+
+
+def query_hash_table():
+    page = (BASE / "specifications/query-hash-tables.md").read_text(encoding="utf-8")
+    # The example has two tables. The second one starts at its header.
+    strings, header, packets = section(page, "Examples").partition("| ID | Packet | Bytes |")
+    packets = header + packets
+    for title, names in (("The reset", QHT_RESET), ("The patch", QHT_PATCH)):
+        parts = re.findall(rf"(?ms)^### {title}$(.*?)(?=^##|\Z)", page)
+        check(len(parts) == 1, f"section {title} of a /QHT")
+        found = [re.match(r"\| (\d) \| ([^|]+) \| ", row) for row in table_rows(parts[0], "| Bytes | Field | Value |", f"fields of a /QHT: {title}")]
+        check(all(found) and [(match[2], int(match[1])) for match in found] == [(name, size) for name, _, size in names], f"fields of a /QHT: {title}")
+    full = set()
+    for row in table_rows(strings, "| String | Word hash | Byte | Bit |", "/QHT strings"):
+        match = re.fullmatch(r"\| `([!-~]+)` \| (\d+) \| (\d+) \| ([0-7]) \|", row)
+        check(match, "string row of the query hash table")
+        value = word_hash(match[1].lower(), 20)[2]
+        check([value, value >> 3, value & 7] == [int(n) for n in match.groups()[1:]], f"word hash of {match[1]}")
+        full.add(value)
+    cases = json.loads((BASE / "tests/query-hash-tables.json").read_text(encoding="utf-8"))
+    rows = table_rows(packets, "| ID | Packet | Bytes |", "/QHT examples")
+    check(len(cases) == len(rows) == 2, "two examples of a /QHT")
+    for number, (case, row, form) in enumerate(zip(cases, rows, ("a reset", "a patch")), 1):
+        raw = encode(case["tree"]).hex(" ").upper()
+        check(case == {"id": f"V{number}", "origin": "synthetic", "hex": raw, "tree": {"name": "QHT", "payload": case["tree"]["payload"]}}, f"/QHT fixture V{number}")
+        check(row == f"| V{number} | `/QHT`, {form} | `{raw}` |", f"/QHT example V{number} differs from the page")
+    reset, patch = (bytes.fromhex(case["tree"]["payload"]) for case in cases)
+    check(reset == b"\0" + (2**20).to_bytes(4, "little") + b"\1", "payload of the reset")
+    check(patch[:5] == bytes([1, 1, 1, 1, 1]), "start of the patch")
+    stream = zlib.decompressobj()
+    data = stream.decompress(patch[5:])
+    check(stream.eof and not stream.unused_data, "end of the compressed patch")
+    check(len(data) == 2**20 // 8, "size of the patch")
+    check({8 * i + bit for i, byte in enumerate(data) if byte for bit in range(8) if byte >> bit & 1} == full, "bits of the patch")
+    cited = re.findall(r"^\| H\d+ \| .* \| History\. ([A-Z0-9]+), revision (\d+), sections? .*\. \|$", section(page, "What the wiki says"), re.M)
+    check(len(cited) == len(re.findall(r"^\| H\d+ \|", page, re.M)), "claim syntax on the page about /QHT")
+    check(set(cited) == {("QHT", "2899"), ("WORDHASH", "85162")} and all(number in source_revisions(key) for key, number in cited), "revisions of the claims about /QHT")
+
+
 def compare_search(found, names):
     for root, paths in names.items():
         texts = {(str(number), stamp[:10]): text for stamp, number, text in found[root]}
@@ -960,7 +1008,7 @@ def compare_first(ordered, names):
 
 
 def compare_histories(path, names, up, tls_child, programs, search_names, hub_names, singles):
-    found = histories(path, ("KHL", "KHLA", "LNI", "Node Route Cache and Addressed Packet Forwarding", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
+    found = histories(path, ("KHL", "KHLA", "LNI", "Node Route Cache and Addressed Packet Forwarding", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QHT", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
     if found is None:
         print("first revisions not compared: this is not the 2023 export")
         return
@@ -991,6 +1039,11 @@ def compare_histories(path, names, up, tls_child, programs, search_names, hub_na
         found_in = sections.get((number, date), [])
         check(len(found_in) == 1 and re.search(r"\b0x4F1BBCDC\b", found_in[0]), f"WORDHASH revision {number}")
     print("word hash: cited revisions found, with the multiplier")
+    texts = {(str(number), stamp[:10]): text for stamp, number, text in found["QHT"]}
+    for revision in source_revisions("QHT").items():
+        fields = re.findall(r"^((?:BYTE|LONG) \w+);", texts.get(revision, ""), re.M)
+        check(fields == [field for _, field, _ in QHT_RESET + QHT_PATCH], "fields of a /QHT in the wiki")
+    print("/QHT: the wiki page has the fields of a reset and of a patch in the expected order")
     compare_software(found["Gnutella2-powered software"], programs)
     print("programs that the wiki names: revisions found again")
 
@@ -1003,6 +1056,7 @@ if __name__ == "__main__":
     udp_header()
     search_names = search()
     hub_names = hub_list_request()
+    query_hash_table()
     singles = {
         "QH2": single_example("query-hit", "QH2", ("The node that sends the results", "The results"), {"QH2"}),
         "PUSH": single_example("push", "PUSH", ("The packet: /PUSH",), {"PUSH", "ROUTE"}),
@@ -1019,7 +1073,7 @@ if __name__ == "__main__":
     tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, the packets of a search with their examples, the request for hubs and its answer with their examples, a query hit and a push with their examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, the packets of a search with their examples, the request for hubs and its answer with their examples, a query hit, a push and a query hash table with their examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
         compare_histories(filename, names, up, tls_child, programs, search_names, hub_names, singles)

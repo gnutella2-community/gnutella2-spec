@@ -18,7 +18,7 @@ Pages that cite a client's source name the client by the key in the first column
 | ADAGIO | Adagio | [mosteo/adagio](https://github.com/mosteo/adagio) | `b9d01e37115c93da8bdc0b6751fb1461075d3272` of 2012-10-01 |
 | MLDONKEY | MLDonkey | [ygrek/mldonkey](https://github.com/ygrek/mldonkey) | `0d4463568fa6374fec964d139a769c5966bb7599` of 2025-01-28 |
 
-The pages on [query hits](specifications/query-hit.md) and on [`/PUSH`](specifications/push.md) cite SHAREAZA at the tag `v2.8.0.0-previ.16`, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` of 2026-12-29.
+The pages on [query hash tables](specifications/query-hash-tables.md), on [query hits](specifications/query-hit.md) and on [`/PUSH`](specifications/push.md) cite SHAREAZA at the tag `v2.8.0.0-previ.16`, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` of 2026-12-29.
 
 ## GWebCache documents
 
@@ -50,6 +50,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | Q2 | [Q2](https://g2.doxu.org/wiki/Q2) | 85149 of 2014-02-25 |
 | QA | [QA](https://g2.doxu.org/wiki/QA) | 85135 of 2014-01-26 |
 | QH2 | [QH2](https://g2.doxu.org/wiki/QH2) | 1659 of 2005-03-20, 85129 of 2014-01-18, 85141 of 2014-02-09, 85142 of 2014-02-09, 85143 of 2014-02-09, 85144 of 2014-02-09, 85152 of 2014-03-12 |
+| QHT | [QHT](https://g2.doxu.org/wiki/QHT) | 2899 of 2009-01-01 |
 | QKA | [QKA](https://g2.doxu.org/wiki/QKA) | 85137 of 2014-01-27 |
 | QKR | [QKR](https://g2.doxu.org/wiki/QKR) | 2903 of 2009-01-11 |
 | ROUTE | [Node Route Cache and Addressed Packet Forwarding](https://g2.doxu.org/wiki/Node_Route_Cache_and_Addressed_Packet_Forwarding) | 1645 of 2005-04-05 |
@@ -58,7 +59,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | SEARCHKEY | [Search Security](https://g2.doxu.org/wiki/Search_Security) | 1650 of 2005-03-20 |
 | SOFTWARE | [Gnutella2-powered software](https://g2.doxu.org/wiki/Gnutella2-powered_software), the table in its section *Gnutella2 Clients* | 90 of 2005-04-03, 876 of 2005-04-05, 877 of 2005-08-29, 2861 of 2007-09-23, 2919 of 2009-01-01, 2939 of 2010-05-19, 2975 of 2012-06-20, 85154 of 2019-05-09 |
 | UDP | [UDP Transceiver](https://g2.doxu.org/wiki/UDP_Transceiver) | 1635 of 2005-05-01, 71424 of 2012-09-29 |
-| WORDHASH | [Query Hash Tables](https://g2.doxu.org/wiki/Query_Hash_Tables), its section *Word Hashing* | 6 of 2005-03-20, 85162 of 2022-10-18 |
+| WORDHASH | [Query Hash Tables](https://g2.doxu.org/wiki/Query_Hash_Tables) | 6 of 2005-03-20, 85162 of 2022-10-18 |
 
 ## Specification draft of 2003
 
