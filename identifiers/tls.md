@@ -44,4 +44,4 @@ In the 2023 export, H1, H3 and H4 cite the earliest revision by timestamp that l
 
 ## Related pages
 
-The [root packets](packets.md) page lists the root names. [Direct TCP ping and pong](../specifications/framing.md) explains the control byte and the length field. The [source catalogue](../sources.md) identifies the client, the wiki pages and the export.
+The [root packets](packets.md) page lists the root names that the wiki lists. [Direct TCP ping and pong](../specifications/framing.md) explains the control byte and the length field. The [source catalogue](../sources.md) identifies the client, the wiki pages and the export.

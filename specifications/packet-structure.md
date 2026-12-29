@@ -80,4 +80,4 @@ Each row says what the cited code writes at the catalogued commit. It does not s
 
 ## Related pages
 
-[Direct TCP ping and pong](framing.md) gives the bytes of two small packets and what clients do with them. The [root packets](../identifiers/packets.md) page lists the root names. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) identifies the wiki page and the client.
+[Direct TCP ping and pong](framing.md) gives the bytes of two small packets and what clients do with them. The [root packets](../identifiers/packets.md) page lists the root names that the wiki lists. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) identifies the wiki page and the client.
