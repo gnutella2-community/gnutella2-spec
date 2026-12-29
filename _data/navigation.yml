@@ -19,6 +19,7 @@
     - specifications/gwebcache.md
     - specifications/hub-list-request.md
     - specifications/tcp-connection.md
+    - specifications/neighbour-information.md
 - title: Searching
   pages:
     - specifications/search.md

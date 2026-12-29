@@ -2,7 +2,7 @@
 
 A node that knows the address of one hub can ask it for others. It sends the request `/KHLR`, and the hub answers over UDP with `/KHLA`. The wiki describes the answer (H1 to H6). It gives no format for the request: neither [wiki export](../sources.md#wiki-exports) has a page about `/KHLR`, and about its content the page *KHLA* only says that it has an identifier (H2). The form of the request on this page is inferred (B1, B2).
 
-For two nodes that have a TCP connection, the wiki describes another packet, `/KHL`, which should be sent at regular intervals ([khl#H1](../identifiers/khl.md#in-the-wiki)). See [names inside a /KHL](../identifiers/khl.md).
+For two nodes that have a TCP connection, the wiki describes another packet, `/KHL`, which should be sent at regular intervals ([khl#H1](../identifiers/khl.md#in-the-wiki)). See [keeping neighbours informed](neighbour-information.md).
 
 **Status.** Working description. The byte examples are synthetic. The source claim comes from reading one client on 29 December 2026, at a pinned commit. No run is recorded.
 
