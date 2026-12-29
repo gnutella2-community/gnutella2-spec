@@ -29,11 +29,12 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [direct T
 ### Information about a node
 
 - [The uptime of a node](identifiers/node-uptime.md): the payload of `/LNI/UP`, and what the cited writers put there and in `/QH2/UP`.
+- [The TLS child](identifiers/tls.md): an empty child of `/LNI`, `/PUSH` and `/QH2` that, in the wiki, says that a node supports TLS connections, and when gtk-gnutella writes it.
 - [Vendor codes](identifiers/vendors.md): the four-byte codes that nine clients define as their own.
 
 ### Tests
 
-- Fixtures: the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, and the [vectors](tests/word-hash.json) of the word hash page.
+- Fixtures: the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, the [example](tests/tls.json) of the TLS child, and the [vectors](tests/word-hash.json) of the word hash page.
 - [Run 1](tests/run-1.md): a direct TCP exchange between Shareaza and gtk-gnutella. The [blank sheet](tests/run.md) is for another run of that exchange.
 
 ## Words and notation
