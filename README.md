@@ -12,6 +12,7 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [direct T
 
 - [Direct TCP ping and pong](specifications/framing.md): the bytes of `/PI` and `/PO` with an empty body, what the inspected writers and readers of three clients do with them, and one compound packet.
 - [Names inside a ping and a pong](identifiers/ping-pong.md): children of `/PI` and `/PO` that the wiki lists or that GnucDNA writes, with their payloads, and two examples of a ping.
+- [Names inside a /KHL](identifiers/khl.md): children of `/KHL` that the wiki lists, with their payloads, what one function of GnucDNA and one of Quazaa write there, and three examples.
 - [Root packets](identifiers/packets.md): the names that the wiki lists, and the pages of this reference about some of them.
 
 ### Finding hubs
@@ -32,7 +33,7 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [direct T
 
 ### Tests
 
-- Fixtures: the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, and the [vectors](tests/word-hash.json) of the word hash page.
+- Fixtures: the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, and the [vectors](tests/word-hash.json) of the word hash page.
 - [Run 1](tests/run-1.md): a direct TCP exchange between Shareaza and gtk-gnutella. The [blank sheet](tests/run.md) is for another run of that exchange.
 
 ## Words and notation
