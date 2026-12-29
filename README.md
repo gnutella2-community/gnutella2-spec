@@ -41,7 +41,7 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [direct T
 
 - **Packet, child and path.** A packet can contain other packets, called its children. A path names a packet with slashes: in `/QH2/H`, `QH2` is the root packet and `H` is its child.
 - **Query hit.** In the wiki, `/QH2` is a query hit, which carries results of a search. Each `/QH2/H` in it describes one result.
-- **Hub and leaf.** Two roles that a node can have. In the TCP handshake that the wiki describes, a node declares its role.
+- **Hub and leaf.** Two roles that a node can have. In the wiki, a hub is connected to other hubs and to leaves, and a leaf is connected to hubs (source [NODES](sources.md#historical-wiki-pages), revision 1633). In the TCP handshake that the wiki describes, a node declares its role.
 - **Writer and reader.** A writer is the code of a client that builds a packet. A reader is the code that interprets one.
 - **Source key.** In a citation, a word in capitals such as `SHAREAZA` or `FRAME` names an entry of the [source catalogue](sources.md).
 - **Claim identifier.** A letter and a number, such as `F2`, name one claim or one table row of a page. Other pages cite it with the name of its page, as in `framing#F2`.
