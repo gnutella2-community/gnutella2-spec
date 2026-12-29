@@ -22,6 +22,8 @@
 - title: Searching
   pages:
     - specifications/search.md
+    - specifications/query-hit.md
+    - specifications/push.md
     - specifications/word-hash.md
     - identifiers/file-in-hits.md
     - identifiers/host-offers-in-hits.md

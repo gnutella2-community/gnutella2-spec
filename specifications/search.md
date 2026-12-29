@@ -168,4 +168,4 @@ Each row says what the cited code writes at the catalogued commit. It does not s
 
 ## Related pages
 
-A query hit, `/QH2`, carries results, and each `/QH2/H` in it describes one. See [the file in a query hit](../identifiers/file-in-hits.md), [what a host offers](../identifiers/host-offers-in-hits.md) and [names that gtk-gnutella adds](../identifiers/gtk-gnutella-in-hits.md). [Finding hubs through a GWebCache](gwebcache.md) says where the first hub comes from. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.
+[Answering a search](query-hit.md) covers the query hit, `/QH2`, which carries the results. See also [the file in a query hit](../identifiers/file-in-hits.md), [what a host offers](../identifiers/host-offers-in-hits.md) and [names that gtk-gnutella adds](../identifiers/gtk-gnutella-in-hits.md). [Finding hubs through a GWebCache](gwebcache.md) says where the first hub comes from. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.

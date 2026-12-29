@@ -17,6 +17,11 @@ Without an export it checks:
   page's tables, the request has the inferred form, both examples have the same
   identifier of 16 bytes, and each claim about the
   wiki cites the catalogued revision
+- the pages on query hits and on /PUSH: the script builds the bytes of each example and
+  compares them with the fixture and the page, and each claim about the wiki cites a
+  catalogued revision
+- the examples of a query, a query hit and a /PUSH: the hit answers the query, and the
+  push goes to the node of the hit and gives the address in the query
 - the framing page: the five fixtures decode to their trees and match the page
 - the page on names inside a ping and a pong: the fixtures decode to their trees and
   match the page, its tables name the same paths, and its claims about the wiki
@@ -39,8 +44,8 @@ Without an export it checks:
 - the two pages of names that the wiki lists in a hit: the form and the order of
   the rows, and that the archive page gives revisions for the same names
 - that archive page and the programs that the wiki names: the form and the order
-  of the rows, and the set of revisions that they cite, against the source
-  catalogue. This does not show that a revision belongs to its name
+  of the rows, and the set of revisions that they cite, with those of the page on
+  query hits, against the source catalogue. This does not show that a revision belongs to its name
 - the vendor codes: the form and the order of the rows, the client keys, and that
   a row of the first table cites the pinned commit and a row of the second table
   another one
@@ -50,7 +55,8 @@ Without an export it checks:
   pinned commits and, except on the page of gtk-gnutella's names, the cited
   revisions
 - the pages under specifications/: the client keys and the pinned commits in the
-  source rows
+  source rows, or the commit of a release on the pages for which the catalogue
+  names one
 
 With any export it compares the main-space titles with the root inventory.
 
@@ -69,6 +75,8 @@ With the 2023 export it also checks:
   tables of the page on searching, and no others
 - that the cited revision of the wiki page KHLA lists the names in the tables of the
   page on asking for hubs, and no others
+- that the cited revision of the wiki page QH2 lists the names in the tables of the page
+  on query hits, and that the one of the wiki page PUSH lists /PUSH/TLS and names the child /?/TO
 - the revisions that the word hash page cites, with the multiplier in the section
   of each
 - each name and its revisions on the page of programs that the wiki names
@@ -244,7 +252,10 @@ def hit_names():
         check(described == list(rows), f"{slug} names differ from the archive page")
         check(not names.keys() & rows.keys(), f"{slug} repeats a name of another page")
         names.update(rows)
-    check({entry for pair in names.values() for entry in pair} == set(source_revisions("QH2").items()), "revisions of names in hits differ from the QH2 source row")
+    # The page on query hits cites a revision that is not the first of any name.
+    packet = set(re.findall(r"\bQH2, revision (\d+)", (BASE / "specifications/query-hit.md").read_text(encoding="utf-8")))
+    cited = {entry for pair in names.values() for entry in pair}
+    check(cited <= set(source_revisions("QH2").items()) and {number for number, _ in cited} | packet == set(source_revisions("QH2")), "revisions of names in hits differ from the QH2 source row")
     return names
 
 
@@ -496,6 +507,53 @@ def compare_hub_list(ordered, names):
     print("names inside a /KHLA: the wiki page lists the names in the tables")
 
 
+def single_example(name, root, headings, keys):
+    # A page with one example packet: the names in its tables.
+    page = (BASE / f"specifications/{name}.md").read_text(encoding="utf-8")
+    names = []
+    for heading in headings:
+        rows = table_rows(section(page, heading), "| Path | What it says | Payload | Claims |", f"/{root}")
+        found = [re.match(rf"\| (/{root}(?:/[A-Za-z0-9]{{1,8}})+) \| ", row) for row in rows]
+        check(all(found), f"name in a table of /{root}")
+        names += [match[1] for match in found]
+    check(len(set(names)) == len(names), f"duplicate name in the tables of /{root}")
+    cases = json.loads((BASE / f"tests/{name}.json").read_text(encoding="utf-8"))
+    rows = table_rows(section(page, "Example"), "| ID | Packet | Bytes |", f"/{root} example")
+    check(len(cases) == len(rows) == 1, f"one example of a /{root}")
+    tree = cases[0]["tree"]
+    raw = encode(tree).hex(" ").upper()
+    check(tree["name"] == root and cases[0] == {"id": "V1", "origin": "synthetic", "hex": raw, "tree": tree}, f"/{root} fixture")
+    check(rows[0] == f"| V1 | `/{root}` | `{raw}` |", f"/{root} example differs from the page")
+    cited = re.findall(r"^\| H\d+ \| .* \| History\. ([A-Z0-9]+), revision (\d+), sections? .*\. \|$", section(page, "What the wiki says"), re.M)
+    check(len(cited) == len(re.findall(r"^\| H\d+ \|", page, re.M)), f"claim syntax on the page about /{root}")
+    check({key for key, _ in cited} == keys and all(number in source_revisions(key) for key, number in cited), f"revisions of the claims about /{root}")
+    return names, set(cited)
+
+
+def compare_single(found, root, names, cited):
+    for key, number in cited:
+        title = {"ROUTE": "Node Route Cache and Addressed Packet Forwarding"}.get(key, key)
+        texts = {(str(number), stamp[:10]): text for stamp, number, text in found[title]}
+        revision = (number, source_revisions(key)[number])
+        check(revision in texts, f"{key} source revision not in the export")
+        for path in names if key == root else ():
+            # The page PUSH names the child of any packet for addressing in a sentence.
+            there = '"/?/TO"' in texts[revision] if path == "/PUSH/TO" else find_name(texts[revision], path)[0]
+            check(there, f"{path} in revision {number} of the wiki page {root}")
+    print(f"/{root}: the wiki page holds the names in the tables")
+
+
+def answer_and_push():
+    # The hit answers the example of a search, and the push goes from that searcher
+    # to the node of the hit.
+    query, hit, push = (json.loads((BASE / f"tests/{name}.json").read_text(encoding="utf-8")) for name in ("search", "query-hit", "push"))
+    query, hit, push = query[2]["tree"], hit[0]["tree"], push[0]["tree"]
+    value = lambda tree, name: next(bytes.fromhex(child["payload"]) for child in tree["children"] if child["name"] == name)
+    check(bytes.fromhex(hit["payload"])[1:] == bytes.fromhex(query["payload"]), "the hit answers another search")
+    check(push["children"][0]["name"] == "TO" and value(push, "TO") == value(hit, "GU"), "the push goes to another node")
+    check(bytes.fromhex(push["payload"]) == value(query, "UDP")[:6], "the push gives another address")
+
+
 def compare_search(found, names):
     for root, paths in names.items():
         texts = {(str(number), stamp[:10]): text for stamp, number, text in found[root]}
@@ -685,6 +743,13 @@ def client_pins():
     return {key: commit for key, (_, commit) in client_table().items()}
 
 
+def release_pins():
+    # The catalogue names the pages that cite a client at the tag of a release instead.
+    text = section((BASE / "sources.md").read_text(encoding="utf-8"), "Client source code")
+    named = re.findall(r"^The pages on (.+) cite ([A-Z0-9]+) at the tag `[^`]+`, commit `([0-9a-f]{40})` of \d{4}-\d\d-\d\d\.$", text, re.M)
+    return {(BASE / page, key): commit for pages, key, commit in named for page in re.findall(r"\]\(([^)]+)\)", pages)}
+
+
 def vendors():
     # A row of the first table is read at the commit pinned for its client, a
     # row of the second at another commit of that client. Whether the commit
@@ -835,6 +900,7 @@ def citations():
     # the catalogue and the commit pinned for it. A source claim cites one or
     # names the claims whose commits it uses.
     pins = client_pins()
+    releases = release_pins()
     count = 0
     for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/gtk-gnutella-in-hits.md", BASE / "identifiers/node-uptime.md", BASE / "identifiers/file-in-hits.md", BASE / "identifiers/ping-pong.md", BASE / "identifiers/khl.md", BASE / "identifiers/tls.md"]:
         for line in page.read_text(encoding="utf-8").splitlines():
@@ -844,7 +910,7 @@ def citations():
             cited = re.findall(r"\b[0-9a-f]{40}\b", line)
             paired = re.findall(r"\b([A-Z0-9]+), commit `([0-9a-f]{40})`", line)
             check(len(paired) == len(cited), "commit without its client key")
-            check(all(pins.get(key) == commit for key, commit in paired), "commit not pinned for its client")
+            check(all(commit == releases.get((page, key), pins.get(key)) for key, commit in paired), "commit not pinned for its client")
             cells = line.split(" | ")
             if line.startswith("| ") and len(cells) >= 3 and cells[-1].startswith("Source") and line != WRITERS_HEADER:
                 count += 1
@@ -893,8 +959,8 @@ def compare_first(ordered, names):
             check(first == expected[index], f"{name} first {label} in {first}")
 
 
-def compare_histories(path, names, up, tls_child, programs, search_names, hub_names):
-    found = histories(path, ("KHL", "KHLA", "LNI", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
+def compare_histories(path, names, up, tls_child, programs, search_names, hub_names, singles):
+    found = histories(path, ("KHL", "KHLA", "LNI", "Node Route Cache and Addressed Packet Forwarding", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
     if found is None:
         print("first revisions not compared: this is not the 2023 export")
         return
@@ -911,6 +977,8 @@ def compare_histories(path, names, up, tls_child, programs, search_names, hub_na
     compare_khl(found["KHL"])
     compare_search(found, search_names)
     compare_hub_list(found["KHLA"], hub_names)
+    for root, (paths, cited) in singles.items():
+        compare_single(found, root, paths, cited)
     dated = {(str(number), stamp[:10]) for stamp, number, _ in found["LNI"]}
     check(set(source_revisions("LNI").items()) <= dated, "LNI source revision not in the export")
     # No revision holds the last name of the path as a word, in a list or elsewhere.
@@ -935,6 +1003,11 @@ if __name__ == "__main__":
     udp_header()
     search_names = search()
     hub_names = hub_list_request()
+    singles = {
+        "QH2": single_example("query-hit", "QH2", ("The node that sends the results", "The results"), {"QH2"}),
+        "PUSH": single_example("push", "PUSH", ("The packet: /PUSH",), {"PUSH", "ROUTE"}),
+    }
+    answer_and_push()
     examples()
     codes = vendors()
     up = uptime()
@@ -946,7 +1019,7 @@ if __name__ == "__main__":
     tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, the packets of a search with their examples, the request for hubs and its answer with their examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, the packets of a search with their examples, the request for hubs and its answer with their examples, a query hit and a push with their examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
-        compare_histories(filename, names, up, tls_child, programs, search_names, hub_names)
+        compare_histories(filename, names, up, tls_child, programs, search_names, hub_names, singles)
