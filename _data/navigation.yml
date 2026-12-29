@@ -20,6 +20,7 @@
     - specifications/tcp-connection.md
 - title: Searching
   pages:
+    - specifications/search.md
     - specifications/word-hash.md
     - identifiers/file-in-hits.md
     - identifiers/host-offers-in-hits.md
