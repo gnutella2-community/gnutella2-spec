@@ -24,7 +24,7 @@ A leaf can also send the query over TCP to a hub that it is connected to. It the
 | Over UDP, or from a leaf | Its leaves and its neighbouring hubs |
 | From another hub over TCP | Its leaves only |
 
-A neighbour can give the hub a query hash table, which shows the words that it may have a match for. [The word hash of query hash tables](word-hash.md) describes how a word becomes an index in such a table. When the hub has a table for a connection, it uses the table to decide whether to send the query there. It drops a query that it has already received (H1, H5). A hub that receives the query from another hub over TCP sends no acknowledgement (H1, H10).
+A neighbour can give the hub a query hash table, which shows the words that it may have a match for. [Telling a hub what a node shares](query-hash-tables.md) covers these tables. When the hub has a table for a connection, it uses the table to decide whether to send the query there. It drops a query that it has already received (H1, H5). A hub that receives the query from another hub over TCP sends no acknowledgement (H1, H10).
 
 ## Common payloads
 

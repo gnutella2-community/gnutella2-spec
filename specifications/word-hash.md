@@ -2,7 +2,7 @@
 
 **Status.** Working description. The vectors are synthetic. The source claims come from reading clients at pinned commits on 23 December 2026. No run is recorded.
 
-This page covers one function: it turns a word into a number of *n* bits, which is the index of the word in a query hash table. It covers words made of ASCII letters and digits. The rest of the wiki page *Query Hash Tables* is outside its topic. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) lists the wiki page and the client repositories.
+This page covers one function: it turns a word into a number of *n* bits, which is the index of the word in a query hash table. It covers words made of ASCII letters and digits. [Telling a hub what a node shares](query-hash-tables.md) covers the table and the packet that carries it. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) lists the wiki page and the client repositories.
 
 ## The algorithm
 
