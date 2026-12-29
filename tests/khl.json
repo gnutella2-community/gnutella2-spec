@@ -1,0 +1,5 @@
+[
+  {"id":"V1","origin":"synthetic","hex":"48 04 54 53 00 B9 55 69","tree":{"name":"TS","payload":"00 B9 55 69"}},
+  {"id":"V2","origin":"synthetic","hex":"48 06 4E 48 C0 00 02 01 CA 18","tree":{"name":"NH","payload":"C0 00 02 01 CA 18"}},
+  {"id":"V3","origin":"synthetic","hex":"48 0A 43 48 C0 00 02 01 CA 18 D4 B7 55 69","tree":{"name":"CH","payload":"C0 00 02 01 CA 18 D4 B7 55 69"}}
+]

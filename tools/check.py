@@ -9,6 +9,9 @@ Without an export it checks:
 - the page on names inside a ping and a pong: the fixtures decode to their trees and
   match the page, its tables name the same paths, and its claims about the wiki
   cite the catalogued revisions
+- the page on names inside a /KHL: the fixtures decode to their trees and match
+  the page, the tables of names and of writers hold the same paths, and its
+  claims about the wiki cite the catalogued revision
 - the word hash page: the script implements the steps and compares its results
   with the vectors in the file and on the page, and the wiki revisions that the
   page cites match the source catalogue
@@ -22,9 +25,9 @@ Without an export it checks:
   a row of the first table cites the pinned commit and a row of the second table
   another one
 - the tables of writers (uptime, gtk-gnutella's names, size of a file, names
-  inside a ping and a pong): the form and the order of the rows, the names of the
-  clients, the pinned commits and, except on the page of gtk-gnutella's names,
-  the cited revisions
+  inside a ping and a pong, names inside a /KHL): the form and the order of the
+  rows, the names of the clients, the pinned commits and, except on the page of
+  gtk-gnutella's names, the cited revisions
 - the pages under specifications/: the client keys and the pinned commits in the
   source rows
 
@@ -36,6 +39,8 @@ With the 2023 export it also checks:
 - that no revision of the wiki page QH2 holds a name that a page calls unlisted
 - that the cited revisions of the wiki pages PI and PO list and describe the names
   that the page attributes to them, and that no revision holds the other names
+- that the cited revision of the wiki page KHL lists the names that the page
+  attributes to it, each with a section under the heading that the page gives
 - the revisions that the word hash page cites, with the multiplier in the section
   of each
 - each name and its revisions on the page of programs that the wiki names
@@ -59,7 +64,7 @@ HIT_PAGES = {
 }
 # The sections that hold a table, for the pages with more than one or with the
 # names first.
-HIT_SECTIONS = {"file-in-hits": ["Names", "The size of the file"], "host-offers-in-hits": ["Names"], "ping-pong": ["Names", "What the inspected writers put in them", "Examples"]}
+HIT_SECTIONS = {"file-in-hits": ["Names", "The size of the file"], "host-offers-in-hits": ["Names"], "ping-pong": ["Names", "What the inspected writers put in them", "Examples"], "khl": ["Names", "What the inspected writers put in them", "Examples"]}
 # Names that gtk-gnutella writes and that the wiki page QH2 does not list.
 GTKG_NAMES = ("/QH2/H/DN/P", "/QH2/gtkgV")
 # The names inside a ping and a pong: those that the wiki pages PI and PO list,
@@ -79,6 +84,29 @@ PING_CLIENTS = {
 }
 # The children of each example, in order.
 PING_EXAMPLES = (["/PI/UDP"], ["/PI/UDP", "/PI/RELAY"])
+# The names on the page about /KHL: the wiki heading, the claim about the wiki and
+# the clients that the table of writers cites.
+KHL_NAMES = {
+    "/KHL/CH": ("Cached Hub", "H3", ["GNUCDNA", "QUAZAA"]),
+    "/KHL/CH/GU": ("GUID", "H4", ["GNUCDNA"]),
+    "/KHL/CH/HS": ("Hub Status", "H4", ["GNUCDNA"]),
+    "/KHL/CH/LS": ("Library Statistics", "H4", ["GNUCDNA"]),
+    "/KHL/CH/V": ("Vendor Code", "H4", ["GNUCDNA"]),
+    "/KHL/NH": ("Neighbouring Hub", "H3", ["GNUCDNA", "QUAZAA"]),
+    "/KHL/NH/GU": ("GUID", "H4", ["GNUCDNA"]),
+    "/KHL/NH/HS": ("Hub Status", "H4", ["GNUCDNA"]),
+    "/KHL/NH/LS": ("Library Statistics", "H4", ["GNUCDNA"]),
+    "/KHL/NH/V": ("Vendor Code", "H4", ["GNUCDNA"]),
+    "/KHL/TS": ("Timestamp", "H2", ["GNUCDNA", "QUAZAA"]),
+}
+# The address 192.0.2.1 with port 6346.
+EXAMPLE_HOST = bytes([192, 0, 2, 1]) + (6346).to_bytes(2, "little")
+# The payload of each example, in order.
+KHL_EXAMPLES = {
+    "/KHL/TS": (1767225600).to_bytes(4, "little"),
+    "/KHL/NH": EXAMPLE_HOST,
+    "/KHL/CH": EXAMPLE_HOST + (1767225300).to_bytes(4, "little"),
+}
 WRITERS_HEADER = "| ID | Path | Client | Payload | Source |"
 # The bit counts that the vectors of the word hash page use.
 WORD_HASH_VECTOR_BITS = {10, 13, 16, 20}
@@ -312,6 +340,15 @@ def examples():
         check(trees["F2-" + name] == trees["F3-" + name], "equivalence")
 
 
+def synthetic_tree(v, index, key):
+    # The tree of a synthetic example, whose bytes are the shortest frame of it.
+    check(set(v) == {"id", "origin", "hex", "tree"} and v["id"] == f"V{index}" and v["origin"] == "synthetic", key)
+    raw = bytes.fromhex(v["hex"])
+    check(raw.hex(" ").upper() == v["hex"] and decode(raw) == v["tree"], f"{key} tree")
+    check(encode(v["tree"]) == raw, f"{key} length fields")
+    return v["tree"]
+
+
 def ping_pong():
     page, writers = writer_table("ping-pong", "What the inspected writers put in them", "Encoder", PING_LISTED + PING_UNLISTED)
     paths = sorted(PING_LISTED + PING_UNLISTED)
@@ -343,16 +380,11 @@ def ping_pong():
     check(len(cases) == len(PING_EXAMPLES), "ping-pong example count")
     for index, v in enumerate(cases, 1):
         key = f"ping-pong example V{index}"
-        check(set(v) == {"id", "origin", "hex", "tree"} and v["id"] == f"V{index}" and v["origin"] == "synthetic", key)
-        raw = bytes.fromhex(v["hex"])
-        check(raw.hex(" ").upper() == v["hex"] and decode(raw) == v["tree"], f"{key} tree")
-        check(encode(v["tree"]) == raw, f"{key} length fields")
-        root = v["tree"]
+        root = synthetic_tree(v, index, key)
         children = [f"/{root['name']}/{child['name']}" for child in root["children"]]
         check(children == PING_EXAMPLES[index - 1], f"{key} names")
         for path, child in zip(children, root["children"]):
-            # 192.0.2.1, then port 6346 in little-endian order.
-            payload = bytes([192, 0, 2, 1]) + (6346).to_bytes(2, "little") if path == "/PI/UDP" else b""
+            payload = EXAMPLE_HOST if path == "/PI/UDP" else b""
             check(child["payload"] == payload.hex(" ").upper(), f"{key} payload")
         rows.append(f"| {v['id']} | {', '.join(children)} | `{v['hex']}` |")
     check(table_rows(section(page, "Examples"), "| ID | Children | Bytes |", "ping-pong example") == rows, "ping-pong examples differ from the page")
@@ -371,6 +403,46 @@ def compare_ping_pong(found):
                 word = rf"(?<![a-zA-Z0-9]){path[4:]}(?![a-zA-Z0-9])"
                 check(not any(re.search(word, text) for text in texts.values()), f"the name of {path} is in the wiki page {key}")
     print("names inside a ping and a pong: listed and absent as the page says")
+
+
+def khl():
+    page, writers = writer_table("khl", "What the inspected writers put in them", "Encoder", KHL_NAMES)
+    check(writers == [(path, key) for path, (_, _, keys) in KHL_NAMES.items() for key in keys], "khl writers")
+    # The first table points to the wiki's claim and to every row about a name.
+    named = []
+    for row in table_rows(section(page, "Names"), "| Path | Wiki heading | Payload | From |", "khl names"):
+        match = re.fullmatch(r"\| (/KHL(?:/[A-Z]+)+) \| ([\w ]+) \| [^|\s][^|]* \| (H\d), (W\d+(?:, W\d+)*) \|", row)
+        check(match, "khl name row syntax")
+        path, heading, claim, cited = match.groups()
+        named.append(path)
+        check(path in KHL_NAMES and (heading, claim) == KHL_NAMES[path][:2], f"khl heading or claim for {path}")
+        listed = [f"W{index}" for index, (written, _) in enumerate(writers, 1) if written == path]
+        check(cited == ", ".join(listed), f"khl rows for {path}")
+    check(named == list(KHL_NAMES), "khl names")
+    revisions = list(source_revisions("KHL"))
+    claims = re.findall(r"^- \*\*(H\d+)\.\*\* .* \(source KHL, revision (\d+), [^()]+\)\.$", page, re.M)
+    check(len(revisions) == 1 and claims == [(f"H{index}", revisions[0]) for index in range(1, 5)], "khl claims")
+    check(len(re.findall(r"\*\*H\d+\.\*\*", page)) == len(re.findall(r"\brevision \d", page)) == len(claims), "khl claim or revision outside the list")
+    cases = json.loads((BASE / "tests/khl.json").read_text(encoding="utf-8"))
+    check(len(cases) == len(KHL_EXAMPLES), "khl example count")
+    rows = []
+    for index, (v, (path, payload)) in enumerate(zip(cases, KHL_EXAMPLES.items()), 1):
+        key = f"khl example V{index}"
+        tree = synthetic_tree(v, index, key)
+        check(tree == {"name": path.rpartition("/")[2], "payload": payload.hex(" ").upper()}, f"{key} name or payload")
+        rows.append(f"| {v['id']} | {path} | `{v['hex']}` |")
+    check(table_rows(section(page, "Examples"), "| ID | Child | Bytes |", "khl example") == rows, "khl examples differ from the page")
+
+
+def compare_khl(ordered):
+    texts = {(str(number), stamp[:10]): text for stamp, number, text in ordered}
+    for revision in source_revisions("KHL").items():
+        check(revision in texts, "KHL source revision not in the export")
+        text = re.sub(r"(?s)<!--.*?-->", "", texts[revision])
+        for path, (heading, _, _) in KHL_NAMES.items():
+            check(find_name(text, path) == (True, True), f"{path} in revision {revision[0]}")
+            check(len(re.findall(rf"^=+ {path} - {heading} =+[ \t]*$", text, re.M)) == 1, f"heading of {path} in revision {revision[0]}")
+    print("names inside a /KHL: listed, under the headings that the page gives")
 
 
 def word_hash(word, bits):
@@ -532,7 +604,7 @@ def citations():
     # names the claims whose commits it uses.
     pins = client_pins()
     count = 0
-    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/gtk-gnutella-in-hits.md", BASE / "identifiers/node-uptime.md", BASE / "identifiers/file-in-hits.md", BASE / "identifiers/ping-pong.md"]:
+    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/gtk-gnutella-in-hits.md", BASE / "identifiers/node-uptime.md", BASE / "identifiers/file-in-hits.md", BASE / "identifiers/ping-pong.md", BASE / "identifiers/khl.md"]:
         for line in page.read_text(encoding="utf-8").splitlines():
             for token in re.findall(r"`([0-9a-fA-F]{7,})`", line) + re.findall(r"\bcommit\s+([^\s,.;]+)", line):
                 check(re.fullmatch(r"`?[0-9a-f]{40}`?", token), "abbreviated or uppercase commit")
@@ -590,7 +662,7 @@ def compare_first(ordered, names):
 
 
 def compare_histories(path, names, up, programs):
-    found = histories(path, ("LNI", "PI", "PO", "QH2", "Query Hash Tables", "Gnutella2-powered software"))
+    found = histories(path, ("KHL", "LNI", "PI", "PO", "QH2", "Query Hash Tables", "Gnutella2-powered software"))
     if found is None:
         print("first revisions not compared: this is not the 2023 export")
         return
@@ -600,6 +672,7 @@ def compare_histories(path, names, up, programs):
     compare_first(found["LNI"], {"/LNI/UP": up})
     print("uptime: first revisions found again")
     compare_ping_pong(found)
+    compare_khl(found["KHL"])
     dated = {(str(number), stamp[:10]) for stamp, number, _ in found["LNI"]}
     check(set(source_revisions("LNI").items()) <= dated, "LNI source revision not in the export")
     # No revision holds the last name of the path as a word, in a list or elsewhere.
@@ -626,9 +699,10 @@ if __name__ == "__main__":
     gtkg_names()
     size_in_hits(names)
     ping_pong()
+    khl()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, names inside a ping and a pong with their examples, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, names inside a ping and a pong with their examples, names inside a /KHL with their examples, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
         compare_histories(filename, names, up, programs)
