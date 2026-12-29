@@ -1,4 +1,4 @@
-"""Check the Markdown pages: relative links, anchors and site hazards.
+"""Check the Markdown pages: relative links, anchors, site hazards, the menu and the header.
 
 Run from any directory: python3 -I tools/check_docs.py
 A relative link must point at a file of this repository. An anchor must match
@@ -13,6 +13,10 @@ follow the rule GitHub uses for plain headings.
 
 A table row must start in the first column, because tools/check.py reads the rows
 that do.
+
+The menu of the site, _data/navigation.yml, must name each page once and nothing
+else. The files in NOT_IN_MENU are not pages of the site. The label in the header
+of the site must open the status line of README.md.
 """
 from pathlib import Path
 import re
@@ -20,6 +24,8 @@ import sys
 
 BASE = Path(__file__).resolve().parents[1]
 SKIPPED_DIRS = {"_site", "node_modules"}
+MENU = BASE / "_data" / "navigation.yml"
+NOT_IN_MENU = {"AGENTS.md", "CLAUDE.md"}
 FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[`~]*[ \t]*$", re.M | re.S)
 CODE = re.compile(r"(`+).+?\1")
 LINK = re.compile(r"\]\(([^)\n]*)\)")
@@ -28,6 +34,9 @@ HEADING = re.compile(r"^#{1,6}[ \t]+(.+?)[ \t]*$", re.M)
 SCHEME = re.compile(r"[a-z][a-z0-9+.-]*:", re.I)
 INDENTED_ROW = re.compile(r"^[ \t]+\|", re.M)
 LIQUID = re.compile(r"\{\{|\{%")
+MENU_ENTRY = re.compile(r"^ +- +(.+?) *$", re.M)
+LAYOUT = BASE / "_layouts" / "default.html"
+LABEL = re.compile(r'class="status">([^<]*)<')
 
 
 def pages():
@@ -71,9 +80,33 @@ def problems(page, text):
             yield f"link to a missing heading: {target}"
 
 
+def menu_problems():
+    entries = MENU_ENTRY.findall(MENU.read_text(encoding="utf-8"))
+    expected = {page.relative_to(BASE).as_posix() for page in pages()} - NOT_IN_MENU
+    for entry in sorted(set(entries)):
+        if entries.count(entry) > 1:
+            yield f"names a page twice: {entry}"
+    for entry in sorted(set(entries) - expected):
+        yield f"names a page that does not exist: {entry}"
+    for page in sorted(expected - set(entries)):
+        yield f"does not name this page: {page}"
+
+
+def label_problems():
+    readme = (BASE / "README.md").read_text(encoding="utf-8")
+    labels = LABEL.findall(LAYOUT.read_text(encoding="utf-8"))
+    if len(labels) != 1:
+        yield f"holds {len(labels)} status labels, not one"
+    for label in labels:
+        if f"**Status.** {label}." not in readme:
+            yield f"the header says '{label}', and the status line of README.md does not"
+
+
 if __name__ == "__main__":
     failures = [f"{page.relative_to(BASE)}: {problem}"
                 for page in pages()
                 for problem in problems(page, page.read_text(encoding="utf-8"))]
+    failures += [f"{MENU.relative_to(BASE)}: {problem}" for problem in menu_problems()]
+    failures += [f"{LAYOUT.relative_to(BASE)}: {problem}" for problem in label_problems()]
     print("\n".join(failures) or f"{len(list(pages()))} pages OK")
     sys.exit(1 if failures else 0)

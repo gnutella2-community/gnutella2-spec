@@ -1,0 +1,109 @@
+/* The font list and most colours are copied from https://gnutella2-community.github.io/ (repository
+   gnutella2-community.github.io, index.html). This site loads nothing from another host. */
+:root {
+  --ink: #081626; --sky: #00CDFE; --blue: #005CA4; --line: #d5e0e6; --page: #f8fafb; --soft: #eaf3fb;
+  --text: #22374a;
+  --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; color: var(--text); background: var(--page); font: 1rem/1.65 var(--sans); }
+a { color: var(--blue); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid #1384da; outline-offset: 3px; }
+.wrap { width: min(1320px, 92%); margin: auto; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 1rem; top: 1rem; z-index: 1; padding: .6rem 1rem; background: white; }
+
+/* Header */
+.top { background: var(--ink); color: white; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: .5rem 2rem; min-height: 72px; }
+.top a { color: white; text-decoration: none; }
+.top a:hover { color: var(--sky); text-decoration: underline; }
+.top :focus-visible { outline-color: var(--sky); }
+.brand { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1rem; margin: 0; font-weight: 620; letter-spacing: -.02em; }
+.brand a:first-child { display: flex; align-items: center; gap: .8rem; }
+.brand .here { padding-left: 1rem; border-left: 1px solid #54829d; color: var(--sky); }
+.status { padding: .05rem .5rem; border: 1px solid #54829d; border-radius: 4px; color: #c4d2df; font-size: .75rem; font-weight: 500; letter-spacing: 0; }
+.repository { font-size: .9rem; font-weight: 550; }
+.menu-button { display: none; padding: .5rem .9rem; border: 1px solid #54829d; border-radius: 6px; background: none; color: white; font: 600 .9rem var(--sans); cursor: pointer; }
+
+/* Menu */
+.menu { font-size: .9rem; line-height: 1.4; }
+.menu p { margin: 1.5rem 0 .4rem; color: var(--ink); font-size: .8rem; font-weight: 650; }
+.menu p:first-of-type { margin-top: 0; }
+.menu ul { margin: 0; padding: 0; list-style: none; border-left: 1px solid var(--line); }
+.menu li a { display: block; margin-left: -1px; padding: .32rem .8rem; border-left: 3px solid transparent; color: #415267; text-decoration: none; }
+.menu li a:hover { color: var(--blue); text-decoration: underline; }
+.menu li a[aria-current] { border-color: var(--blue); background: var(--soft); color: var(--ink); font-weight: 620; }
+
+/* Page */
+main { min-width: 0; padding: 2.4rem 0 3rem; }
+main:focus { outline: none; }
+main > :first-child { margin-top: 0; }
+h1, h2, h3, h4 { color: var(--ink); line-height: 1.25; font-weight: 680; letter-spacing: -.025em; text-wrap: balance; overflow-wrap: anywhere; }
+h1 { margin: 0 0 1.4rem; font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.4rem); }
+main h2 { margin: 2.8rem 0 .9rem; padding-top: 1.4rem; border-top: 1px solid var(--line); font-size: 1.5rem; }
+main h3 { margin: 2rem 0 .7rem; font-size: 1.18rem; }
+main > :is(p, ul, ol, blockquote) { max-width: 46rem; }
+main li + li { margin-top: .35rem; }
+main p, main li { overflow-wrap: anywhere; }
+.anchor { margin-left: .4rem; color: var(--blue); font-weight: 400; text-decoration: none; opacity: 0; }
+:is(h1, h2, h3, h4):hover .anchor, .anchor:focus { opacity: 1; }
+@media (hover: none) { .anchor { opacity: .7; } }
+
+/* Bytes, names and tables */
+code { padding: .1em .32em; border-radius: 4px; background: #e6eef4; color: var(--ink); font: .89em/1.5 var(--mono); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+:is(h1, h2, h3, h4) code { padding: 0; background: none; font-size: .94em; }
+pre { max-width: 100%; overflow-x: auto; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 6px; background: white; }
+pre code { padding: 0; background: none; }
+.table { max-width: 100%; margin: 1.3rem 0; overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: white; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.5; }
+th, td { min-width: 4.6rem; padding: .6rem .85rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+/* A short byte sequence stays on one line. A long one still wraps. */
+td code { display: inline-block; max-width: 100%; }
+th { background: var(--soft); color: var(--ink); font-weight: 650; }
+tr + tr td, tbody tr td { border-top: 1px solid var(--line); }
+main > footer { display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; margin-top: 3.5rem; padding-top: 1.2rem; border-top: 1px solid var(--line); font-size: .9rem; }
+
+/* Wide screens: the menu is a column that stays in view. */
+@media not all and (max-width: 960px) {
+  .columns { display: grid; grid-template-columns: 256px minmax(0, 1fr); gap: 3.5rem; }
+  main { grid-column: 2; grid-row: 1; }
+  .menu { display: block; position: sticky; inset: 0 auto auto; width: auto; height: auto; max-height: calc(100vh - 72px); margin: 0 0 0 -5px; padding: 2.4rem .4rem 2rem 5px; overflow-y: auto; border: 0; background: none; color: inherit; }
+}
+/* Phones and tablets */
+@media screen and (max-width: 960px) {
+  .top .wrap { flex-wrap: wrap; padding: .9rem 0; }
+  main { padding-top: 1.6rem; }
+  /* A table of four columns or more scrolls sideways. A smaller one wraps. */
+  table:has(th:nth-child(4)) { width: max-content; min-width: 100%; }
+  th, td { max-width: 19rem; }
+}
+/* There the button opens the menu, a popover that needs no script. In a browser without popovers the menu stays above the page. */
+@supports selector(:popover-open) {
+  @media screen and (max-width: 960px) {
+    .menu-button { display: block; }
+    .menu .menu-button { margin: 0 0 1rem auto; color: var(--blue); }
+    .menu { inset: 0 0 0 auto; width: min(22rem, 88vw); height: 100dvh; max-height: none; margin: 0; padding: 1.5rem 1.2rem 3rem; overflow-y: auto; border: 0; background: white; color: var(--text); font-size: 1rem; }
+    .menu li a { padding: .55rem .8rem; }
+    .menu::backdrop { background: #081626a6; }
+  }
+}
+@media screen and (max-width: 560px) {
+  .brand .here { padding-left: 0; border-left: 0; }
+  .brand a:first-child { width: 100%; }
+}
+@media (forced-colors: active) { .menu li a[aria-current] { text-decoration: underline; } }
+@media print {
+  .repository, .menu, .menu-button, .skip, .anchor, .brand img, main > footer { display: none; }
+  .columns { display: block; }
+  .top, .top a, .brand .here, .status { background: none; color: black; }
+  body { background: white; }
+  h2, h3 { break-after: avoid; }
+  tr { break-inside: avoid; }
+  .table, pre { overflow: visible; }
+  table { font-size: .72rem; }
+  th, td { min-width: 0; padding: .4rem .5rem; }
+  td code { overflow-wrap: anywhere; }
+}

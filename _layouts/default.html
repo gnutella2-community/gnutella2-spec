@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% seo %}
+<meta name="theme-color" content="#081626">
+<link rel="icon" type="image/svg+xml" href="{{ '/assets/g2.svg' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/site.css' | relative_url }}?v={{ site.github.build_revision }}">
+<script defer src="{{ '/assets/site.js' | relative_url }}?v={{ site.github.build_revision }}"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="top">
+  <div class="wrap">
+    <p class="brand">
+      <a href="https://gnutella2-community.github.io/"><img src="{{ '/assets/g2-on-dark.svg' | relative_url }}" alt="" width="53" height="29">Gnutella2 Community</a>
+      <a class="here" href="{{ '/' | relative_url }}">Protocol Reference</a>
+      <span class="status">Working draft</span>
+    </p>
+    <a class="repository" href="https://github.com/gnutella2-community/gnutella2-spec">GitHub</a>
+    <button class="menu-button" type="button" popovertarget="menu">Pages</button>
+  </div>
+</header>
+<div class="wrap columns">
+  <nav class="menu" id="menu" aria-label="Pages" popover>
+    <button class="menu-button" type="button" popovertarget="menu" popovertargetaction="hide">Close</button>
+    {% for group in site.data.navigation %}
+    <p id="group-{{ forloop.index }}">{{ group.title }}</p>
+    <ul aria-labelledby="group-{{ forloop.index }}">
+      {% for path in group.pages %}{% assign entry = site.pages | where: "path", path | first %}
+      <li><a href="{{ entry.url | relative_url }}"{% if path == page.path %} aria-current="page"{% endif %}>{% if path == "README.md" %}Overview{% else %}{{ entry.title }}{% endif %}</a></li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </nav>
+  <main id="content" tabindex="-1">
+    {{ content | replace: '<table>', '<div class="table" role="group" aria-label="Table"><table>' | replace: '</table>', '</table></div>' }}
+    <footer>
+      <a href="https://github.com/gnutella2-community/gnutella2-spec/blob/main/{{ page.path }}">Source of this page</a>
+      <a href="{{ '/CONTRIBUTING.html' | relative_url }}">Contributing</a>
+      <a href="{{ '/LICENSES/' | relative_url }}">Licences</a>
+    </footer>
+  </main>
+</div>
+</body>
+</html>
