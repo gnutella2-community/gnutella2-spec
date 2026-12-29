@@ -6,7 +6,7 @@ The table maps each path to a licence, unless a file states its own.
 |---|---|---|
 | Markdown pages outside the paths below | Creative Commons Attribution 4.0 International | [`CC-BY-4.0.txt`](CC-BY-4.0.txt) |
 | `identifiers/`, `tests/`, `archive/names-in-hits.md` and `archive/wiki-software.md` | CC0 1.0 Universal | [`CC0-1.0.txt`](CC0-1.0.txt) |
-| `tools/`, `.github/`, `_layouts/`, `_data/`, `assets/site.css`, `assets/site.js` and the configuration files in the root | MIT | [`MIT.txt`](MIT.txt) |
+| `tools/`, `.github/`, `_layouts/`, `_includes/`, `_data/`, `assets/site.css`, `assets/site.js` and the configuration files in the root | MIT | [`MIT.txt`](MIT.txt) |
 | `assets/g2.svg` and `assets/g2-on-dark.svg`, the logo of Gnutella2 Community, copied from `brand/` in the repository `gnutella2-community.github.io` | Creative Commons Attribution 4.0 International | [`CC-BY-4.0.txt`](CC-BY-4.0.txt) |
 | `LICENSES/*.txt` | Each text belongs to its publisher and is copied unchanged | |
 

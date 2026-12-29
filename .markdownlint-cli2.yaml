@@ -8,6 +8,8 @@ globs:
   - "**/*.md"
 ignores:
   - "_site"
+  - "_claims"
+  - "_claims_site"
   - "node_modules"
   - ".worktrees"
   # A one-line import, not a page.

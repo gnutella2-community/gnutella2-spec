@@ -35,7 +35,8 @@
     {% endfor %}
   </nav>
   <main id="content" tabindex="-1">
-    {{ content | replace: '<table>', '<div class="table" role="group" aria-label="Table"><table>' | replace: '</table>', '</table></div>' }}
+    {% capture body %}{% include claims.html content=content %}{% endcapture %}
+    {{ body | replace: '<table>', '<div class="table" role="group" aria-label="Table"><table>' | replace: '</table>', '</table></div>' }}
     <footer>
       <a href="https://github.com/gnutella2-community/gnutella2-spec/blob/main/{{ page.path }}">Source of this page</a>
       <a href="{{ '/CONTRIBUTING.html' | relative_url }}">Contributing</a>
