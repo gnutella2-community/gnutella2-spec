@@ -5,6 +5,8 @@ Each optional argument is a trusted, decompressed MediaWiki XML export. The
 script makes no network connection and says nothing about any client.
 
 Without an export it checks:
+- the page on the structure of a packet: the script builds the bytes of the four
+  examples from their trees and compares them with the fixtures and the page
 - the framing page: the five fixtures decode to their trees and match the page
 - the page on names inside a ping and a pong: the fixtures decode to their trees and
   match the page, its tables name the same paths, and its claims about the wiki
@@ -122,6 +124,14 @@ KHL_EXAMPLES = {
 # The paths of the TLS child, each with the claims that cite the revision that
 # first lists it and the one that first describes it.
 TLS_PATHS = {"/LNI/TLS": ("H1", "H2"), "/PUSH/TLS": ("H3", "H3"), "/QH2/TLS": ("H4", "H5")}
+# The examples of the structure of a packet, in order: the text on the page and the tree.
+CHILD = {"name": "A", "payload": "01 02"}
+STRUCTURE_EXAMPLES = {
+    "`/A` with a payload": CHILD,
+    "`/X` with the child `/X/A`": {"name": "X", "children": [CHILD], "payload": ""},
+    "`/X` with the child `/X/A` and a payload": {"name": "X", "children": [CHILD], "payload": "03 04"},
+    "`/A` with no body": {"name": "A", "payload": ""},
+}
 # The strings in the table about /QH2/H/URN, each with the sizes of its hashes.
 URN_HASHES = {("bitprint", "bp"): [20, 24], ("sha1",): [20], ("tree:tiger/", "ttr"): [24], ("md5",): [16], ("ed2k",): [16]}
 WRITERS_HEADER = "| ID | Path | Client | Payload | Source |"
@@ -299,14 +309,16 @@ def frame_size(raw):
 
 def encode(tree):
     # The shortest frame of a tree: a packet without a body has no length field.
-    body = b"".join(encode(child) for child in tree.get("children", [])) + bytes.fromhex(tree["payload"])
+    children = b"".join(encode(child) for child in tree.get("children", []))
+    payload = bytes.fromhex(tree["payload"])
+    body = children + (b"\0" if children and payload else b"") + payload
     check(len(body) < 256, "fixture size")
     control = (1 if body else 0) << 6 | len(tree["name"]) - 1 << 3 | (4 if "children" in tree else 0)
-    return bytes([control, *([len(body)] if body else [])]) + tree["name"].encode("ascii") + body
+    return bytes([control or 4, *([len(body)] if body else [])]) + tree["name"].encode("ascii") + body
 
 
 def decode(raw, level=0):
-    # The fixtures contain one level of children and no parent payload.
+    # The fixtures decoded here contain one level of children and no parent payload.
     check(level <= 1 and raw, "fixture depth or missing frame")
     ctrl = raw[0]
     width = ctrl >> 6
@@ -364,6 +376,23 @@ def synthetic_tree(v, index, key):
     check(raw.hex(" ").upper() == v["hex"] and decode(raw) == v["tree"], f"{key} tree")
     check(encode(v["tree"]) == raw, f"{key} length fields")
     return v["tree"]
+
+
+def packet_structure():
+    page = (BASE / "specifications/packet-structure.md").read_text(encoding="utf-8")
+    cases = json.loads((BASE / "tests/packet-structure.json").read_text(encoding="utf-8"))
+    built = {text: encode(tree).hex(" ").upper() for text, tree in STRUCTURE_EXAMPLES.items()}
+    expected = [{"id": f"V{index}", "origin": "synthetic", "hex": built[text], "tree": tree}
+                for index, (text, tree) in enumerate(STRUCTURE_EXAMPLES.items(), 1)]
+    check(cases == expected, "packet structure fixtures")
+    examples, parts = section(page, "Examples").split("\nThese are the parts of V3:\n")
+    rows = [f"| {v['id']} | {text} | `{v['hex']}` |" for v, text in zip(cases, built)]
+    check(table_rows(examples, "| ID | Packet | Bytes |", "packet structure example") == rows, "packet structure examples differ from the page")
+    # One byte each for the control byte, the length and the name, then the child with the
+    # bytes of V1, the zero byte and the payload.
+    pieces = [*cases[2]["hex"].split()[:3], cases[0]["hex"], "00", cases[2]["tree"]["payload"]]
+    check([row.split(" | ")[0] for row in table_rows(parts, "| Bytes | Part |", "packet structure part")] == [f"| `{piece}`" for piece in pieces], "parts of V3 differ from its bytes")
+    check(not {tree["name"] for tree in STRUCTURE_EXAMPLES.values()} & ROOTS, "illustrative name in historical inventory")
 
 
 def ping_pong():
@@ -789,6 +818,7 @@ if __name__ == "__main__":
     titles = inventory()
     names = hit_names()
     programs = software()
+    packet_structure()
     examples()
     codes = vendors()
     up = uptime()
@@ -800,7 +830,7 @@ if __name__ == "__main__":
     tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
         compare_histories(filename, names, up, tls_child, programs)

@@ -8,6 +8,7 @@
     - evidence.md
 - title: Packets on the wire
   pages:
+    - specifications/packet-structure.md
     - specifications/framing.md
     - identifiers/ping-pong.md
     - identifiers/khl.md
