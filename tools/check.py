@@ -16,6 +16,10 @@ Without an export it checks:
   its tables of payloads and of writers hold the same paths with an empty payload,
   and each claim about the wiki names its path and cites the section and a
   catalogued revision
+- the hash in /QH2/H/URN: the table holds the strings and hash sizes that the
+  script expects, the two fixtures decode to their trees, start with their
+  string, have the length that the hash sizes give and match the page, and the
+  claims about the wiki cite the revision that first describes the name
 - the word hash page: the script implements the steps and compares its results
   with the vectors in the file and on the page, and the wiki revisions that the
   page cites match the source catalogue
@@ -28,10 +32,11 @@ Without an export it checks:
 - the vendor codes: the form and the order of the rows, the client keys, and that
   a row of the first table cites the pinned commit and a row of the second table
   another one
-- the tables of writers (uptime, gtk-gnutella's names, size of a file, names
-  inside a ping and a pong, names inside a /KHL, the TLS child): the form and the
-  order of the rows, the names of the clients, the pinned commits and, except on
-  the page of gtk-gnutella's names, the cited revisions
+- the tables of writers (uptime, gtk-gnutella's names, size of a file, hash in
+  /QH2/H/URN, names inside a ping and a pong, names inside a /KHL, the TLS
+  child): the form and the order of the rows, the names of the clients, the
+  pinned commits and, except on the page of gtk-gnutella's names, the cited
+  revisions
 - the pages under specifications/: the client keys and the pinned commits in the
   source rows
 
@@ -41,6 +46,8 @@ With the 2023 export it also checks:
 - the first revisions on the archive page of names in a hit, on the uptime page
   and on the page of the TLS child, and the catalogued revisions of the wiki
   page LNI
+- that the cited revision of the wiki page QH2 gives the strings and the hash
+  sizes that the page on the file in a hit gives for /QH2/H/URN
 - that no revision of the wiki page QH2 holds a name that a page calls unlisted
 - that the cited revisions of the wiki pages PI and PO list and describe the names
   that the page attributes to them, and that no revision holds the other names
@@ -69,7 +76,7 @@ HIT_PAGES = {
 }
 # The sections that hold a table, for the pages with more than one or with the
 # names first.
-HIT_SECTIONS = {"file-in-hits": ["Names", "The size of the file"], "host-offers-in-hits": ["Names"], "ping-pong": ["Names", "What the inspected writers put in them", "Examples"], "khl": ["Names", "What the inspected writers put in them", "Examples"], "tls": ["Payload", "What the inspected writers put in it", "Example"]}
+HIT_SECTIONS = {"file-in-hits": ["Names", "The size of the file", "The hash in /QH2/H/URN", "What gtk-gnutella puts in /QH2/H/URN", "Examples of /QH2/H/URN"], "host-offers-in-hits": ["Names"], "ping-pong": ["Names", "What the inspected writers put in them", "Examples"], "khl": ["Names", "What the inspected writers put in them", "Examples"], "tls": ["Payload", "What the inspected writers put in it", "Example"]}
 # Names that gtk-gnutella writes and that the wiki page QH2 does not list.
 GTKG_NAMES = ("/QH2/H/DN/P", "/QH2/gtkgV")
 # The names inside a ping and a pong: those that the wiki pages PI and PO list,
@@ -115,6 +122,8 @@ KHL_EXAMPLES = {
 # The paths of the TLS child, each with the claims that cite the revision that
 # first lists it and the one that first describes it.
 TLS_PATHS = {"/LNI/TLS": ("H1", "H2"), "/PUSH/TLS": ("H3", "H3"), "/QH2/TLS": ("H4", "H5")}
+# The strings in the table about /QH2/H/URN, each with the sizes of its hashes.
+URN_HASHES = {("bitprint", "bp"): [20, 24], ("sha1",): [20], ("tree:tiger/", "ttr"): [24], ("md5",): [16], ("ed2k",): [16]}
 WRITERS_HEADER = "| ID | Path | Client | Payload | Source |"
 # The bit counts that the vectors of the word hash page use.
 WORD_HASH_VECTOR_BITS = {10, 13, 16, 20}
@@ -569,7 +578,7 @@ def vendors():
     return len({code for code, _ in rows})
 
 
-def writer_table(slug, heading, label, paths):
+def writer_table(slug, heading, label, paths, first=1):
     # The rows of the table of writers in a section, as pairs of path and client.
     # citations() checks that each commit is the pinned one.
     page = (BASE / f"identifiers/{slug}.md").read_text(encoding="utf-8")
@@ -578,14 +587,14 @@ def writer_table(slug, heading, label, paths):
     symbol = r"`[^`|\s][^`|]*`"
     symbols = f"{symbol}, {symbol}(?: and {symbol})*"
     writers = []
-    for index, row in enumerate(table_rows(section(page, heading), WRITERS_HEADER, slug), 1):
+    for index, row in enumerate(table_rows(section(page, heading), WRITERS_HEADER, slug), first):
         match = re.fullmatch(rf"\| W{index} \| ({'|'.join(paths)}) \| ([\w-]+) \| [^|\s][^|]* \| ([A-Z0-9]+), commit `[0-9a-f]{{40}}`, {symbols}\. {label}: {symbols} \|", row)
         check(match, f"{slug} row W{index} syntax")
         path, client, key = match.groups()
         check(key in clients and clients[key][0] == client, f"{slug} row W{index} names another client than its source")
         writers.append((path, key))
     check(writers == sorted(set(writers)), f"{slug} rows out of order or repeated")
-    check(set(re.findall(r"\bW\d+\b", page)) == {f"W{index}" for index in range(1, len(writers) + 1)}, f"{slug} claim without a row")
+    check(set(re.findall(r"\bW\d+\b", page)) == set(re.findall(r"^\| (W\d+) \|", page, re.M)), f"{slug} claim without a row")
     return page, writers
 
 
@@ -603,15 +612,61 @@ def size_in_hits(names):
     check(writers == [(path, key) for path in ("/QH2/H/DN", "/QH2/H/SZ") for key in ("GNUCDNA", "GTKG")], "size of a file: names or clients")
     # Each claim names its children and cites the revision that first describes them.
     claims = {"H1": ["DN"], "H2": ["SZ", "DN"], "H3": ["SZ"]}
-    check(re.findall(r"\*\*(H\d+)\.\*\*", page) == list(claims), "size of a file: claims")
-    check(set(re.findall(r"\bH\d+\b", page)) == set(claims), "size of a file: reference to a missing claim")
+    text = section(page, "The size of the file")
+    check(re.findall(r"\*\*(H\d+)\.\*\*", text) == list(claims), "size of a file: claims")
+    check(set(re.findall(r"\bH\d+\b", text)) == set(claims), "size of a file: reference to a missing claim")
     for claim, children in claims.items():
         found = re.findall(rf"^- \*\*{claim}\.\*\* (.+) \(source QH2, revision {REVISION}\)\.$", page, re.M)
         check(len(found) == 1, f"size of a file: claim {claim}")
         body, number, date = found[0]
         check(re.findall(r"`/QH2/H/(\w+)`", body) == children, f"size of a file: names in {claim}")
         check(all(names[f"/QH2/H/{child}"][1] == (number, date) for child in children), f"size of a file: revision of {claim}")
-    check(len(re.findall(r"\brevision \d", section(page, "The size of the file"))) == len(claims), "size of a file: revision outside its claim")
+    check(len(re.findall(r"\brevision \d", text)) == len(claims), "size of a file: revision outside its claim")
+
+
+def urn_in_hits(names):
+    path = "/QH2/H/URN"
+    page, writers = writer_table("file-in-hits", f"What gtk-gnutella puts in {path}", "Strings", (path,), first=5)
+    check(writers == [(path, "GTKG")], "hash in a hit: name or client")
+    text = section(page, f"The hash in {path}")
+    hashes = []
+    for row in table_rows(text, "| String | Hash |", "hash in a hit"):
+        match = re.fullmatch(r"\| (`[^`|]+`(?: or `[^`|]+`)*) \| ([^|]+) \|", row)
+        check(match, "hash in a hit: row syntax")
+        hashes.append((tuple(re.findall(r"`([^`]+)`", match[1])), [int(size) for size in re.findall(r"(\d+) bytes", match[2])]))
+    check(hashes == list(URN_HASHES.items()), "hash in a hit: strings or sizes")
+    number, date = names[path][1]
+    source = f" (source QH2, revision {number} of {date}, section *{path}*)."
+    claims = re.findall(r"^- \*\*(H\d+)\.\*\* (.*)$", text, re.M)
+    check([claim for claim, _ in claims] == ["H4", "H5"] and all(body.endswith(source) and f"`{path}`" in body for _, body in claims), "hash in a hit: claims")
+    check(len(re.findall(r"\brevision \d", text)) == len(claims), "hash in a hit: revision outside its claim")
+    numbers = [f"H{index}" for index in range(1, 6)]
+    check(re.findall(r"\*\*(H\d+)\.\*\*", page) == numbers, "file-in-hits claims")
+    check(set(re.findall(r"\bH\d+\b", page)) == set(numbers), "file-in-hits reference to a missing claim")
+    cases = json.loads((BASE / "tests/urn-in-hits.json").read_text(encoding="utf-8"))
+    check(len(cases) == 2, "hash in a hit: example count")
+    rows = []
+    for index, (v, family) in enumerate(zip(cases, (("sha1",), ("bitprint", "bp"))), 1):
+        key = f"hash in a hit: example V{index}"
+        tree = synthetic_tree(v, index, key)
+        start = family[-1].encode("ascii") + b"\0"
+        payload = bytes.fromhex(tree["payload"])
+        check(set(tree) == {"name", "payload"} and tree["name"] == "URN", f"{key} name")
+        check(payload.startswith(start) and len(payload) == len(start) + sum(URN_HASHES[family]), f"{key} payload")
+        rows.append(f"| V{index} | `{family[-1]}` | `{v['hex']}` |")
+    check(table_rows(section(page, f"Examples of {path}"), "| ID | String | Bytes |", "hash in a hit: example") == rows, "hash in a hit: examples differ from the page")
+
+
+def compare_urn(ordered, names):
+    number, date = names["/QH2/H/URN"][1]
+    texts = [text for stamp, found, text in ordered if (str(found), stamp[:10]) == (number, date)]
+    check(len(texts) == 1, "hash in a hit: revision not in the export")
+    parts = re.findall(r"(?ms)^=+ /QH2/H/URN - [^=\n]+ =+[ \t]*$(.*?)(?=^=+ /?QH2/|\Z)", texts[0])
+    check(len(parts) == 1, "hash in a hit: wiki section")
+    lines = re.findall(r"^\* ('''.+''') - (.+)$", parts[0], re.M)
+    found = [(tuple(re.findall(r"'''(.+?)'''", strings)), [int(size) for size in re.findall(r"(\d+) bytes", rest)]) for strings, rest in lines]
+    check(found == list(URN_HASHES.items()), "hash in a hit: strings or sizes in the wiki")
+    print("hash in a hit: strings and sizes found in the cited revision")
 
 
 def uptime():
@@ -706,6 +761,7 @@ def compare_histories(path, names, up, tls_child, programs):
     check(all(found.values()), "wiki page missing from the export")
     compare_first(found["QH2"], names)
     print("names in hits: first revisions found again")
+    compare_urn(found["QH2"], names)
     compare_first(found["LNI"], {"/LNI/UP": up})
     print("uptime: first revisions found again")
     for path, first in tls_child.items():
@@ -738,12 +794,13 @@ if __name__ == "__main__":
     up = uptime()
     gtkg_names()
     size_in_hits(names)
+    urn_in_hits(names)
     ping_pong()
     khl()
     tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
         compare_histories(filename, names, up, tls_child, programs)

@@ -1,6 +1,6 @@
 # The file in a query hit, `/QH2/H`
 
-In the wiki, a query hit, `/QH2`, carries results of a search, and each `/QH2/H` in it describes one result (source QH2, revision 1659). This page covers names inside `/QH2/H` that describe the file itself, and where the size of the file goes. Other children of `/QH2` and of `/QH2/H` are outside its topic.
+In the wiki, a query hit, `/QH2`, carries results of a search, and each `/QH2/H` in it describes one result (source QH2, revision 1659). This page covers names inside `/QH2/H` that describe the file itself, where the size of the file goes, and the hash in `/QH2/H/URN`. Other children of `/QH2` and of `/QH2/H` are outside its topic.
 
 ## Names
 
@@ -39,6 +39,42 @@ The table gives what the writers cited here, gtk-gnutella's and GnucDNA's, put i
 
 Each row says what the cited code writes at the catalogued commit. It does not say that a release sent the packet or that the network carries it. All the rows are about writing.
 
+## The hash in /QH2/H/URN
+
+In the wiki, the payload of `/QH2/H/URN` starts with a string that names a family (H4). The table gives the wiki's strings, each with its hash and the size of that hash (H5).
+
+| String | Hash |
+|---|---|
+| `bitprint` or `bp` | SHA-1, 20 bytes, then the tiger-tree root, 24 bytes |
+| `sha1` | SHA-1, 20 bytes |
+| `tree:tiger/` or `ttr` | Tiger-tree root, 24 bytes |
+| `md5` | MD5, 16 bytes |
+| `ed2k` | ed2k root hash, a compound MD4, 16 bytes |
+
+- **H4.** The payload of `/QH2/H/URN` starts with a string that names the family, followed by the URN in a text or a binary form. The wiki recommends that a text form be 8-bit (source QH2, revision 1659 of 2005-03-20, section */QH2/H/URN*).
+- **H5.** The wiki gives these strings and hash sizes for `/QH2/H/URN` (source QH2, revision 1659 of 2005-03-20, section */QH2/H/URN*).
+
+## What gtk-gnutella puts in /QH2/H/URN
+
+In row W5, the payload is the string, one zero byte, then the bytes of the hash or hashes.
+
+| ID | Path | Client | Payload | Source |
+|---|---|---|---|---|
+| W5 | /QH2/H/URN | gtk-gnutella | In each `/QH2/H` that it writes. When it knows the tiger-tree hash of the file: the string `bp`, one zero byte, 20 bytes of SHA-1, then 24 bytes of the tiger-tree root. Otherwise: the string `sha1`, one zero byte, then 20 bytes of SHA-1 | GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/build.c`, `g2_build_qh2_add`. Strings: `src/core/g2/build.c`, `G2_URN_BITPRINT` and `G2_URN_SHA1` |
+
+W5 says what the cited code writes at the catalogued commit. It does not say that a release sent the child or that the network carries it. The row is about writing.
+
+## Examples of /QH2/H/URN
+
+The bytes are synthetic: they are not the output of a client, and the hashes are invented. Each example is a child alone, in a form that W5 describes. Its first five bytes are the control byte `50`, the length of the payload and the name `URN`.
+
+| ID | String | Bytes |
+|---|---|---|
+| V1 | `sha1` | `50 19 55 52 4E 73 68 61 31 00 31 38 3F 46 4D 54 5B 62 69 70 77 7E 85 8C 93 9A A1 A8 AF B6` |
+| V2 | `bp` | `50 2F 55 52 4E 62 70 00 C4 BF BA B5 B0 AB A6 A1 9C 97 92 8D 88 83 7E 79 74 6F 6A 65 5A 65 70 7B 86 91 9C A7 B2 BD C8 D3 DE E9 F4 FF 0A 15 20 2B 36 41 4C 57` |
+
+The [fixtures](../tests/urn-in-hits.json) hold the same bytes with the decoded names and payloads, and `tools/check.py` decodes them.
+
 ## Related pages
 
-[What a host offers](host-offers-in-hits.md) and [names that gtk-gnutella adds](gtk-gnutella-in-hits.md) cover other names inside `/QH2`. The [source catalogue](../sources.md) identifies the clients and the wiki page.
+[What a host offers](host-offers-in-hits.md) and [names that gtk-gnutella adds](gtk-gnutella-in-hits.md) cover other names inside `/QH2`. [Direct TCP ping and pong](../specifications/framing.md) explains the control byte and the length field. The [source catalogue](../sources.md) identifies the clients and the wiki page.
