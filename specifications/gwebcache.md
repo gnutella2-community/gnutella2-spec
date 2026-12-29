@@ -4,7 +4,7 @@
 
 A GWebCache is an HTTP service that keeps two lists: addresses of nodes and addresses of other caches. A client that seeks hubs can ask one for candidate addresses. This page covers three things: how a request selects Gnutella2, which lines of the answer carry candidates, and where the cache's part ends and the G2 handshake begins.
 
-It does not specify GWebCache. Other ways to find hubs are outside this page. [Claims and evidence](../evidence.md) defines the kinds of evidence.
+It does not specify GWebCache. Other ways to find hubs are outside this page. [Opening a TCP connection](tcp-connection.md) describes the handshake. [Claims and evidence](../evidence.md) defines the kinds of evidence.
 
 ## The request
 

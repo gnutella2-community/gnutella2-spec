@@ -35,7 +35,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 |---|---|---|
 | ROOTS | `Template:Root packet list` and `Template:Packets`. Each lists the same 18 names. | 2918 of 2009-01-29 and 2935 of 2009-02-07 |
 | FRAME | [Packet Structure](https://g2.doxu.org/wiki/Packet_Structure), in particular its sections on the namespace and on framing | 1636 of 2005-05-01 |
-| HANDSHAKE | [TCP Stream Connection and Handshaking](https://g2.doxu.org/wiki/TCP_Stream_Connection_and_Handshaking), its sections on the handshake and on its headers | 2883 of 2008-12-31 |
+| HANDSHAKE | [TCP Stream Connection and Handshaking](https://g2.doxu.org/wiki/TCP_Stream_Connection_and_Handshaking) | 2883 of 2008-12-31 |
 | KHL | [KHL](https://g2.doxu.org/wiki/KHL) | 2895 of 2009-01-01 |
 | LNI | [LNI](https://g2.doxu.org/wiki/LNI), in particular its sections on `/LNI/TLS`, `/LNI/UP` and `/LNI/V` | 2893 of 2009-01-18, 85127 of 2014-01-18, 85145 of 2014-02-09, 85146 of 2014-02-09 |
 | NODES | [Node Types and Responsibilities](https://g2.doxu.org/wiki/Node_Types_and_Responsibilities) | 1633 of 2005-03-27 |
@@ -44,6 +44,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | PUSH | [PUSH](https://g2.doxu.org/wiki/PUSH), its section on `/PUSH/TLS` | 85150 of 2014-02-28 |
 | QH2 | [QH2](https://g2.doxu.org/wiki/QH2) | 1659 of 2005-03-20, 85129 of 2014-01-18, 85141 of 2014-02-09, 85142 of 2014-02-09, 85143 of 2014-02-09, 85144 of 2014-02-09 |
 | SOFTWARE | [Gnutella2-powered software](https://g2.doxu.org/wiki/Gnutella2-powered_software), the table in its section *Gnutella2 Clients* | 90 of 2005-04-03, 876 of 2005-04-05, 877 of 2005-08-29, 2861 of 2007-09-23, 2919 of 2009-01-01, 2939 of 2010-05-19, 2975 of 2012-06-20, 85154 of 2019-05-09 |
+| UDP | [UDP Transceiver](https://g2.doxu.org/wiki/UDP_Transceiver) | 1635 of 2005-05-01, 71424 of 2012-09-29 |
 | WORDHASH | [Query Hash Tables](https://g2.doxu.org/wiki/Query_Hash_Tables), its section *Word Hashing* | 6 of 2005-03-20, 85162 of 2022-10-18 |
 
 ## Specification draft of 2003
