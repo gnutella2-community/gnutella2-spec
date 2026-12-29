@@ -6,6 +6,19 @@ This page says what a contribution needs before review. Read the [security polic
 
 [Claims and evidence](evidence.md) defines a claim, the five kinds of evidence, how to cite a client's source and how to record a run. A pull request that adds a claim follows it.
 
+## Keep claim identifiers stable
+
+Code, issues and other pages link to a claim by the address of its page and its identifier, such as `https://gnutella2-community.github.io/gnutella2-spec/specifications/framing.html#F2`. The site makes these anchors from the Markdown when it is built.
+
+- **Declare an identifier in one of two ways.** Put it alone in the first cell of a table row, under the heading `ID` or `Claim`, in a column with no alignment. Or start a list item or a paragraph with it, in bold with a full stop, as in `**H1.**`. An identifier is one capital letter and a number from 1 to 999. It names a claim or another row of the page, such as an example. `G2` and `Q2` are names, so they are never identifiers.
+- **Rows of one claim follow one another.** They repeat the identifier, as the rows of F2 do on the framing page.
+- **An identifier keeps its meaning.** Do not renumber identifiers to put them in order or to close a gap. A correction that keeps the meaning keeps the identifier.
+- **A different claim gets a new identifier,** with the number after the highest one that the page has ever used for that letter.
+- **A withdrawn claim keeps its place where practical,** with a note that it is withdrawn and a link to the claim that replaces it, if there is one. If the row or the item goes, its identifier is not used again.
+- **Before you move a claim to another page,** consider the links to it. The old place can keep the identifier, with a link to the new one.
+
+To cite a claim in a Markdown page, link to the section that holds it. On the same page, the text of the link is the identifier: `[P2](#what-a-run-showed)`. On another page, the text names the page too: `[framing#F2](../specifications/framing.md#the-bytes-of-an-empty-ping-and-pong)`. On GitHub the link opens the section. On the site it opens the claim.
+
 ## Put the protocol first
 
 A page about the protocol opens with what a reader needs to write or read the packet: the bytes, the fields, the names or the steps. A statement there that rests on the wiki or another document names its source. What the clients do comes next, with the evidence. The history of the sources, such as when the wiki first listed a name, comes last. Lists that only record such history go under `archive/`.

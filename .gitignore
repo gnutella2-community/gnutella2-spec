@@ -2,5 +2,8 @@
 /.worktrees/
 # Site build output.
 /_site/
+# The test pages of tools/test_claims.py and their build.
+/_claims/
+/_claims_site/
 # Python caches.
 __pycache__/

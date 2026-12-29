@@ -1,0 +1,91 @@
+{%- comment -%}
+Gives each claim of a page an anchor, its identifier. A claim is declared in two ways:
+- in the first cell of a table row, under the heading ID or Claim;
+- in bold with a full stop, at the start of a list item or a paragraph.
+Rows that follow one another with the same identifier are one claim: the first has the anchor.
+A link to a section whose text is an identifier, such as P2, framing#F2 or E1 to E3, goes to the claim.
+tools/check_docs.py refuses other ways, and tools/check_site.py checks the built pages.
+{%- endcomment -%}
+
+{%- capture body -%}
+{%- assign tables = include.content | split: "<table>" -%}
+{%- for table in tables -%}
+  {%- if forloop.first -%}{{ table }}{%- continue -%}{%- endif -%}
+  {%- assign heading = table | split: "</th>" | first | split: "<th>" | last -%}
+  {%- assign previous = nil -%}
+  {%- assign rows = table | split: "<tr>" -%}
+  {%- for row in rows -%}
+    {%- if forloop.first -%}<table>{{ row }}{%- continue -%}{%- endif -%}
+    {%- assign claim = nil -%}
+    {%- if heading == "ID" or heading == "Claim" -%}
+      {%- assign cell = row | split: "</td>" | first | split: "<td>" | last -%}
+      {%- include claim-id.html text=cell -%}
+    {%- endif -%}
+    {%- if claim == nil -%}<tr>{{ row }}{%- continue -%}{%- endif -%}
+    {%- capture old -%}<td>{{ claim }}</td>{%- endcapture -%}
+    {%- capture new -%}<td><a class="claim" href="#{{ claim }}">{{ claim }}</a></td>{%- endcapture -%}
+    {%- if claim == previous -%}<tr class="same">{%- else -%}<tr id="{{ claim }}">{%- endif -%}
+    {{ row | replace_first: old, new }}
+    {%- assign previous = claim -%}
+  {%- endfor -%}
+{%- endfor -%}
+{%- endcapture -%}
+
+{%- capture marked -%}
+{%- assign parts = body | split: "<strong>" -%}
+{%- assign claim = nil -%}
+{%- for part in parts -%}
+  {%- if forloop.first == false -%}
+    {%- if anchored -%}
+      {%- capture old -%}{{ anchored }}.</strong>{%- endcapture -%}
+      {%- capture new -%}<strong><a class="claim" href="#{{ anchored }}">{{ anchored }}.</a></strong>{%- endcapture -%}
+      {%- assign text = part | replace_first: old, new -%}
+    {%- else -%}
+      {%- assign text = part | prepend: "<strong>" -%}
+    {%- endif -%}
+  {%- else -%}
+    {%- assign text = part -%}
+  {%- endif -%}
+  {%- assign anchored = nil -%}
+  {%- assign tag = text | split: "<" | last -%}
+  {%- if tag == "li>" or tag == "p>" -%}
+    {%- assign next = parts[forloop.index] | split: "</strong>" | first -%}
+    {%- assign word = next | split: "." | first -%}
+    {%- assign full = word | append: "." -%}
+    {%- if next == full -%}{%- include claim-id.html text=word -%}{%- assign anchored = claim -%}{%- endif -%}
+  {%- endif -%}
+  {%- if anchored -%}
+    {%- assign size = text.size | minus: 1 -%}
+    {{ text | slice: 0, size }} id="{{ anchored }}">
+  {%- else -%}
+    {{ text }}
+  {%- endif -%}
+{%- endfor -%}
+{%- endcapture -%}
+
+{%- assign links = marked | split: '<a href="' -%}
+{%- for link in links -%}
+  {%- if forloop.first -%}{{ link }}{%- continue -%}{%- endif -%}
+  {%- assign claim = nil -%}
+  {%- assign target = link | split: '"' | first -%}
+  {%- if target contains "#" -%}
+    {%- unless target contains "://" -%}
+      {%- assign text = link | split: "</a>" | first | split: ">" | last -%}
+      {%- assign words = text | split: " to " -%}
+      {%- if words.size == 1 -%}
+        {%- assign word = text | split: "#" | last -%}
+        {%- include claim-id.html text=word -%}
+      {%- elsif words.size == 2 -%}
+        {%- include claim-id.html text=words.last -%}
+        {%- assign word = words.first | split: "#" | last -%}
+        {%- if claim -%}{%- include claim-id.html text=word -%}{%- endif -%}
+      {%- endif -%}
+    {%- endunless -%}
+  {%- endif -%}
+  {%- if claim -%}
+    {%- assign new = target | split: "#" | first | append: "#" | append: claim -%}
+    <a href="{{ link | replace_first: target, new }}
+  {%- else -%}
+    <a href="{{ link }}
+  {%- endif -%}
+{%- endfor -%}
