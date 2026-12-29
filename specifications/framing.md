@@ -6,7 +6,7 @@ This page covers a ping, `/PI`, and a pong, `/PO`, with an empty body, and one c
 
 ## The bytes of an empty ping and pong
 
-A packet starts with a control byte. The octets of the length field, if there are any, follow, then the name, then the body. The control byte gives the sizes of the length field and of the name (source FRAME, revision 1636, sections *Framing* and *The Control Byte*).
+A packet starts with a control byte. The octets of the length field, if there are any, follow, then the name, then the body. The control byte gives the sizes of the length field and of the name (source FRAME, revision 1636, sections *Framing* and *The Control Byte*). [The structure of a packet](packet-structure.md) describes the parts of a packet.
 
 | Bits of the control byte | What they store |
 |---|---|

@@ -4,12 +4,13 @@ Gnutella2 (G2) is a peer-to-peer protocol for finding and sharing files. This re
 
 **Status.** Working draft. It covers a small part of the protocol. No page has had an independent technical review. One client run is recorded.
 
-New to Gnutella2? Read [words and notation](#words-and-notation), then [direct TCP ping and pong](specifications/framing.md), which goes from the bytes of two small packets to a recorded run.
+New to Gnutella2? Read [words and notation](#words-and-notation), then [the structure of a packet](specifications/packet-structure.md) and [direct TCP ping and pong](specifications/framing.md), which goes from the bytes of two small packets to a recorded run.
 
 ## The protocol
 
 ### Packets on the wire
 
+- [The structure of a packet](specifications/packet-structure.md): the control byte, the length, the name, the children and the payload, with four examples.
 - [Direct TCP ping and pong](specifications/framing.md): the bytes of `/PI` and `/PO` with an empty body, what the inspected writers and readers of three clients do with them, and one compound packet.
 - [Names inside a ping and a pong](identifiers/ping-pong.md): children of `/PI` and `/PO` that the wiki lists or that GnucDNA writes, with their payloads, and two examples of a ping.
 - [Names inside a /KHL](identifiers/khl.md): children of `/KHL` that the wiki lists, with their payloads, what one function of GnucDNA and one of Quazaa write there, and three examples.
@@ -34,7 +35,7 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [direct T
 
 ### Tests
 
-- Fixtures: the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, the [example](tests/tls.json) of the TLS child, the [two examples](tests/urn-in-hits.json) of `/QH2/H/URN`, and the [vectors](tests/word-hash.json) of the word hash page.
+- Fixtures: the [four examples](tests/packet-structure.json) of the structure of a packet, the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, the [example](tests/tls.json) of the TLS child, the [two examples](tests/urn-in-hits.json) of `/QH2/H/URN`, and the [vectors](tests/word-hash.json) of the word hash page.
 - [Run 1](tests/run-1.md): a direct TCP exchange between Shareaza and gtk-gnutella. The [blank sheet](tests/run.md) is for another run of that exchange.
 
 ## Words and notation
