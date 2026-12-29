@@ -9,13 +9,15 @@
 - title: Packets on the wire
   pages:
     - specifications/packet-structure.md
+    - specifications/udp-header.md
     - specifications/framing.md
     - identifiers/ping-pong.md
     - identifiers/khl.md
     - identifiers/packets.md
-- title: Finding hubs
+- title: Finding hubs and connecting
   pages:
     - specifications/gwebcache.md
+    - specifications/tcp-connection.md
 - title: Searching
   pages:
     - specifications/word-hash.md

@@ -5,6 +5,8 @@ Each optional argument is a trusted, decompressed MediaWiki XML export. The
 script makes no network connection and says nothing about any client.
 
 Without an export it checks:
+- the page on the header of a UDP datagram: the script builds the bytes of the three
+  examples from their fields and compares them with the file and the page
 - the page on the structure of a packet: the script builds the bytes of the four
   examples from their trees and compares them with the fixtures and the page
 - the framing page: the five fixtures decode to their trees and match the page
@@ -131,6 +133,13 @@ STRUCTURE_EXAMPLES = {
     "`/X` with the child `/X/A`": {"name": "X", "children": [CHILD], "payload": ""},
     "`/X` with the child `/X/A` and a payload": {"name": "X", "children": [CHILD], "payload": "03 04"},
     "`/A` with no body": {"name": "A", "payload": ""},
+}
+# The examples of the header of a UDP datagram, in order: the text on the page, the
+# flags, the sequence, the part, the count and the payload.
+DATAGRAM_EXAMPLES = {
+    "One part, no acknowledgement asked": (0, "00 01", 1, 1, "40 02 41 01 02"),
+    "One part, acknowledgement asked": (2, "00 02", 1, 1, "40 02 41 01 02"),
+    "The acknowledgement of V2": (0, "00 02", 1, 0, ""),
 }
 # The strings in the table about /QH2/H/URN, each with the sizes of its hashes.
 URN_HASHES = {("bitprint", "bp"): [20, 24], ("sha1",): [20], ("tree:tiger/", "ttr"): [24], ("md5",): [16], ("ed2k",): [16]}
@@ -393,6 +402,20 @@ def packet_structure():
     pieces = [*cases[2]["hex"].split()[:3], cases[0]["hex"], "00", cases[2]["tree"]["payload"]]
     check([row.split(" | ")[0] for row in table_rows(parts, "| Bytes | Part |", "packet structure part")] == [f"| `{piece}`" for piece in pieces], "parts of V3 differ from its bytes")
     check(not {tree["name"] for tree in STRUCTURE_EXAMPLES.values()} & ROOTS, "illustrative name in historical inventory")
+
+
+def udp_header():
+    page = (BASE / "specifications/udp-header.md").read_text(encoding="utf-8")
+    cases = json.loads((BASE / "tests/udp-header.json").read_text(encoding="utf-8"))
+    expected = []
+    for index, (flags, sequence, part, count, payload) in enumerate(DATAGRAM_EXAMPLES.values(), 1):
+        raw = b"GND" + bytes([flags]) + bytes.fromhex(sequence) + bytes([part, count]) + bytes.fromhex(payload)
+        expected.append({"id": f"V{index}", "origin": "synthetic", "hex": raw.hex(" ").upper(), "flags": flags,
+                         "sequence": sequence, "part": part, "count": count, "payload": payload})
+    check(cases == expected, "UDP header fixtures")
+    check(encode(CHILD).hex(" ").upper() == cases[0]["payload"], "the payload is not V1 of the structure page")
+    rows = [f"| {v['id']} | {text} | `{v['hex']}` |" for v, text in zip(cases, DATAGRAM_EXAMPLES)]
+    check(table_rows(section(page, "Examples"), "| ID | Datagram | Bytes |", "UDP header example") == rows, "UDP header examples differ from the page")
 
 
 def ping_pong():
@@ -819,6 +842,7 @@ if __name__ == "__main__":
     names = hit_names()
     programs = software()
     packet_structure()
+    udp_header()
     examples()
     codes = vendors()
     up = uptime()
@@ -830,7 +854,7 @@ if __name__ == "__main__":
     tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
         compare_histories(filename, names, up, tls_child, programs)
