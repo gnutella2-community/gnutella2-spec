@@ -2,7 +2,7 @@
 
 **Status.** Working description. The byte examples are synthetic. The source claims come from reading three clients at pinned commits on 18 December 2026. One client run is recorded, for one pair of builds in one pair of roles: see [P2](#what-a-run-showed).
 
-This page covers a ping, `/PI`, and a pong, `/PO`, with an empty body, and one compound example. In the wiki, a direct ping checks that the other end of a TCP connection is present, and a pong answers it (P1). Other pages cite a claim by the page name and its identifier: `framing#F2` is F2 below. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) lists the historical pages and the client repositories.
+This page covers a ping, `/PI`, and a pong, `/PO`, with an empty body, and one compound example. [Names inside a ping and a pong](../identifiers/ping-pong.md) are on another page. In the wiki, a direct ping checks that the other end of a TCP connection is present, and a pong answers it (P1). Other pages cite a claim by the page name and its identifier: `framing#F2` is F2 below. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) lists the historical pages and the client repositories.
 
 ## The bytes of an empty ping and pong
 
