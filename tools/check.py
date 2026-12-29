@@ -12,6 +12,10 @@ Without an export it checks:
 - the page on names inside a /KHL: the fixtures decode to their trees and match
   the page, the tables of names and of writers hold the same paths, and its
   claims about the wiki cite the catalogued revision
+- the page on the TLS child: the fixture decodes to its tree and matches the page,
+  its tables of payloads and of writers hold the same paths with an empty payload,
+  and each claim about the wiki names its path and cites the section and a
+  catalogued revision
 - the word hash page: the script implements the steps and compares its results
   with the vectors in the file and on the page, and the wiki revisions that the
   page cites match the source catalogue
@@ -25,17 +29,18 @@ Without an export it checks:
   a row of the first table cites the pinned commit and a row of the second table
   another one
 - the tables of writers (uptime, gtk-gnutella's names, size of a file, names
-  inside a ping and a pong, names inside a /KHL): the form and the order of the
-  rows, the names of the clients, the pinned commits and, except on the page of
-  gtk-gnutella's names, the cited revisions
+  inside a ping and a pong, names inside a /KHL, the TLS child): the form and the
+  order of the rows, the names of the clients, the pinned commits and, except on
+  the page of gtk-gnutella's names, the cited revisions
 - the pages under specifications/: the client keys and the pinned commits in the
   source rows
 
 With any export it compares the main-space titles with the root inventory.
 
 With the 2023 export it also checks:
-- the first revisions on the archive page of names in a hit and on
-  the uptime page, and the catalogued revisions of the wiki page LNI
+- the first revisions on the archive page of names in a hit, on the uptime page
+  and on the page of the TLS child, and the catalogued revisions of the wiki
+  page LNI
 - that no revision of the wiki page QH2 holds a name that a page calls unlisted
 - that the cited revisions of the wiki pages PI and PO list and describe the names
   that the page attributes to them, and that no revision holds the other names
@@ -64,7 +69,7 @@ HIT_PAGES = {
 }
 # The sections that hold a table, for the pages with more than one or with the
 # names first.
-HIT_SECTIONS = {"file-in-hits": ["Names", "The size of the file"], "host-offers-in-hits": ["Names"], "ping-pong": ["Names", "What the inspected writers put in them", "Examples"], "khl": ["Names", "What the inspected writers put in them", "Examples"]}
+HIT_SECTIONS = {"file-in-hits": ["Names", "The size of the file"], "host-offers-in-hits": ["Names"], "ping-pong": ["Names", "What the inspected writers put in them", "Examples"], "khl": ["Names", "What the inspected writers put in them", "Examples"], "tls": ["Payload", "What the inspected writers put in it", "Example"]}
 # Names that gtk-gnutella writes and that the wiki page QH2 does not list.
 GTKG_NAMES = ("/QH2/H/DN/P", "/QH2/gtkgV")
 # The names inside a ping and a pong: those that the wiki pages PI and PO list,
@@ -107,6 +112,9 @@ KHL_EXAMPLES = {
     "/KHL/NH": EXAMPLE_HOST,
     "/KHL/CH": EXAMPLE_HOST + (1767225300).to_bytes(4, "little"),
 }
+# The paths of the TLS child, each with the claims that cite the revision that
+# first lists it and the one that first describes it.
+TLS_PATHS = {"/LNI/TLS": ("H1", "H2"), "/PUSH/TLS": ("H3", "H3"), "/QH2/TLS": ("H4", "H5")}
 WRITERS_HEADER = "| ID | Path | Client | Payload | Source |"
 # The bit counts that the vectors of the word hash page use.
 WORD_HASH_VECTOR_BITS = {10, 13, 16, 20}
@@ -445,6 +453,34 @@ def compare_khl(ordered):
     print("names inside a /KHL: listed, under the headings that the page gives")
 
 
+def tls():
+    # The revisions that the page gives for each path of the TLS child.
+    page, writers = writer_table("tls", "What the inspected writers put in it", "Condition", TLS_PATHS)
+    check(writers == [(path, "GTKG") for path in TLS_PATHS], "tls names or client")
+    written = table_rows(section(page, "What the inspected writers put in it"), WRITERS_HEADER, "tls")
+    check(all(row.split(" | ")[3] == "Empty" for row in written), "tls writer payload")
+    rows = [f"| {path} | Empty | {', '.join(dict.fromkeys(claims))}, W{index} |" for index, (path, claims) in enumerate(TLS_PATHS.items(), 1)]
+    check(table_rows(section(page, "Payload"), "| Path | Payload | From |", "tls names") == rows, "tls names differ from the writers or the claims")
+    claim_line = rf"^- \*\*(H\d+)\.\*\* (.*) \(source ([A-Z0-9]+), revision {REVISION}, section \*([\w/]+)\*\)\.$"
+    cited = {claim: (body, key, (number, date), part) for claim, body, key, number, date, part in re.findall(claim_line, page, re.M)}
+    check(list(cited) == re.findall(r"\*\*(H\d+)\.\*\*", page) == sorted({claim for claims in TLS_PATHS.values() for claim in claims}), "tls claims")
+    check(len(re.findall(r"\brevision \d", page)) == len(cited), "tls revision outside its claim")
+    revisions = {}
+    for path, claims in TLS_PATHS.items():
+        for claim in claims:
+            body, key, revision, part = cited[claim]
+            check(re.findall(r"`(/\w+/TLS)`", body) == [path], f"tls path of {claim}")
+            check(part == (path if claim == claims[1] else "Children"), f"tls section of {claim}")
+            check(path == f"/{key}/TLS" and revision in source_revisions(key).items(), f"tls source of {claim}")
+        revisions[path] = tuple(cited[claim][2] for claim in claims)
+    check({revisions["/PUSH/TLS"][0]} == set(source_revisions("PUSH").items()), "PUSH source revision that no page cites")
+    cases = json.loads((BASE / "tests/tls.json").read_text(encoding="utf-8"))
+    check(len(cases) == 1, "tls example count")
+    check(synthetic_tree(cases[0], 1, "tls example V1") == {"name": "TLS", "payload": ""}, "tls example name or payload")
+    check(table_rows(section(page, "Example"), "| ID | Child | Bytes |", "tls example") == [f"| V1 | TLS | `{cases[0]['hex']}` |"], "tls example differs from the page")
+    return revisions
+
+
 def word_hash(word, bits):
     # The steps of specifications/word-hash.md, for lower-case ASCII words.
     number = 0
@@ -594,7 +630,8 @@ def uptime():
     check(set(first) <= set(catalogued.items()), "uptime revision not in the LNI source row")
     vendor = re.findall(r"^- \*\*V1\.\*\* .* \(source LNI, revision (\d+), section `/LNI/V`\)\.$", (BASE / "identifiers/vendors.md").read_text(encoding="utf-8"), re.M)
     check(len(vendor) == 1, "vendor claim V1")
-    check({number for number, _ in first} | set(vendor) == set(catalogued), "LNI source revision that no page cites")
+    tls_child = re.findall(r"\(source LNI, revision (\d+) ", (BASE / "identifiers/tls.md").read_text(encoding="utf-8"))
+    check({number for number, _ in first} | set(vendor) | set(tls_child) == set(catalogued), "LNI source revision that no page cites")
     return tuple(first)
 
 
@@ -604,7 +641,7 @@ def citations():
     # names the claims whose commits it uses.
     pins = client_pins()
     count = 0
-    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/gtk-gnutella-in-hits.md", BASE / "identifiers/node-uptime.md", BASE / "identifiers/file-in-hits.md", BASE / "identifiers/ping-pong.md", BASE / "identifiers/khl.md"]:
+    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/gtk-gnutella-in-hits.md", BASE / "identifiers/node-uptime.md", BASE / "identifiers/file-in-hits.md", BASE / "identifiers/ping-pong.md", BASE / "identifiers/khl.md", BASE / "identifiers/tls.md"]:
         for line in page.read_text(encoding="utf-8").splitlines():
             for token in re.findall(r"`([0-9a-fA-F]{7,})`", line) + re.findall(r"\bcommit\s+([^\s,.;]+)", line):
                 check(re.fullmatch(r"`?[0-9a-f]{40}`?", token), "abbreviated or uppercase commit")
@@ -661,8 +698,8 @@ def compare_first(ordered, names):
             check(first == expected[index], f"{name} first {label} in {first}")
 
 
-def compare_histories(path, names, up, programs):
-    found = histories(path, ("KHL", "LNI", "PI", "PO", "QH2", "Query Hash Tables", "Gnutella2-powered software"))
+def compare_histories(path, names, up, tls_child, programs):
+    found = histories(path, ("KHL", "LNI", "PI", "PO", "PUSH", "QH2", "Query Hash Tables", "Gnutella2-powered software"))
     if found is None:
         print("first revisions not compared: this is not the 2023 export")
         return
@@ -671,6 +708,9 @@ def compare_histories(path, names, up, programs):
     print("names in hits: first revisions found again")
     compare_first(found["LNI"], {"/LNI/UP": up})
     print("uptime: first revisions found again")
+    for path, first in tls_child.items():
+        compare_first(found[path.split("/")[1]], {path: first})
+    print("the TLS child: first revisions found again")
     compare_ping_pong(found)
     compare_khl(found["KHL"])
     dated = {(str(number), stamp[:10]) for stamp, number, _ in found["LNI"]}
@@ -700,9 +740,10 @@ if __name__ == "__main__":
     size_in_hits(names)
     ping_pong()
     khl()
+    tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, names inside a ping and a pong with their examples, names inside a /KHL with their examples, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
-        compare_histories(filename, names, up, programs)
+        compare_histories(filename, names, up, tls_child, programs)

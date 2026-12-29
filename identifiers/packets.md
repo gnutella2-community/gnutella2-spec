@@ -6,8 +6,9 @@ A root packet is one that no other packet contains. Its name is written here wit
 
 - `/PI` and `/PO`: [direct TCP ping and pong](../specifications/framing.md), and [names inside a ping and a pong](ping-pong.md).
 - `/KHL`: [names inside a /KHL](khl.md).
-- `/LNI`: [the uptime of a node](node-uptime.md), and [vendor codes](vendors.md) for `/LNI/V`.
-- `/QH2`: [the file in a query hit](file-in-hits.md), [what a host offers](host-offers-in-hits.md), [names that gtk-gnutella adds](gtk-gnutella-in-hits.md), and [the uptime of a node](node-uptime.md) for `/QH2/UP`.
+- `/LNI`: [the uptime of a node](node-uptime.md), [the TLS child](tls.md), and [vendor codes](vendors.md) for `/LNI/V`.
+- `/PUSH`: [the TLS child](tls.md).
+- `/QH2`: [the file in a query hit](file-in-hits.md), [what a host offers](host-offers-in-hits.md), [names that gtk-gnutella adds](gtk-gnutella-in-hits.md), [the TLS child](tls.md), and [the uptime of a node](node-uptime.md) for `/QH2/UP`.
 
 ## Names that the wiki lists
 
