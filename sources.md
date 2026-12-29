@@ -50,7 +50,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | PUSH | [PUSH](https://g2.doxu.org/wiki/PUSH) | 85150 of 2014-02-28 |
 | Q2 | [Q2](https://g2.doxu.org/wiki/Q2) | 85149 of 2014-02-25 |
 | QA | [QA](https://g2.doxu.org/wiki/QA) | 85135 of 2014-01-26 |
-| QH2 | [QH2](https://g2.doxu.org/wiki/QH2) | 1659 of 2005-03-20, 85129 of 2014-01-18, 85141 of 2014-02-09, 85142 of 2014-02-09, 85143 of 2014-02-09, 85144 of 2014-02-09, 85152 of 2014-03-12 |
+| QH2 | [QH2](https://g2.doxu.org/wiki/QH2) | 1659 of 2005-03-20, 85129 of 2014-01-18, 85132 of 2014-01-18, 85133 of 2014-01-18, 85139 of 2014-02-04, 85140 of 2014-02-04, 85141 of 2014-02-09, 85142 of 2014-02-09, 85143 of 2014-02-09, 85144 of 2014-02-09, 85151 of 2014-03-12, 85152 of 2014-03-12 |
 | QHT | [QHT](https://g2.doxu.org/wiki/QHT) | 2899 of 2009-01-01 |
 | QKA | [QKA](https://g2.doxu.org/wiki/QKA) | 85137 of 2014-01-27 |
 | QKR | [QKR](https://g2.doxu.org/wiki/QKR) | 2903 of 2009-01-11 |

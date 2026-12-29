@@ -27,13 +27,10 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [the stru
 ### Searching
 
 - [Searching through hubs](specifications/search.md): the steps of a search, the query, the query key and the acknowledgement, with an example of each packet.
-- [Answering a search](specifications/query-hit.md): how a query hit travels, the node that sends the results, and where a file is, with an example.
+- [Answering a search](specifications/query-hit.md): how a query hit travels, and every name that the wiki lists inside it: the node that sends the results, what it offers, and the name, the size and the hashes of each file, with examples.
 - [Asking a node to connect back](specifications/push.md): the packet `/PUSH`, how it reaches a firewalled node through a hub, and the push handshake.
 - [Telling a hub what a node shares](specifications/query-hash-tables.md): the query hash table, the packet `/QHT` that carries it, and how a hub uses it to pass searches on, with an example.
 - [The word hash of query hash tables](specifications/word-hash.md): the steps that turn a word into an index, with test vectors.
-- [The file in a query hit](identifiers/file-in-hits.md): names inside `/QH2/H` such as `DN`, `SZ` and `URN`, where the size of the file goes, and the hash in `/QH2/H/URN`.
-- [What a host offers in a query hit](identifiers/host-offers-in-hits.md): uploads by hit group, browsing, chat and a profile.
-- [Names that gtk-gnutella adds to a query hit](identifiers/gtk-gnutella-in-hits.md): names that its query hit writers add and that the wiki page *QH2* does not list, with the payload of each.
 
 ### Information about a node
 
@@ -93,7 +90,7 @@ The Gnutella2 standard was maintained on a wiki. The last edit in the known expo
 
 - [Source catalogue](sources.md): the client repositories, the documents, the wiki revisions and the two wiki exports that the reference cites, with commits and hashes.
 - [Wiki catalogue](archive/wiki.md): the main-space pages that the two wiki exports hold, with their revisions and links to lists of captures. It holds no wiki text.
-- [Wiki revisions for some names in query hits](archive/names-in-hits.md): the revisions behind two of the pages on query hits.
+- [Wiki revisions for the names in query hits](archive/names-in-hits.md): the revisions that first list and describe each name.
 - [Programs that the wiki names](archive/wiki-software.md): the names in the wiki's table of clients, with the revision that first lists each and, where there is one, the revision from which it is not listed.
 
 ## Checks

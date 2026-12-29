@@ -27,9 +27,6 @@
     - specifications/push.md
     - specifications/query-hash-tables.md
     - specifications/word-hash.md
-    - identifiers/file-in-hits.md
-    - identifiers/host-offers-in-hits.md
-    - identifiers/gtk-gnutella-in-hits.md
 - title: Information about a node
   pages:
     - identifiers/node-uptime.md

@@ -30,4 +30,4 @@ In the 2023 export, H1 cites the earliest revision by timestamp that lists the n
 
 ## Related pages
 
-Another page records [other names that gtk-gnutella adds to a query hit](gtk-gnutella-in-hits.md). The [source catalogue](../sources.md) identifies the clients, the wiki pages and the export.
+[Answering a search](../specifications/query-hit.md#names-that-clients-add) gives the other names that clients add to a query hit. The [source catalogue](../sources.md) identifies the clients, the wiki pages and the export.

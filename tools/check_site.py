@@ -6,7 +6,8 @@ page as the current one. An anchor must occur once on a page. A link into the si
 must find its file and its anchor, in the same case. The row, item or paragraph
 that declares a claim must have the identifier as its anchor and hold a link to
 it. The next rows of the same claim have the link alone. Nothing else may have such
-an anchor. An HTML page, a style sheet or an SVG file must not name a file of
+an anchor. A file that only sends the reader to the new address of a page must name a
+page of the site, in its link too, and is in no menu. An HTML page, a style sheet or an SVG file must not name a file of
 another host to load: a script, a style, a font, an image or a frame. Links that a
 reader follows are free. The requests of assets/site.js are not checked.
 """
@@ -24,6 +25,7 @@ PLAIN_REL = {"canonical", "alternate", "license", "author"}
 # G2 and Q2 are names, not identifiers.
 IDENTIFIER = re.compile(r"(?!(?:G2|Q2)\b)[A-Z]-?[0-9]+")
 CLAIM_HEADINGS = {"ID", "Claim"}
+MOVED = re.compile(r'<meta http-equiv="refresh" content="0; url=([^"]+)">')
 REMOTE = re.compile(r"(?:^|[\s,])(?:https?:)?//", re.I)
 REMOTE_CSS = re.compile(r"(?:url\(|@import)\s*[\"']?\s*(?:https?:)?//", re.I)
 
@@ -96,7 +98,12 @@ class Page(HTMLParser):
 
 
 def problems(site):
-    files = sorted(site.rglob("*.html"))
+    files, moved = [], {}
+    for file in sorted(site.rglob("*.html")):
+        if target := MOVED.search(file.read_text(encoding="utf-8")):
+            moved[file] = target[1]
+        else:
+            files.append(file)
     address = {}
     for file in files:
         path = file.parent if file.name == "index.html" else file
@@ -105,6 +112,16 @@ def problems(site):
     if not files:
         yield f"{site}: holds no page"
     pages = {address[file]: Page(file.read_text(encoding="utf-8")) for file in files}
+    for file, target in moved.items():
+        path, _, anchor = target.partition("#")
+        new = pages.get(address.get((file.parent / path).resolve()))
+        if new is None or anchor and anchor not in new.anchors:
+            yield f"{file.relative_to(site)}: sends the reader to a missing address: {target}"
+        page = Page(file.read_text(encoding="utf-8"))
+        if page.links != [target]:
+            yield f"{file.relative_to(site)}: its link is not the address to which it sends the reader: {page.links}"
+        for value in page.remote:
+            yield f"{file.relative_to(site)}: loads from another host: {value}"
     for file in files:
         page = pages[address[file]]
         for anchor in sorted({anchor for anchor in page.anchors if page.anchors.count(anchor) > 1}):
@@ -146,6 +163,6 @@ def problems(site):
 
 
 if __name__ == "__main__":
-    failures = list(problems(Path(sys.argv[1])))
+    failures = list(problems(Path(sys.argv[1]).resolve()))
     print("\n".join(failures) or "site OK")
     sys.exit(1 if failures else 0)

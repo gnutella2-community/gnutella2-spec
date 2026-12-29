@@ -1,6 +1,6 @@
 # Searching through hubs
 
-A node searches Gnutella2 by sending its query to one hub after another. This page covers the steps of a search and the four packets that carry it: the query `/Q2`, the request for a query key `/QKR`, the answer `/QKA` and the acknowledgement `/QA`. The results come back in query hits, `/QH2`, which have [pages of their own](#related-pages). The steps and the formats come from the wiki (H1 to H14). Five inspected clients write some of these packets (W1 to W10).
+A node searches Gnutella2 by sending its query to one hub after another. This page covers the steps of a search and the four packets that carry it: the query `/Q2`, the request for a query key `/QKR`, the answer `/QKA` and the acknowledgement `/QA`. The results come back in query hits, `/QH2`, which have [a page of their own](query-hit.md). The steps and the formats come from the wiki (H1 to H14). Five inspected clients write some of these packets (W1 to W10).
 
 **Status.** Working description. The byte examples are synthetic. The source claims come from reading five clients at pinned commits on 29 December 2026. No run is recorded.
 
@@ -44,7 +44,7 @@ The payload is the GUID of the search (H3). The wiki lists these children:
 | Path | What it says | Payload | Claims |
 |---|---|---|---|
 | /Q2/UDP | Where the replies go | A node address, then the query key of 32 bits | H4 |
-| /Q2/URN | The exact file that is sought | The name of the kind of URN, then the URN. For a hash, the forms are those of [the hash in a hit](../identifiers/file-in-hits.md#the-hash-in-qh2hurn) | H6 |
+| /Q2/URN | The exact file that is sought | The name of the kind of URN, then the URN. For a hash, the forms are those of [the hash in a hit](query-hit.md#the-hashes-of-a-file) | H6 |
 | /Q2/DN | The words that are sought | Text in the [query language](#the-query-language) | H6 |
 | /Q2/MD | Properties that are sought, such as a title | An XML document that names its metadata schema | H6 |
 | /Q2/SZR | The smallest and the largest size, in bytes | Two integers, both of 32 bits or both of 64 | H6 |
@@ -168,4 +168,4 @@ Each row says what the cited code writes at the catalogued commit. It does not s
 
 ## Related pages
 
-[Answering a search](query-hit.md) covers the query hit, `/QH2`, which carries the results. See also [the file in a query hit](../identifiers/file-in-hits.md), [what a host offers](../identifiers/host-offers-in-hits.md) and [names that gtk-gnutella adds](../identifiers/gtk-gnutella-in-hits.md). [Finding hubs through a GWebCache](gwebcache.md) says where the first hub comes from. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.
+[Answering a search](query-hit.md) covers the query hit, `/QH2`, which carries the results. [Finding hubs through a GWebCache](gwebcache.md) says where the first hub comes from. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.
