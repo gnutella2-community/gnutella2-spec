@@ -4,7 +4,7 @@ Gnutella2 (G2) is a peer-to-peer protocol for finding and sharing files. This re
 
 **Status.** Working draft. It covers a small part of the protocol. No page has had an independent technical review. One client run is recorded.
 
-New to Gnutella2? Read [words and notation](#words-and-notation), then [the structure of a packet](specifications/packet-structure.md) and [direct TCP ping and pong](specifications/framing.md), which goes from the bytes of two small packets to a recorded run. To write a client, go on with [opening a TCP connection](specifications/tcp-connection.md), [the header of a UDP datagram](specifications/udp-header.md) and [searching through hubs](specifications/search.md).
+New to Gnutella2? Read [words and notation](#words-and-notation), then [the structure of a packet](specifications/packet-structure.md) and [direct TCP ping and pong](specifications/framing.md), which goes from the bytes of two small packets to a recorded run. To write a client, go on with [opening a TCP connection](specifications/tcp-connection.md), [the header of a UDP datagram](specifications/udp-header.md), [asking a hub for other hubs](specifications/hub-list-request.md) and [searching through hubs](specifications/search.md).
 
 ## The protocol
 
@@ -20,6 +20,7 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [the stru
 ### Finding hubs and connecting
 
 - [Finding hubs through a GWebCache](specifications/gwebcache.md): the request, the lines of the answer, and where the G2 handshake begins.
+- [Asking a hub for other hubs](specifications/hub-list-request.md): the answer `/KHLA` over UDP, and an inferred form of the request `/KHLR`, with an example of each.
 - [Opening a TCP connection](specifications/tcp-connection.md): the three blocks of headers, how two nodes agree on the protocol, the roles and compression, and what six clients write.
 
 ### Searching
@@ -38,7 +39,7 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [the stru
 
 ### Tests
 
-- Fixtures: the [four examples](tests/packet-structure.json) of the structure of a packet, the [three examples](tests/udp-header.json) of the header of a UDP datagram, the [four examples](tests/search.json) of the packets of a search, the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, the [example](tests/tls.json) of the TLS child, the [two examples](tests/urn-in-hits.json) of `/QH2/H/URN`, and the [vectors](tests/word-hash.json) of the word hash page.
+- Fixtures: the [four examples](tests/packet-structure.json) of the structure of a packet, the [three examples](tests/udp-header.json) of the header of a UDP datagram, the [four examples](tests/search.json) of the packets of a search, the [two examples](tests/hub-list-request.json) of a request for hubs and its answer, the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, the [example](tests/tls.json) of the TLS child, the [two examples](tests/urn-in-hits.json) of `/QH2/H/URN`, and the [vectors](tests/word-hash.json) of the word hash page.
 - [Run 1](tests/run-1.md): a direct TCP exchange between Shareaza and gtk-gnutella. The [blank sheet](tests/run.md) is for another run of that exchange.
 
 ## Words and notation

@@ -17,6 +17,7 @@
 - title: Finding hubs and connecting
   pages:
     - specifications/gwebcache.md
+    - specifications/hub-list-request.md
     - specifications/tcp-connection.md
 - title: Searching
   pages:

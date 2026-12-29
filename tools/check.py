@@ -12,6 +12,11 @@ Without an export it checks:
 - the page on searching: the script builds the bytes of the four packets from their
   trees and compares them with the fixtures and the page, the names in the examples
   are in the page's tables, and each claim about the wiki cites a catalogued revision
+- the page on asking for hubs: the script builds the bytes of the two packets and
+  compares them with the fixtures and the page, the names in the examples are in the
+  page's tables, the request has the inferred form, both examples have the same
+  identifier of 16 bytes, and each claim about the
+  wiki cites the catalogued revision
 - the framing page: the five fixtures decode to their trees and match the page
 - the page on names inside a ping and a pong: the fixtures decode to their trees and
   match the page, its tables name the same paths, and its claims about the wiki
@@ -62,6 +67,8 @@ With the 2023 export it also checks:
   attributes to it, each with a section under the heading that the page gives
 - that the cited revisions of the wiki pages Q2, QKR, QKA and QA list the names in the
   tables of the page on searching, and no others
+- that the cited revision of the wiki page KHLA lists the names in the tables of the
+  page on asking for hubs, and no others
 - the revisions that the word hash page cites, with the multiplier in the section
   of each
 - each name and its revisions on the page of programs that the wiki names
@@ -451,6 +458,42 @@ def search():
     check(len(cited) == len(re.findall(r"^\| H\d+ \|", page, re.M)), "search claim syntax")
     check({key for key, _ in cited} == SEARCH_KEYS and all([number] == list(source_revisions(key)) for key, number in cited), "revisions of the search claims")
     return names
+
+
+def hub_list_request():
+    page = (BASE / "specifications/hub-list-request.md").read_text(encoding="utf-8")
+    first, second = section(page, "The answer: /KHLA").split("\nEach `NH` and each `CH` ")
+    paths = [re.match(r"\| /KHLA/([A-Za-z0-9]{1,8}) \| ", row) for row in table_rows(first, "| Path | What it says | Payload | Claims |", "/KHLA")]
+    inner = [re.match(r"\| ([A-Za-z0-9]{1,8}) \| ", row) for row in table_rows(second, "| Name | What it says | Payload |", "hub children")]
+    check(all(paths) and all(inner), "names in a /KHLA")
+    names = [match[1] for match in paths] + [f"{hub}/{match[1]}" for hub in ("NH", "CH") for match in inner]
+    check(len(set(names)) == len(names), "duplicate name in a /KHLA")
+    cases = json.loads((BASE / "tests/hub-list-request.json").read_text(encoding="utf-8"))
+    check([v["tree"]["name"] for v in cases] == ["KHLR", "KHLA"], "packets of the hub list examples")
+    rows = [re.fullmatch(r"\| (V\d) \| [^|]+ \| `/(\w+)` \| `([0-9A-F ]+)` \|", row) for row in table_rows(section(page, "Examples"), "| ID | Step | Packet | Bytes |", "hub list example")]
+    check(all(rows) and len(rows) == len(cases), "hub list example rows")
+    for index, (v, row) in enumerate(zip(cases, rows), 1):
+        tree = v["tree"]
+        check(v == {"id": f"V{index}", "origin": "synthetic", "hex": encode(tree).hex(" ").upper(), "tree": tree}, f"hub list fixture V{index}")
+        check(row.groups() == (v["id"], tree["name"], v["hex"]), f"hub list example V{index} differs from the page")
+        used = {child["name"] for child in tree["children"]} | {f"{child['name']}/{below['name']}" for child in tree["children"] for below in child.get("children", [])}
+        check(used <= set(names), f"names in hub list example V{index}")
+    # The page infers the form of the request: one child with the identifier, and no payload.
+    identifiers = [[child for child in v["tree"]["children"] if child["name"] == "UKHLID"] for v in cases]
+    check(all(len(found) == 1 for found in identifiers) and identifiers[0] == identifiers[1], "the two examples have the same identifier")
+    check(set(identifiers[0][0]) == {"name", "payload"} and len(bytes.fromhex(identifiers[0][0]["payload"])) == 16, "identifier of 16 bytes")
+    check(cases[0]["tree"] == {"name": "KHLR", "children": identifiers[0], "payload": ""}, "form of the request")
+    cited = re.findall(r"^\| H\d+ \| .* \| History\. KHLA, revision (\d+), sections? .*\. \|$", section(page, "What the wiki says"), re.M)
+    check(len(cited) == len(re.findall(r"^\| H\d+ \|", page, re.M)) and set(cited) == set(source_revisions("KHLA")), "revisions of the hub list claims")
+    return names
+
+
+def compare_hub_list(ordered, names):
+    texts = {(str(number), stamp[:10]): text for stamp, number, text in ordered}
+    for revision in source_revisions("KHLA").items():
+        check(revision in texts, "KHLA source revision not in the export")
+        check(re.findall(r"^\* /KHLA/([A-Za-z0-9/]+)", texts[revision], re.M) == names, "names that the wiki page KHLA lists")
+    print("names inside a /KHLA: the wiki page lists the names in the tables")
 
 
 def compare_search(found, names):
@@ -850,8 +893,8 @@ def compare_first(ordered, names):
             check(first == expected[index], f"{name} first {label} in {first}")
 
 
-def compare_histories(path, names, up, tls_child, programs, search_names):
-    found = histories(path, ("KHL", "LNI", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
+def compare_histories(path, names, up, tls_child, programs, search_names, hub_names):
+    found = histories(path, ("KHL", "KHLA", "LNI", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
     if found is None:
         print("first revisions not compared: this is not the 2023 export")
         return
@@ -867,6 +910,7 @@ def compare_histories(path, names, up, tls_child, programs, search_names):
     compare_ping_pong(found)
     compare_khl(found["KHL"])
     compare_search(found, search_names)
+    compare_hub_list(found["KHLA"], hub_names)
     dated = {(str(number), stamp[:10]) for stamp, number, _ in found["LNI"]}
     check(set(source_revisions("LNI").items()) <= dated, "LNI source revision not in the export")
     # No revision holds the last name of the path as a word, in a list or elsewhere.
@@ -890,6 +934,7 @@ if __name__ == "__main__":
     packet_structure()
     udp_header()
     search_names = search()
+    hub_names = hub_list_request()
     examples()
     codes = vendors()
     up = uptime()
@@ -901,7 +946,7 @@ if __name__ == "__main__":
     tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, the packets of a search with their examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, the packets of a search with their examples, the request for hubs and its answer with their examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
-        compare_histories(filename, names, up, tls_child, programs, search_names)
+        compare_histories(filename, names, up, tls_child, programs, search_names, hub_names)

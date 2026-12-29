@@ -56,4 +56,4 @@ The [fixtures](../tests/ping-pong.json) hold the same bytes with their decoded t
 
 ## Related pages
 
-[Direct TCP ping and pong](../specifications/framing.md) covers the empty forms and records a client run. The [root packets](packets.md) page lists the other root names. The [source catalogue](../sources.md) identifies the clients, the wiki pages and the export.
+[Direct TCP ping and pong](../specifications/framing.md) covers the empty forms and records a client run. The [root packets](packets.md) page lists the root names that the wiki lists. The [source catalogue](../sources.md) identifies the clients, the wiki pages and the export.

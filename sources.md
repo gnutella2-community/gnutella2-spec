@@ -38,6 +38,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | DATATYPES | [Datatypes](https://g2.doxu.org/wiki/Datatypes) | 85128 of 2014-01-18 |
 | HANDSHAKE | [TCP Stream Connection and Handshaking](https://g2.doxu.org/wiki/TCP_Stream_Connection_and_Handshaking) | 2883 of 2008-12-31 |
 | KHL | [KHL](https://g2.doxu.org/wiki/KHL) | 2895 of 2009-01-01 |
+| KHLA | [KHLA](https://g2.doxu.org/wiki/KHLA) | 2938 of 2009-01-29 |
 | LANGUAGE | [Simple Query Language and Metadata](https://g2.doxu.org/wiki/Simple_Query_Language_and_Metadata) | 1660 of 2005-03-27 |
 | LNI | [LNI](https://g2.doxu.org/wiki/LNI), in particular its sections on `/LNI/TLS`, `/LNI/UP` and `/LNI/V` | 2893 of 2009-01-18, 85127 of 2014-01-18, 85145 of 2014-02-09, 85146 of 2014-02-09 |
 | NODES | [Node Types and Responsibilities](https://g2.doxu.org/wiki/Node_Types_and_Responsibilities) | 1633 of 2005-03-27 |
