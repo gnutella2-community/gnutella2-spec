@@ -35,14 +35,23 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 |---|---|---|
 | ROOTS | `Template:Root packet list` and `Template:Packets`. Each lists the same 18 names. | 2918 of 2009-01-29 and 2935 of 2009-02-07 |
 | FRAME | [Packet Structure](https://g2.doxu.org/wiki/Packet_Structure), in particular its sections on the namespace and on framing | 1636 of 2005-05-01 |
+| DATATYPES | [Datatypes](https://g2.doxu.org/wiki/Datatypes) | 85128 of 2014-01-18 |
 | HANDSHAKE | [TCP Stream Connection and Handshaking](https://g2.doxu.org/wiki/TCP_Stream_Connection_and_Handshaking) | 2883 of 2008-12-31 |
 | KHL | [KHL](https://g2.doxu.org/wiki/KHL) | 2895 of 2009-01-01 |
+| LANGUAGE | [Simple Query Language and Metadata](https://g2.doxu.org/wiki/Simple_Query_Language_and_Metadata) | 1660 of 2005-03-27 |
 | LNI | [LNI](https://g2.doxu.org/wiki/LNI), in particular its sections on `/LNI/TLS`, `/LNI/UP` and `/LNI/V` | 2893 of 2009-01-18, 85127 of 2014-01-18, 85145 of 2014-02-09, 85146 of 2014-02-09 |
 | NODES | [Node Types and Responsibilities](https://g2.doxu.org/wiki/Node_Types_and_Responsibilities) | 1633 of 2005-03-27 |
 | PI | [PI](https://g2.doxu.org/wiki/PI) | 85126 of 2014-01-15 |
 | PO | [PO](https://g2.doxu.org/wiki/PO) | 2889 of 2009-01-01 |
 | PUSH | [PUSH](https://g2.doxu.org/wiki/PUSH), its section on `/PUSH/TLS` | 85150 of 2014-02-28 |
+| Q2 | [Q2](https://g2.doxu.org/wiki/Q2) | 85149 of 2014-02-25 |
+| QA | [QA](https://g2.doxu.org/wiki/QA) | 85135 of 2014-01-26 |
 | QH2 | [QH2](https://g2.doxu.org/wiki/QH2) | 1659 of 2005-03-20, 85129 of 2014-01-18, 85141 of 2014-02-09, 85142 of 2014-02-09, 85143 of 2014-02-09, 85144 of 2014-02-09 |
+| QKA | [QKA](https://g2.doxu.org/wiki/QKA) | 85137 of 2014-01-27 |
+| QKR | [QKR](https://g2.doxu.org/wiki/QKR) | 2903 of 2009-01-11 |
+| SEARCH | [Object Search Mechanism](https://g2.doxu.org/wiki/Object_Search_Mechanism) | 85147 of 2014-02-16 |
+| SEARCHDESC | [Search Description](https://g2.doxu.org/wiki/Search_Description) | 2475 of 2005-10-26 |
+| SEARCHKEY | [Search Security](https://g2.doxu.org/wiki/Search_Security) | 1650 of 2005-03-20 |
 | SOFTWARE | [Gnutella2-powered software](https://g2.doxu.org/wiki/Gnutella2-powered_software), the table in its section *Gnutella2 Clients* | 90 of 2005-04-03, 876 of 2005-04-05, 877 of 2005-08-29, 2861 of 2007-09-23, 2919 of 2009-01-01, 2939 of 2010-05-19, 2975 of 2012-06-20, 85154 of 2019-05-09 |
 | UDP | [UDP Transceiver](https://g2.doxu.org/wiki/UDP_Transceiver) | 1635 of 2005-05-01, 71424 of 2012-09-29 |
 | WORDHASH | [Query Hash Tables](https://g2.doxu.org/wiki/Query_Hash_Tables), its section *Word Hashing* | 6 of 2005-03-20, 85162 of 2022-10-18 |

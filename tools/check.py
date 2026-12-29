@@ -9,6 +9,9 @@ Without an export it checks:
   examples from their fields and compares them with the file and the page
 - the page on the structure of a packet: the script builds the bytes of the four
   examples from their trees and compares them with the fixtures and the page
+- the page on searching: the script builds the bytes of the four packets from their
+  trees and compares them with the fixtures and the page, the names in the examples
+  are in the page's tables, and each claim about the wiki cites a catalogued revision
 - the framing page: the five fixtures decode to their trees and match the page
 - the page on names inside a ping and a pong: the fixtures decode to their trees and
   match the page, its tables name the same paths, and its claims about the wiki
@@ -57,6 +60,8 @@ With the 2023 export it also checks:
   that the page attributes to them, and that no revision holds the other names
 - that the cited revision of the wiki page KHL lists the names that the page
   attributes to it, each with a section under the heading that the page gives
+- that the cited revisions of the wiki pages Q2, QKR, QKA and QA list the names in the
+  tables of the page on searching, and no others
 - the revisions that the word hash page cites, with the multiplier in the section
   of each
 - each name and its revisions on the page of programs that the wiki names
@@ -141,6 +146,10 @@ DATAGRAM_EXAMPLES = {
     "One part, acknowledgement asked": (2, "00 02", 1, 1, "40 02 41 01 02"),
     "The acknowledgement of V2": (0, "00 02", 1, 0, ""),
 }
+# The packets of a search: the section of the page about each, and the source keys of
+# all wiki pages that the page on searching cites.
+SEARCH_SECTIONS = {"Q2": "The query: /Q2", "QKR": "The request for a key: /QKR", "QKA": "The answer with a key: /QKA", "QA": "The acknowledgement: /QA"}
+SEARCH_KEYS = {*SEARCH_SECTIONS, "DATATYPES", "SEARCH", "SEARCHKEY", "SEARCHDESC", "LANGUAGE"}
 # The strings in the table about /QH2/H/URN, each with the sizes of its hashes.
 URN_HASHES = {("bitprint", "bp"): [20, 24], ("sha1",): [20], ("tree:tiger/", "ttr"): [24], ("md5",): [16], ("ed2k",): [16]}
 WRITERS_HEADER = "| ID | Path | Client | Payload | Source |"
@@ -416,6 +425,42 @@ def udp_header():
     check(encode(CHILD).hex(" ").upper() == cases[0]["payload"], "the payload is not V1 of the structure page")
     rows = [f"| {v['id']} | {text} | `{v['hex']}` |" for v, text in zip(cases, DATAGRAM_EXAMPLES)]
     check(table_rows(section(page, "Examples"), "| ID | Datagram | Bytes |", "UDP header example") == rows, "UDP header examples differ from the page")
+
+
+def search():
+    page = (BASE / "specifications/search.md").read_text(encoding="utf-8")
+    names = {}
+    for root, heading in SEARCH_SECTIONS.items():
+        # The table of names comes before any third-level heading.
+        header = "| Path | What it says | Payload |" + (" Claims |" if root == "Q2" else "")
+        rows = table_rows(section(page, heading).split("\n### ")[0], header, f"/{root}")
+        found = [re.match(rf"\| (/{root}/[A-Za-z0-9]{{1,8}}) \| ", row) for row in rows]
+        check(all(found), f"name in the table of /{root}")
+        names[root] = [match[1] for match in found]
+        check(len(set(names[root])) == len(names[root]), f"duplicate name in the table of /{root}")
+    cases = json.loads((BASE / "tests/search.json").read_text(encoding="utf-8"))
+    check([v["tree"]["name"] for v in cases] == ["QKR", "QKA", "Q2", "QA"], "packets of the search examples")
+    rows = [re.fullmatch(r"\| (V\d) \| [^|]+ \| `/(\w+)` \| `([0-9A-F ]+)` \|", row) for row in table_rows(section(page, "Examples"), "| ID | Step | Packet | Bytes |", "search example")]
+    check(all(rows) and len(rows) == len(cases), "search example rows")
+    for index, (v, row) in enumerate(zip(cases, rows), 1):
+        tree = v["tree"]
+        check(v == {"id": f"V{index}", "origin": "synthetic", "hex": encode(tree).hex(" ").upper(), "tree": tree}, f"search fixture V{index}")
+        check(row.groups() == (v["id"], tree["name"], v["hex"]), f"search example V{index} differs from the page")
+        check({f"/{tree['name']}/{child['name']}" for child in tree["children"]} <= set(names[tree["name"]]), f"names in search example V{index}")
+    cited = re.findall(r"^\| H\d+ \| .* \| History\. ([A-Z0-9]+), revision (\d+), sections? .*\. \|$", section(page, "What the wiki says"), re.M)
+    check(len(cited) == len(re.findall(r"^\| H\d+ \|", page, re.M)), "search claim syntax")
+    check({key for key, _ in cited} == SEARCH_KEYS and all([number] == list(source_revisions(key)) for key, number in cited), "revisions of the search claims")
+    return names
+
+
+def compare_search(found, names):
+    for root, paths in names.items():
+        texts = {(str(number), stamp[:10]): text for stamp, number, text in found[root]}
+        for revision in source_revisions(root).items():
+            check(revision in texts, f"{root} source revision not in the export")
+            listed = re.findall(rf"^\* (/{root}/[A-Za-z0-9]+)", texts[revision], re.M)
+            check(listed == paths, f"names that the wiki page {root} lists")
+    print("packets of a search: the wiki pages list the names in the tables")
 
 
 def ping_pong():
@@ -805,8 +850,8 @@ def compare_first(ordered, names):
             check(first == expected[index], f"{name} first {label} in {first}")
 
 
-def compare_histories(path, names, up, tls_child, programs):
-    found = histories(path, ("KHL", "LNI", "PI", "PO", "PUSH", "QH2", "Query Hash Tables", "Gnutella2-powered software"))
+def compare_histories(path, names, up, tls_child, programs, search_names):
+    found = histories(path, ("KHL", "LNI", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
     if found is None:
         print("first revisions not compared: this is not the 2023 export")
         return
@@ -821,6 +866,7 @@ def compare_histories(path, names, up, tls_child, programs):
     print("the TLS child: first revisions found again")
     compare_ping_pong(found)
     compare_khl(found["KHL"])
+    compare_search(found, search_names)
     dated = {(str(number), stamp[:10]) for stamp, number, _ in found["LNI"]}
     check(set(source_revisions("LNI").items()) <= dated, "LNI source revision not in the export")
     # No revision holds the last name of the path as a word, in a list or elsewhere.
@@ -843,6 +889,7 @@ if __name__ == "__main__":
     programs = software()
     packet_structure()
     udp_header()
+    search_names = search()
     examples()
     codes = vendors()
     up = uptime()
@@ -854,7 +901,7 @@ if __name__ == "__main__":
     tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, the packets of a search with their examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
-        compare_histories(filename, names, up, tls_child, programs)
+        compare_histories(filename, names, up, tls_child, programs, search_names)
