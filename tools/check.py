@@ -34,7 +34,7 @@ With the 2023 export it also checks:
   of each
 - each name and its revisions on the page of programs that the wiki names
 
-A reviewer checks the definitions, the writers and the earlier commits against
+A reviewer checks the definitions, the writers and the other commits against
 the client's source.
 """
 import json
@@ -331,7 +331,7 @@ def vendors():
     page = (BASE / "identifiers/vendors.md").read_text(encoding="utf-8")
     symbols = r"`[^`|]+`, `[^`|]+`(?: and `[^`|]+`)*"
     rows, tabled = set(), 0
-    for heading, pinned in (("Codes at the catalogued commits", True), ("Codes at earlier commits", False)):
+    for heading, pinned in (("Codes at the catalogued commits", True), ("Codes at other commits", False)):
         tables = re.findall(r"(?:^\|.*\n?)+", section(page, heading), re.M)
         check(len(tables) == 1, "one vendor table in a section")
         table = tables[0].splitlines()
