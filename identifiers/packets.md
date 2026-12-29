@@ -8,9 +8,9 @@ A root packet is one that no other packet contains. Its name is written here wit
 - `/KHL`: [names inside a /KHL](khl.md).
 - `/KHLR` and `/KHLA`: [asking a hub for other hubs](../specifications/hub-list-request.md).
 - `/LNI`: [the uptime of a node](node-uptime.md), [the TLS child](tls.md), and [vendor codes](vendors.md) for `/LNI/V`.
-- `/PUSH`: [the TLS child](tls.md).
+- `/PUSH`: [asking a node to connect back](../specifications/push.md), and [the TLS child](tls.md).
 - `/Q2`, `/QKR`, `/QKA` and `/QA`: [searching through hubs](../specifications/search.md).
-- `/QH2`: [the file in a query hit](file-in-hits.md), [what a host offers](host-offers-in-hits.md), [names that gtk-gnutella adds](gtk-gnutella-in-hits.md), [the TLS child](tls.md), and [the uptime of a node](node-uptime.md) for `/QH2/UP`.
+- `/QH2`: [answering a search](../specifications/query-hit.md), [the file in a query hit](file-in-hits.md), [what a host offers](host-offers-in-hits.md), [names that gtk-gnutella adds](gtk-gnutella-in-hits.md), [the TLS child](tls.md), and [the uptime of a node](node-uptime.md) for `/QH2/UP`.
 
 ## Names that the wiki lists
 

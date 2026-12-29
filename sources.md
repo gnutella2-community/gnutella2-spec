@@ -18,6 +18,8 @@ Pages that cite a client's source name the client by the key in the first column
 | ADAGIO | Adagio | [mosteo/adagio](https://github.com/mosteo/adagio) | `b9d01e37115c93da8bdc0b6751fb1461075d3272` of 2012-10-01 |
 | MLDONKEY | MLDonkey | [ygrek/mldonkey](https://github.com/ygrek/mldonkey) | `0d4463568fa6374fec964d139a769c5966bb7599` of 2025-01-28 |
 
+The pages on [query hits](specifications/query-hit.md) and on [`/PUSH`](specifications/push.md) cite SHAREAZA at the tag `v2.8.0.0-previ.16`, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` of 2026-12-29.
+
 ## GWebCache documents
 
 This repository holds no copy of these documents.
@@ -44,12 +46,13 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | NODES | [Node Types and Responsibilities](https://g2.doxu.org/wiki/Node_Types_and_Responsibilities) | 1633 of 2005-03-27 |
 | PI | [PI](https://g2.doxu.org/wiki/PI) | 85126 of 2014-01-15 |
 | PO | [PO](https://g2.doxu.org/wiki/PO) | 2889 of 2009-01-01 |
-| PUSH | [PUSH](https://g2.doxu.org/wiki/PUSH), its section on `/PUSH/TLS` | 85150 of 2014-02-28 |
+| PUSH | [PUSH](https://g2.doxu.org/wiki/PUSH) | 85150 of 2014-02-28 |
 | Q2 | [Q2](https://g2.doxu.org/wiki/Q2) | 85149 of 2014-02-25 |
 | QA | [QA](https://g2.doxu.org/wiki/QA) | 85135 of 2014-01-26 |
-| QH2 | [QH2](https://g2.doxu.org/wiki/QH2) | 1659 of 2005-03-20, 85129 of 2014-01-18, 85141 of 2014-02-09, 85142 of 2014-02-09, 85143 of 2014-02-09, 85144 of 2014-02-09 |
+| QH2 | [QH2](https://g2.doxu.org/wiki/QH2) | 1659 of 2005-03-20, 85129 of 2014-01-18, 85141 of 2014-02-09, 85142 of 2014-02-09, 85143 of 2014-02-09, 85144 of 2014-02-09, 85152 of 2014-03-12 |
 | QKA | [QKA](https://g2.doxu.org/wiki/QKA) | 85137 of 2014-01-27 |
 | QKR | [QKR](https://g2.doxu.org/wiki/QKR) | 2903 of 2009-01-11 |
+| ROUTE | [Node Route Cache and Addressed Packet Forwarding](https://g2.doxu.org/wiki/Node_Route_Cache_and_Addressed_Packet_Forwarding) | 1645 of 2005-04-05 |
 | SEARCH | [Object Search Mechanism](https://g2.doxu.org/wiki/Object_Search_Mechanism) | 85147 of 2014-02-16 |
 | SEARCHDESC | [Search Description](https://g2.doxu.org/wiki/Search_Description) | 2475 of 2005-10-26 |
 | SEARCHKEY | [Search Security](https://g2.doxu.org/wiki/Search_Security) | 1650 of 2005-03-20 |

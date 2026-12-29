@@ -4,7 +4,7 @@ Gnutella2 (G2) is a peer-to-peer protocol for finding and sharing files. This re
 
 **Status.** Working draft. It covers a small part of the protocol. No page has had an independent technical review. One client run is recorded.
 
-New to Gnutella2? Read [words and notation](#words-and-notation), then [the structure of a packet](specifications/packet-structure.md) and [direct TCP ping and pong](specifications/framing.md), which goes from the bytes of two small packets to a recorded run. To write a client, go on with [opening a TCP connection](specifications/tcp-connection.md), [the header of a UDP datagram](specifications/udp-header.md), [asking a hub for other hubs](specifications/hub-list-request.md) and [searching through hubs](specifications/search.md).
+New to Gnutella2? Read [words and notation](#words-and-notation), then [the structure of a packet](specifications/packet-structure.md) and [direct TCP ping and pong](specifications/framing.md), which goes from the bytes of two small packets to a recorded run. To write a client, go on with [opening a TCP connection](specifications/tcp-connection.md), [the header of a UDP datagram](specifications/udp-header.md), [asking a hub for other hubs](specifications/hub-list-request.md), [searching through hubs](specifications/search.md), [answering a search](specifications/query-hit.md) and [asking a node to connect back](specifications/push.md).
 
 ## The protocol
 
@@ -26,6 +26,8 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [the stru
 ### Searching
 
 - [Searching through hubs](specifications/search.md): the steps of a search, the query, the query key and the acknowledgement, with an example of each packet.
+- [Answering a search](specifications/query-hit.md): how a query hit travels, the node that sends the results, and where a file is, with an example.
+- [Asking a node to connect back](specifications/push.md): the packet `/PUSH`, how it reaches a firewalled node through a hub, and the push handshake.
 - [The word hash of query hash tables](specifications/word-hash.md): the steps that turn a word into an index, with test vectors.
 - [The file in a query hit](identifiers/file-in-hits.md): names inside `/QH2/H` such as `DN`, `SZ` and `URN`, where the size of the file goes, and the hash in `/QH2/H/URN`.
 - [What a host offers in a query hit](identifiers/host-offers-in-hits.md): uploads by hit group, browsing, chat and a profile.
@@ -39,7 +41,7 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [the stru
 
 ### Tests
 
-- Fixtures: the [four examples](tests/packet-structure.json) of the structure of a packet, the [three examples](tests/udp-header.json) of the header of a UDP datagram, the [four examples](tests/search.json) of the packets of a search, the [two examples](tests/hub-list-request.json) of a request for hubs and its answer, the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, the [example](tests/tls.json) of the TLS child, the [two examples](tests/urn-in-hits.json) of `/QH2/H/URN`, and the [vectors](tests/word-hash.json) of the word hash page.
+- Fixtures: the [four examples](tests/packet-structure.json) of the structure of a packet, the [three examples](tests/udp-header.json) of the header of a UDP datagram, the [four examples](tests/search.json) of the packets of a search, the [two examples](tests/hub-list-request.json) of a request for hubs and its answer, the examples of [a query hit](tests/query-hit.json) and of [a push](tests/push.json), the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, the [example](tests/tls.json) of the TLS child, the [two examples](tests/urn-in-hits.json) of `/QH2/H/URN`, and the [vectors](tests/word-hash.json) of the word hash page.
 - [Run 1](tests/run-1.md): a direct TCP exchange between Shareaza and gtk-gnutella. The [blank sheet](tests/run.md) is for another run of that exchange.
 
 ## Words and notation
