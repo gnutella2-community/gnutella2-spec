@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - name: Check the fixtures and the registries
         run: python3 -I tools/check.py
-      - name: Check links, anchors and site hazards
+      - name: Check links, anchors, site hazards and the menu
         run: python3 -I tools/check_docs.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -51,10 +51,12 @@ jobs:
           destination: ./_site
       - name: Check that the pages were rendered
         run: |
-          for page in index.html evidence.html CONTRIBUTING.html SECURITY.html LICENSES/index.html sources.html archive/wiki.html archive/names-in-hits.html archive/wiki-software.html identifiers/packets.html identifiers/file-in-hits.html identifiers/host-offers-in-hits.html identifiers/gtk-gnutella-in-hits.html identifiers/node-uptime.html identifiers/ping-pong.html identifiers/khl.html identifiers/tls.html identifiers/vendors.html specifications/framing.html specifications/gwebcache.html specifications/word-hash.html tests/run.html tests/run-1.html tests/framing.json tests/ping-pong.json tests/khl.json tests/tls.json tests/urn-in-hits.json tests/word-hash.json; do
+          for page in index.html evidence.html CONTRIBUTING.html SECURITY.html LICENSES/index.html sources.html archive/wiki.html archive/names-in-hits.html archive/wiki-software.html identifiers/packets.html identifiers/file-in-hits.html identifiers/host-offers-in-hits.html identifiers/gtk-gnutella-in-hits.html identifiers/node-uptime.html identifiers/ping-pong.html identifiers/khl.html identifiers/tls.html identifiers/vendors.html specifications/framing.html specifications/gwebcache.html specifications/word-hash.html tests/run.html tests/run-1.html tests/framing.json tests/ping-pong.json tests/khl.json tests/tls.json tests/urn-in-hits.json tests/word-hash.json assets/site.css assets/site.js assets/g2.svg assets/g2-on-dark.svg; do
             test -s "_site/$page" || { echo "missing: $page"; exit 1; }
           done
           grep -q 'href="/gnutella2-spec/CONTRIBUTING.html"' _site/index.html || { echo "links do not start at /gnutella2-spec/"; exit 1; }
+      - name: Check the menu, and that no page loads from another host
+        run: python3 -I tools/check_site.py _site
       # The build is kept for review, on pull requests too.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

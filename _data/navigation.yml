@@ -1,0 +1,43 @@
+# The menu of the site: groups of pages, in reading order.
+# An entry is the path of a Markdown file. The menu shows the page's own title,
+# and "Overview" for README.md.
+# tools/check_docs.py checks that each page is here once and that each entry exists.
+- title: Start here
+  pages:
+    - README.md
+    - evidence.md
+- title: Packets on the wire
+  pages:
+    - specifications/framing.md
+    - identifiers/ping-pong.md
+    - identifiers/khl.md
+    - identifiers/packets.md
+- title: Finding hubs
+  pages:
+    - specifications/gwebcache.md
+- title: Searching
+  pages:
+    - specifications/word-hash.md
+    - identifiers/file-in-hits.md
+    - identifiers/host-offers-in-hits.md
+    - identifiers/gtk-gnutella-in-hits.md
+- title: Information about a node
+  pages:
+    - identifiers/node-uptime.md
+    - identifiers/tls.md
+    - identifiers/vendors.md
+- title: Tests
+  pages:
+    - tests/run-1.md
+    - tests/run.md
+- title: Taking part
+  pages:
+    - CONTRIBUTING.md
+    - SECURITY.md
+    - LICENSES/README.md
+- title: Sources and history
+  pages:
+    - sources.md
+    - archive/wiki.md
+    - archive/names-in-hits.md
+    - archive/wiki-software.md

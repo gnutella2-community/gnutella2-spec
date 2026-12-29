@@ -97,7 +97,7 @@ python3 -I tools/check_docs.py
 npx --yes markdownlint-cli2@0.25.0
 ```
 
-The first command compares the fixtures, the registries and the citations with the rest of this repository. The second checks the links and anchors between the pages, and the third the Markdown style. They make no statement about any client: a reviewer checks each citation of a client against its source. Continuous integration runs the three commands, builds the site and publishes it from `main`.
+The first command compares the fixtures, the registries and the citations with the rest of this repository. The second checks the links and anchors between the pages, and that the menu of the site names each page once. The third checks the Markdown style. They make no statement about any client: a reviewer checks each citation of a client against its source. Continuous integration runs the three commands, builds the site, checks it with [`tools/check_site.py`](tools/check_site.py) and publishes it from `main`.
 
 With local copies of the two wiki exports, [`tools/check.py`](tools/check.py) also compares the names and revisions on some pages with the wiki. The head of the script says what it checks with the exports and without them.
 
@@ -109,4 +109,4 @@ The [source catalogue](sources.md#reproducing-the-counts) and the [wiki catalogu
 
 ## Licences
 
-Pages are under CC BY 4.0, except those in `identifiers/` and `tests/` and two lists in `archive/`. Those two directories, registries and fixtures included, and the two lists are under CC0 1.0. The scripts are under the MIT licence. A file can state its own licence. Historical material keeps its own terms. [`LICENSES/README.md`](LICENSES/README.md) maps each path to its licence.
+Pages are under CC BY 4.0, except those in `identifiers/` and `tests/` and two lists in `archive/`. Those two directories, registries and fixtures included, and the two lists are under CC0 1.0. The scripts and the layout of the site are under the MIT licence. A file can state its own licence. Historical material keeps its own terms. [`LICENSES/README.md`](LICENSES/README.md) maps each path to its licence.
