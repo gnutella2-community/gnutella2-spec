@@ -22,7 +22,7 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [direct T
 ### Searching
 
 - [The word hash of query hash tables](specifications/word-hash.md): the steps that turn a word into an index, with test vectors.
-- [The file in a query hit](identifiers/file-in-hits.md): names inside `/QH2/H` such as `DN`, `SZ` and `URN`, and where the size of the file goes.
+- [The file in a query hit](identifiers/file-in-hits.md): names inside `/QH2/H` such as `DN`, `SZ` and `URN`, where the size of the file goes, and the hash in `/QH2/H/URN`.
 - [What a host offers in a query hit](identifiers/host-offers-in-hits.md): uploads by hit group, browsing, chat and a profile.
 - [Names that gtk-gnutella adds to a query hit](identifiers/gtk-gnutella-in-hits.md): names that its query hit writers add and that the wiki page *QH2* does not list, with the payload of each.
 
@@ -34,7 +34,7 @@ New to Gnutella2? Read [words and notation](#words-and-notation), then [direct T
 
 ### Tests
 
-- Fixtures: the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, the [example](tests/tls.json) of the TLS child, and the [vectors](tests/word-hash.json) of the word hash page.
+- Fixtures: the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, the [example](tests/tls.json) of the TLS child, the [two examples](tests/urn-in-hits.json) of `/QH2/H/URN`, and the [vectors](tests/word-hash.json) of the word hash page.
 - [Run 1](tests/run-1.md): a direct TCP exchange between Shareaza and gtk-gnutella. The [blank sheet](tests/run.md) is for another run of that exchange.
 
 ## Words and notation
