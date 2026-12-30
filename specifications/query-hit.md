@@ -1,10 +1,10 @@
 # Answering a search
 
-A node that finds results for a [search](search.md) answers with a query hit, the packet `/QH2`. This page covers how the packet travels, what it says about the node that sends the results, and how it lists them. The formats come from the wiki (H1 to H17). Three inspected clients write such packets (W1 to W11).
+A node that finds results for a [search](search.md) answers with a query hit, the packet `/QH2`. This page covers how the packet travels, what it says about the node that sends the results, and how it lists them. The formats come from the wiki (H1 to H17). Three inspected clients write such packets (W1 to W11). R1 to R4 say what three clients read in them.
 
 The tables give every name that the wiki lists inside the packet. [A table of its own](#names-that-clients-add) gives the names that gtk-gnutella and Shareaza add. Names are case-sensitive.
 
-**Status.** Working description. The byte examples are synthetic. The source claims come from reading three clients on 29 December 2026, each at a pinned commit. No run is recorded.
+**Status.** Working description. The byte examples are synthetic. The source claims come from reading five clients on 29 and 30 December 2026, each at a pinned commit. No run is recorded.
 
 ## How a query hit travels
 
@@ -179,6 +179,19 @@ The [fixture](../tests/query-hit.json) holds the same bytes with their names and
 Each row says what the cited code writes at the cited commit. It does not say that a release sent such a packet or that the network carries it.
 
 The wiki page about data types gives six bytes for an IPv4 node address ([data-types#H3](data-types.md#what-the-wiki-says)). It does not give the form with 18 bytes in W1 or the one with 24 bytes in W4.
+
+## What three clients read
+
+gtk-gnutella, Quazaa and Sharelin all read `GU`, `NA`, `NH` and `H` from `/QH2`, and `URN`, `DN` and `SZ` from each `H` (R1 to R4). All three read the hash strings `sha1` and `bp` (R2 to R4).
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| R1 | gtk-gnutella reads `BH`, `FW`, `GU`, `H`, `HN`, `NA`, `NH`, `TLS`, `V` and `gtkgV` from `/QH2`. It reads the form of `NA` and `NH` with six bytes, and a `V` of four bytes. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/search.c`, `g2_qh2_children`, `get_g2_results_set`; `src/core/g2/node.c`, `g2_node_parse_address`. Reading. |
+| R2 | In each `H`, gtk-gnutella reads `ALT`, `CT`, `DN` with its child `P`, `PART` with its child `MT`, `SZ`, an empty `URL`, and `URN`. It reads `SZ`, `CT` and the payload of `PART` as integers of up to eight bytes. In `URN` it reads `sha1`, `bp`, `bitprint`, `ttr` and `tree:tiger/`. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/search.c`, `g2_qh2_h_children`, `g2_qh2_urn`, `get_g2_results_record`. Reading. |
+| R3 | Quazaa reads `NA`, `GU`, `NH`, `V` and `H` from `/QH2`. It reads `NA` and `NH` with an IPv4 address in six bytes, or with an IPv6 address in 18. In each `H` it reads `URN`, a `URL` that is not empty, `DN`, `MD`, `SZ` with 32 or 64 bits, `CSC` with 16 bits, and the first 32 bits of `PART`. In `URN` it reads `sha1`, and the SHA-1 of a `bp`. | Source. QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/NetworkCore/queryhit.cpp`, `CQueryHit::readInfo`, `CQueryHit::readPacket`. Reading. |
+| R4 | Sharelin reads `GU`, `NA`, `H`, `NH`, the `NICK` in `UPRO` and the speed in the `SS` of `HG` from `/QH2`. It reads an IPv4 address and a port from `NA` and `NH`. In each `H` it reads `URN`, `DN`, and `SZ` with 32 or 64 bits. In `URN` it reads `sha1`, `bp`, `ttr`, `tree:tiger/`, `md5` and `ed2k`. | Source. SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/search/searcher_impl.cpp`, `SearcherImpl::hit`, `TranslateHit`; `src/g2tools.cpp`, `extractUrn`. Reading. |
+
+Each row says which names and forms the cited code reads at the cited commit. It does not say that a release did so.
 
 ## What the wiki says
 
