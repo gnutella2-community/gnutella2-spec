@@ -1,6 +1,6 @@
 # Keeping neighbours informed
 
-Two nodes that have [opened a TCP connection](tcp-connection.md) tell each other about themselves and about the hubs that they know. Each is then a neighbour of the other. They use two packets. `/LNI`, the *local node information*, describes the node that sends it. `/KHL`, the *known hub list*, names other hubs. A node also sends its hubs a [query hash table](query-hash-tables.md). Until a leaf has done so, three inspected clients pass it no search of another node ([query-hash-tables#R1 to R3](query-hash-tables.md#how-three-clients-use-a-table)).
+Two nodes that have [opened a TCP connection](tcp-connection.md) tell each other about themselves and about the hubs that they know. Each is then a neighbour of the other. They use two packets. `/LNI`, the *local node information*, describes the node that sends it. `/KHL`, the *known hub list*, names other hubs. A node also sends its hubs a [query hash table](query-hash-tables.md). Until a leaf has done so, three inspected clients pass it no search of another node ([query-hash-tables#R1 to R3](query-hash-tables.md#how-the-inspected-clients-use-a-table)).
 
 The formats come from the wiki (H1 to H8). Four inspected clients write `/LNI` (W1 to W4), and three of them write `/KHL` (W1, W3, W4). Two show what a client does with the packets (R1 to R3).
 

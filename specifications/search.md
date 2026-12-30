@@ -37,7 +37,7 @@ Over TCP, the leaf needs neither a key nor a return address: `/Q2/UDP`, which ho
 | Over UDP, or from a leaf | Its leaves and its neighbouring hubs |
 | From another hub over TCP | Its leaves only |
 
-A neighbour can give the hub a query hash table, which shows the words that it may have a match for. [Telling a hub what a node shares](query-hash-tables.md) covers these tables. When the hub has a table for a connection, it uses the table to decide whether to send the query there. Three inspected clients do not pass the search of another node to a leaf that has given no table ([query-hash-tables#R1 to R3](query-hash-tables.md#how-three-clients-use-a-table)). The hub drops a query that it has already received (H1, H5). A hub that receives the query from another hub over TCP sends no acknowledgement (H1, H10).
+A neighbour can give the hub a query hash table, which shows the words that it may have a match for. [Telling a hub what a node shares](query-hash-tables.md) covers these tables. When the hub has a table for a connection, it uses the table to decide whether to send the query there. Three inspected clients do not pass the search of another node to a leaf that has given no table ([query-hash-tables#R1 to R3](query-hash-tables.md#how-the-inspected-clients-use-a-table)). The hub drops a query that it has already received (H1, H5). A hub that receives the query from another hub over TCP sends no acknowledgement (H1, H10).
 
 ## Common payloads
 
@@ -127,7 +127,7 @@ The wiki asks a node to send at most eight queries per second for all its search
 
 ## Examples
 
-The bytes are synthetic: they are not the output of a client. The searcher is at 192.0.2.1, the hub at 198.51.100.2 and another hub at 203.0.113.3, all with port 6346. The addresses are reserved for documentation. The GUID, the key and the number of leaves, 42, are invented. The query seeks the word `example`. The time is 2026-01-01 00:00:00 UTC. The integers are little-endian, so the key `A1 B2 C3 D4` is the number 0xD4C3B2A1. V3 repeats the address and the key, and V4 the GUID. [The structure of a packet](packet-structure.md) explains the control byte, the length and the zero byte before the payload.
+The bytes are synthetic: they are not the output of a client. The searcher is at 192.0.2.1, the hub at 198.51.100.2 and another hub at 203.0.113.3, all with port 6346. The addresses are reserved for documentation. The GUID, the key and the number of leaves, 42, are invented. The query in V3 seeks the word `example`. The time is 2026-01-01 00:00:00 UTC. The integers are little-endian, so the key `A1 B2 C3 D4` is the number 0xD4C3B2A1. V3 repeats the address and the key, and V4 the GUID. [The structure of a packet](packet-structure.md) explains the control byte, the length and the zero byte before the payload.
 
 | ID | Step | Packet | Bytes |
 |---|---|---|---|
@@ -135,6 +135,9 @@ The bytes are synthetic: they are not the output of a client. The searcher is at
 | V2 | The hub answers with a key | `/QKA` | `54 13 51 4B 41 48 04 51 4B A1 B2 C3 D4 50 06 53 4E 41 C0 00 02 01 CA 18` |
 | V3 | The searcher sends the query | `/Q2` | `4C 2B 51 32 50 0A 55 44 50 C0 00 02 01 CA 18 A1 B2 C3 D4 48 07 44 4E 65 78 61 6D 70 6C 65 00 10 11 12 13 14 15 16 17 18 19 1A 1B 1C 1D 1E 1F` |
 | V4 | The hub acknowledges it | `/QA` | `4C 2D 51 41 48 04 54 53 00 B9 55 69 40 08 44 C6 33 64 02 CA 18 2A 00 40 06 53 CB 00 71 03 CA 18 00 10 11 12 13 14 15 16 17 18 19 1A 1B 1C 1D 1E 1F` |
+| V5 | In another search, over TCP, the searcher seeks a file by its SHA-1 | `/Q2` | `4C 2F 51 32 50 19 55 52 4E 73 68 61 31 00 40 41 42 43 44 45 46 47 48 49 4A 4B 4C 4D 4E 4F 50 51 52 53 00 20 21 22 23 24 25 26 27 28 29 2A 2B 2C 2D 2E 2F` |
+
+The child `URN` of V5 holds the string `sha1`, a zero byte and the 20 bytes of the hash. The GUID, `20` to `2F`, is new, because this is another search (H3). The hash is that of the file in [the example of a query hit](query-hit.md#example). The string of this hash is in [the example of a query hash table](query-hash-tables.md#examples), so a hub that has this table sends the search to its node (H6, [query-hash-tables#H10](query-hash-tables.md#what-the-wiki-says)).
 
 Over UDP, each packet follows [the header of a datagram](udp-header.md). The [fixtures](../tests/search.json) hold the same bytes with their names and payloads. `tools/check.py` builds the bytes from them and compares them with the page.
 

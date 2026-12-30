@@ -36,7 +36,7 @@ Compression is optional in each direction of a connection. To read the bytes of 
 ### Searching
 
 - [Telling a hub what a node shares](specifications/query-hash-tables.md): the query hash table, the packet `/QHT` that carries it, and how a hub uses it to pass searches on, with an example.
-- [The word hash of query hash tables](specifications/word-hash.md): the steps that turn a word into an index, with test vectors.
+- [The word hash of query hash tables](specifications/word-hash.md): the steps that turn a word or the hash of a file into an index, what clients do with letters outside ASCII, and test vectors.
 - [A first search, step by step](specifications/first-search.md): one search over TCP from the question to the result, with the bytes of its five packets.
 - [Searching through hubs](specifications/search.md): the steps of a search, three ways to send a query, the query key and the acknowledgement, with an example of each packet.
 - [Answering a search](specifications/query-hit.md): how a query hit travels, and every name that the wiki lists inside it: the node that sends the results, what it offers, and the name, the size and the hashes of each file, with examples.

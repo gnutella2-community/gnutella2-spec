@@ -8,5 +8,14 @@
   {"id":"V7","origin":"synthetic","word":"2tangelo","bits":16,"number":"0x010D1155","product":"0x8EEC510C","result":36588},
   {"id":"V8","origin":"synthetic","word":"woodlark9","bits":20,"number":"0x0F1D0E22","product":"0x4EEF1D38","result":323313},
   {"id":"V9","origin":"synthetic","word":"quillworts","bits":13,"number":"0x1E067169","product":"0xE5E5923C","result":7356},
-  {"id":"V10","origin":"synthetic","word":"marshmarigold","bits":20,"number":"0x6D7C6B08","product":"0x375DDAE0","result":226781}
+  {"id":"V10","origin":"synthetic","word":"marshmarigold","bits":20,"number":"0x6D7C6B08","product":"0x375DDAE0","result":226781},
+  {"id":"V11","origin":"synthetic","word":"Elm","bits":16,"number":"0x006D6C65","product":"0x534A52CC","result":21322},
+  {"id":"V12","origin":"synthetic","word":"urn:sha1:IBAUEQ2EIVDEOSCJJJFUYTKOJ5IFCUST","bits":20,"number":"0x48470A2B","product":"0xA00D50F4","result":655573},
+  {"id":"V13","origin":"synthetic","word":"urn:tree:tiger/:MBQWEY3EMVTGO2DJNJVWY3LON5YHC4TTOR2XM5Y","bits":20,"number":"0x6143464C","product":"0xDB743950","result":898883},
+  {"id":"V14","origin":"synthetic","word":"café","form":"UTF-16","bytes":"63 61 66 E9","bits":20,"number":"0xE9666163","product":"0x95F16514","result":614166},
+  {"id":"V15","origin":"synthetic","word":"café","form":"UTF-8","bytes":"63 61 66 C3 A9","bits":20,"number":"0xC36661CA","product":"0xC21A6198","result":795046},
+  {"id":"V16","origin":"synthetic","word":"café","form":"no accents","bytes":"63 61 66 65","bits":20,"number":"0x65666163","product":"0x25F16514","result":155414},
+  {"id":"V17","origin":"synthetic","word":"йога","form":"UTF-16","bytes":"39 3E 33 30","bits":20,"number":"0x30333E39","product":"0x34BE54FC","result":216037},
+  {"id":"V18","origin":"synthetic","word":"йога","form":"UTF-8","bytes":"D0 B9 D0 BE D0 B3 D0 B0","bits":20,"number":"0x0E000A00","product":"0x1D609800","result":120329},
+  {"id":"V19","origin":"synthetic","word":"йога","form":"no accents","bytes":"38 3E 33 30","bits":20,"number":"0x30333E38","product":"0xE5A29820","result":940585}
 ]
