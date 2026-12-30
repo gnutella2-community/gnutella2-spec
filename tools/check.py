@@ -52,6 +52,9 @@ Without an export it checks:
   the first candidate is the hub in the example of a TCP connection
 - the example of a compressed connection: one decompressor gives the three packets of the
   fixture, two of which are those of the first search, and each part ends with a sync flush
+- the page on metadata: the script builds the bytes of the query and of the result, compares
+  the sizes and the documents with the page, applies the rules to each row of criteria, and
+  checks that each claim about the wiki cites the expected source and revision
 - the example of a download: the hash, the size and the address are those of the query hit, the
   answer has the requested range, X-Queue has the keys of the page's table, and each claim about
   the wiki cites the expected source and revision
@@ -654,6 +657,66 @@ def download():
     cited = {"DOWNLOAD": "1662", "PARTIALFILE": "2868", "URN": "2864", "XQUEUE": "1666", "TIGERTREE": "2862", "SOURCEEXCHANGE": "1678"}
     keys = "DOWNLOAD DOWNLOAD PARTIALFILE URN DOWNLOAD DOWNLOAD DOWNLOAD XQUEUE XQUEUE PARTIALFILE PARTIALFILE TIGERTREE PARTIALFILE SOURCEEXCHANGE".split()
     check(wiki_claims(page) == [(f"H{number}", key, cited[key]) for number, key in enumerate(keys, 1)], "claims about the wiki on the page about a download")
+
+
+def seeks(text, value):
+    # The query language, as far as the examples of metadata use it: words and excluded words.
+    words = re.findall(r"[a-z0-9]+", value.lower())
+    return all((term.lstrip("-") in words) != term.startswith("-") for term in text.lower().split())
+
+
+def in_range(text, value):
+    first, dash, last = text.partition("-")
+    if not dash:
+        return float(value) == float(text)
+    return (not first or float(first) <= float(value)) and (not last or float(value) <= float(last))
+
+
+def metadata():
+    page = (BASE / "specifications/metadata.md").read_text(encoding="utf-8")
+    schemas = {}
+    for row in table_rows(section(page, "Common schemas"), "| Kind of file | Root | Entry | Address of the schema | Some members with text | Members with a number |", "schemas"):
+        match = re.fullmatch(r"\| [^|]+ \| `(\w+)` \| `(\w+)` \| `(http://www\.(?:limewire|shareaza)\.com/schemas/\w+\.xsd)` \| ([^|]+) \| ([^|]*)\|", row)
+        check(match and match[1] == match[2] + "s" and match[3] not in schemas, "row of the table of schemas")
+        schemas[match[3]] = (match[1], match[2], *(set(re.findall(r"`(\w+)`", match[column])) for column in (4, 5)))
+    location = "{http://www.w3.org/2001/XMLSchema-instance}noNamespaceSchemaLocation"
+
+    def entry(document):
+        # The schema and the only entry of a document with a root.
+        root = ET.fromstring(document)
+        check(set(root.attrib) == {location} and len(root) == 1, "root of a metadata document")
+        plural, singular, *members = schemas[root.attrib[location]]
+        check((root.tag, root[0].tag) == (plural, singular) and set(root[0].attrib) <= set.union(*members), "names in a metadata document")
+        return root[0]
+
+    def matches(criteria, file):
+        numbers = next(schema[3] for schema in schemas.values() if schema[1] == file.tag)
+        return criteria.tag == file.tag and all(name in file.attrib and (in_range if name in numbers else seeks)(text, file.attrib[name]) for name, text in criteria.attrib.items())
+
+    cases = json.loads((BASE / "tests/metadata.json").read_text(encoding="utf-8"))
+    query, hit = trees = [v["tree"] for v in cases[:2]]
+    for index, (v, tree) in enumerate(zip(cases, trees), 1):
+        check(v == {"id": f"V{index}", "origin": "synthetic", "hex": encode(tree).hex(" ").upper(), "tree": tree}, f"metadata example V{index}")
+    result = next(child for child in hit["children"] if child["name"] == "H")["children"]
+    texts = [bytes.fromhex(next(child["payload"] for child in children if child["name"] == "MD")).decode() for children in (query["children"], result)]
+    example = section(page, "Example")
+    rows = [f"| V{index} | `/{tree['name']}` | {len(encode(tree))} | `{text}` |" for index, (tree, text) in enumerate(zip(trees, texts), 1)]
+    check(table_rows(example.partition("In V2,")[0], "| ID | Packet | Bytes in the packet | Text in `MD` |", "metadata packets") == rows, "metadata packets differ from the page")
+    check(hit["payload"] == "00 " + query["payload"], "GUID of the metadata example")
+    sought, file = map(entry, texts)
+    check(matches(sought, file), "the result matches the query of the metadata example")
+    shown = re.findall(r"```xml\n(.*?)```", section(page, "The document"), re.S)
+    check(len(shown) == 1 and entry(shown[0]).attrib == file.attrib, "the first document on the page about metadata")
+    name = bytes.fromhex(next(child["payload"] for child in result if child["name"] == "DN"))
+    check(f"the name `{name[4:].decode()}`" in example and f"The file has {int.from_bytes(name[:4], 'little')} bytes." in example, "name or size in the metadata example")
+    rows = table_rows(example.partition("the table of schemas")[2], "| ID | Criteria | Match | Why |", "criteria")
+    check(len(rows) == len(cases) - 2, "number of criteria")
+    for index, (v, row) in enumerate(zip(cases[2:], rows), 3):
+        criteria = ET.fromstring(v["criteria"])
+        check(v == {"id": f"V{index}", "origin": "synthetic", "criteria": v["criteria"], "match": matches(criteria, file)}, f"criteria V{index}")
+        check(any(criteria.tag == schema[1] and set(criteria.attrib) <= schema[2] | schema[3] for schema in schemas.values()), f"names in the criteria V{index}")
+        check(row.startswith(f"| V{index} | `{v['criteria']}` | {'Yes' if v['match'] else 'No'} | "), f"criteria V{index} differ from the page")
+    check(wiki_claims(page) == [("H1", "Q2", "85149"), ("H2", "QH2", "85152"), ("H3", "QH2", "85152"), *((f"H{number}", "LANGUAGE", "1660") for number in (4, 5, 6))], "claims about the wiki on the page about metadata")
 
 
 def routing():
@@ -1353,6 +1416,7 @@ if __name__ == "__main__":
     gwebcache()
     compression()
     download()
+    metadata()
     routing()
     hub_or_leaf()
     udp_header()

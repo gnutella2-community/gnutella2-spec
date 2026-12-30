@@ -74,7 +74,7 @@ All of them are optional. `HG` can occur more than once. The child `G` of a resu
 | /QH2/H/G | The hit group of the result | The number of the group, one byte | H14 |
 | /QH2/H/PART | The node has only a part of the file | The number of bytes that it has, 32 bits | H13 |
 | /QH2/H/PART/MT | When that part last changed | A UNIX time of 32 bits | H13 |
-| /QH2/H/MD | Metadata of the file | A string of XML. The XML header is optional | H12 |
+| /QH2/H/MD | [Metadata](metadata.md) of the file | A string of XML. The XML header is optional | H12 |
 | /QH2/H/COM | A comment of the user, a rating or both | A string of XML, such as `<comment rating="4">Good</comment>`. The rating goes from 0 to 5, and the text has no HTML | H12 |
 | /QH2/H/CT | When the file was created | A UNIX time in an integer of variable length | H12 |
 | /QH2/H/ID | The number of the file at the node | An integer of 32 bits | H12 |
@@ -217,4 +217,4 @@ Each row says which names and forms the cited code reads at the cited commit. It
 
 ## Related pages
 
-[A first search, step by step](first-search.md) shows this query hit on its way to the searcher. [Searching through hubs](search.md) covers the query. [Asking a node to connect back](push.md) covers the case of a firewalled node. [Downloading a file](download.md) says how to fetch a result. [Another page](../archive/names-in-hits.md) gives the revisions of the wiki that first list and describe each name. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki page and the clients.
+[A first search, step by step](first-search.md) shows this query hit on its way to the searcher. [Searching through hubs](search.md) covers the query. [Metadata in searches and results](metadata.md) covers the XML in `MD`. [Asking a node to connect back](push.md) covers the case of a firewalled node. [Downloading a file](download.md) says how to fetch a result. [Another page](../archive/names-in-hits.md) gives the revisions of the wiki that first list and describe each name. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki page and the clients.
