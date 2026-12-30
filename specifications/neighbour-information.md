@@ -19,7 +19,7 @@ Send `/LNI` as soon as the connection is open: Shareaza closes a connection on w
 
 ## The sender itself: /LNI
 
-`/LNI` has no payload. The wiki lists the children below. [Common payloads](search.md#common-payloads) gives the forms of a node address, a GUID and an integer, and says what *firewalled* means.
+`/LNI` has no payload. The wiki lists the children below. [Common data types](data-types.md) gives the forms of a node address, a GUID and an integer.
 
 | Path | What it says | Payload | Claims |
 |---|---|---|---|

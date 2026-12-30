@@ -1,0 +1,8 @@
+[
+  {"id": "V1", "origin": "synthetic", "value": "1000", "type": "Integer of 32 bits", "hex": "E8 03 00 00"},
+  {"id": "V2", "origin": "synthetic", "value": "1000", "type": "Integer of variable length", "hex": "E8 03"},
+  {"id": "V3", "origin": "synthetic", "value": "2026-01-01 00:00:00 UTC", "type": "Time of 32 bits", "hex": "00 B9 55 69"},
+  {"id": "V4", "origin": "synthetic", "value": "192.0.2.1, port 6346", "type": "Node address", "hex": "C0 00 02 01 CA 18"},
+  {"id": "V5", "origin": "synthetic", "value": "example, with something after it", "type": "String", "hex": "65 78 61 6D 70 6C 65 00"},
+  {"id": "V6", "origin": "synthetic", "value": "example, at the end of a payload", "type": "String", "hex": "65 78 61 6D 70 6C 65"}
+]

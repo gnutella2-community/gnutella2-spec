@@ -8,7 +8,7 @@ The tables give every name that the wiki lists inside the packet. [A table of it
 
 ## How a query hit travels
 
-1. A node receives a query and finds that files match it. If the node is [firewalled](search.md#common-payloads) and the query has the child `NAT`, it should not answer: neither side could connect to the other ([search#H7](search.md#what-the-wiki-says)).
+1. A node receives a query and finds that files match it. If the node is [firewalled](../README.md#words-and-notation) and the query has the child `NAT`, it should not answer. The wiki's reason is that neither side could open a TCP connection to the other ([search#H7](search.md#what-the-wiki-says)).
 2. It sends `/QH2` over UDP to the return address in `/Q2/UDP`, or back along the way that the query came. Without a return address, the packet goes back over TCP ([search#H4](search.md#what-the-wiki-says)). A firewalled leaf should give the packet to its hub, which can deliver it more reliably (H1).
 3. A node that receives the packet for the search of another node adds one to the hop count and passes the packet on toward the searcher (H1).
 4. The searcher reads the results. The GUID in the payload says which search they belong to (H1).
@@ -43,7 +43,7 @@ These children of `/QH2` say who sends the results and how to reach that node:
 - Another node can ask a firewalled node to open the connection: see [asking a node to connect back](push.md), which uses `GU` and `NH`.
 - With `G1`, a Gnutella ultrapeer, the hub of that network, made the packet from a query hit of Gnutella. The addresses in `NH` are then Gnutella nodes. The wiki says to send them a push of Gnutella, and not a `/PUSH` (H5).
 
-[Common payloads](search.md#common-payloads) gives the forms of a node address, a GUID, a string and an integer.
+[Common data types](data-types.md) gives the forms of a node address, a GUID, a string and an integer.
 
 ## What the node offers
 
@@ -88,7 +88,7 @@ All of them are optional. `HG` can occur more than once. The child `G` of a resu
 - In `/QH2/MD`, the attribute `index` gives the number of the result, and the first `/QH2/H` has number 0 (H9).
 - `ID` is for the answer to a request to browse a node. A search result does not normally have it (H12).
 
-Integers are little-endian, unless the outermost packet says otherwise ([search#H14](search.md#what-the-wiki-says)). An integer of variable length leaves out the zero bytes at its end: this is how gtk-gnutella writes `CT` and `UP` (W6, W11).
+Integers are little-endian, unless the outermost packet says otherwise ([data-types#H1](data-types.md#what-the-wiki-says)). An integer of variable length [leaves out its most significant zero bytes](data-types.md#integers-and-times): this is how gtk-gnutella writes `CT` and `UP` (W6, W11).
 
 ## The name and the size of a file
 
@@ -178,7 +178,7 @@ The [fixture](../tests/query-hit.json) holds the same bytes with their names and
 
 Each row says what the cited code writes at the cited commit. It does not say that a release sent such a packet or that the network carries it.
 
-The wiki page about data types gives six bytes for an IPv4 node address ([search#H14](search.md#what-the-wiki-says)). It does not give the form with 18 bytes in W1 or the one with 24 bytes in W4.
+The wiki page about data types gives six bytes for an IPv4 node address ([data-types#H3](data-types.md#what-the-wiki-says)). It does not give the form with 18 bytes in W1 or the one with 24 bytes in W4.
 
 ## What the wiki says
 
@@ -204,4 +204,4 @@ The wiki page about data types gives six bytes for an IPv4 node address ([search
 
 ## Related pages
 
-[Searching through hubs](search.md) covers the query. [Asking a node to connect back](push.md) covers the case of a firewalled node. [Another page](../archive/names-in-hits.md) gives the revisions of the wiki that first list and describe each name. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki page and the clients.
+[A first search, step by step](first-search.md) shows this query hit on its way to the searcher. [Searching through hubs](search.md) covers the query. [Asking a node to connect back](push.md) covers the case of a firewalled node. [Another page](../archive/names-in-hits.md) gives the revisions of the wiki that first list and describe each name. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki page and the clients.

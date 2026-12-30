@@ -1,6 +1,6 @@
 # Asking a node to connect back
 
-A node that cannot accept an incoming TCP connection may still be able to open one. On this page, *firewalled* means only that. [Common payloads](search.md#common-payloads) gives the wider meaning. The packet `/PUSH` asks such a node to connect to the address that the packet gives. This page covers the packet, how it reaches the node through a hub, and the first line that the node sends on the new connection. The formats come from the wiki (H1 to H5). Three inspected clients write the packet (W1 to W3).
+A node that cannot accept an incoming TCP connection may still be able to open one. On this page, [*firewalled*](../README.md#words-and-notation) means only that. The packet `/PUSH` asks such a node to connect to the address that the packet gives. This page covers the packet, how it reaches the node through a hub, and the first line that the node sends on the new connection. The formats come from the wiki (H1 to H5). Three inspected clients write the packet (W1 to W3).
 
 **Status.** Working description. The byte example is synthetic. The source claims come from reading three clients on 29 December 2026, each at a pinned commit. No run is recorded.
 
@@ -18,7 +18,7 @@ A hub can also send `/PUSH` to one of its own leaves. The packet then needs no `
 
 ## The packet: /PUSH
 
-The payload is the node address to connect to (H2). [Common payloads](search.md#common-payloads) gives its form.
+The payload is the node address to connect to (H2). [Common data types](data-types.md#node-addresses) gives its form.
 
 | Path | What it says | Payload | Claims |
 |---|---|---|---|
@@ -68,7 +68,7 @@ The [fixture](../tests/push.json) holds the same bytes with their names and payl
 | W2 | GnucDNA writes `/PUSH` with `TO` as the only child. The payload is an address of six bytes. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Protocol.cpp`, `CG2Protocol::Encode_PUSH`. Writing. |
 | W3 | When Shareaza asks a node to connect to it, it writes `/PUSH` with `TO` as the only child. The payload always has 24 bytes: its IPv4 address and port, then its IPv6 address and port. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/Network.cpp`, `CNetwork::SendPush`. Writing. |
 
-Each row says what the cited code writes at the cited commit. It does not say that a release sent such a packet or that the network carries it. The wiki page about data types gives six bytes for an IPv4 node address ([search#H14](search.md#what-the-wiki-says)). It does not give the form with 18 bytes in W1 or the one with 24 bytes in W3.
+Each row says what the cited code writes at the cited commit. It does not say that a release sent such a packet or that the network carries it. The wiki page about data types gives six bytes for an IPv4 node address ([data-types#H3](data-types.md#what-the-wiki-says)). It does not give the form with 18 bytes in W1 or the one with 24 bytes in W3.
 
 ## What the wiki says
 

@@ -44,4 +44,4 @@ In the 2023 export, H1, H3 and H4 cite the earliest revision by timestamp that l
 
 ## Related pages
 
-The [root packets](packets.md) page lists the root names that the wiki lists. [The structure of a packet](../specifications/packet-structure.md) explains the control byte and the length field. [Keeping neighbours informed](../specifications/neighbour-information.md), [asking a node to connect back](../specifications/push.md) and [answering a search](../specifications/query-hit.md) cover the three packets. The [source catalogue](../sources.md) identifies the client, the wiki pages and the export.
+The page [root packets and names](packets.md) lists the root names that the wiki lists. [The structure of a packet](../specifications/packet-structure.md) explains the control byte and the length field. [Keeping neighbours informed](../specifications/neighbour-information.md), [asking a node to connect back](../specifications/push.md) and [answering a search](../specifications/query-hit.md) cover the three packets. The [source catalogue](../sources.md) identifies the client, the wiki pages and the export.

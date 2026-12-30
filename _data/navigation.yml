@@ -9,26 +9,27 @@
 - title: Packets on the wire
   pages:
     - specifications/packet-structure.md
+    - specifications/data-types.md
     - specifications/udp-header.md
-    - specifications/framing.md
-    - identifiers/ping-pong.md
-    - identifiers/khl.md
-    - identifiers/packets.md
 - title: Finding hubs and connecting
   pages:
     - specifications/gwebcache.md
-    - specifications/hub-list-request.md
     - specifications/tcp-connection.md
     - specifications/neighbour-information.md
+    - specifications/framing.md
 - title: Searching
   pages:
+    - specifications/query-hash-tables.md
+    - specifications/word-hash.md
+    - specifications/first-search.md
     - specifications/search.md
     - specifications/query-hit.md
     - specifications/push.md
-    - specifications/query-hash-tables.md
-    - specifications/word-hash.md
-- title: Information about a node
+    - specifications/hub-list-request.md
+- title: Names and codes
   pages:
+    - identifiers/packets.md
+    - identifiers/khl.md
     - identifiers/node-uptime.md
     - identifiers/tls.md
     - identifiers/vendors.md

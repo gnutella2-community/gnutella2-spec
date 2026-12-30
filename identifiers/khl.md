@@ -65,4 +65,4 @@ The [fixtures](../tests/khl.json) hold the same bytes with their decoded names a
 
 ## Related pages
 
-[Asking a hub for other hubs](../specifications/hub-list-request.md) covers the request `/KHLR` and its answer `/KHLA`. The entries `NH` and `CH` of a `/KHLA` have the same form as those of a `/KHL`. The [root packets](packets.md) page lists the root names that the wiki lists. [The structure of a packet](../specifications/packet-structure.md) explains the control byte and the length field. The [source catalogue](../sources.md) identifies the clients, the wiki page and the export.
+[Asking a hub for other hubs](../specifications/hub-list-request.md) covers the request `/KHLR` and its answer `/KHLA`. The entries `NH` and `CH` of a `/KHLA` have the same form as those of a `/KHL`. The page [root packets and names](packets.md) lists the root names that the wiki lists. [The structure of a packet](../specifications/packet-structure.md) explains the control byte and the length field. The [source catalogue](../sources.md) identifies the clients, the wiki page and the export.

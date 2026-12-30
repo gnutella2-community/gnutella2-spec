@@ -1,6 +1,6 @@
 # The structure of a packet
 
-This page covers how the bytes of one packet are laid out. A packet has a header and can have a body, which holds other packets, called its children, a payload, or both. The layout comes from the wiki (H1 to H5). The inspected gtk-gnutella serializer writes packets of this layout (S1 to S3).
+This page covers how the bytes of one packet are laid out. A packet has a header and can have a body, which holds other packets, called its children, a payload, or both. The layout and the steps to read it come from the wiki (H1 to H9). The inspected gtk-gnutella serializer writes packets of this layout (S1 to S3).
 
 ## Layout
 
@@ -15,7 +15,7 @@ The parts follow one another in this order. The first three are the header, whic
 | Zero byte | 0 or 1 | The end of the children |
 | Payload | Varies | The data of the packet |
 
-The body is everything after the name: the children, the zero byte and the payload. The length field gives its size and does not count the header (H3, S2). When a packet has no body, a writer can leave out the length field (H1).
+The body is everything after the name: the children, the zero byte and the payload. The length field gives its size and does not count the header (H3, S2). It is an integer in the [byte order](data-types.md#integers-and-times) of the outermost packet (H2, [data-types#H1](data-types.md#what-the-wiki-says)). When a packet has no body, a writer can leave out the length field (H1).
 
 ## The control byte
 
@@ -34,9 +34,23 @@ The body is everything after the name: the children, the zero byte and the paylo
 
 A writer puts the children before the payload. When a payload follows the children, the writer ends them with a zero byte. It may also write that byte when no payload follows (H4).
 
+## Reading a packet
+
+1. Read the control byte. It gives the size of the length field, the size of the name and the flags.
+2. Read the length field, then the name. The body is as many bytes as the length says. Without a length field, the packet has no body.
+3. If the packet has a body and the compound flag is clear, the whole body is the payload.
+4. If the packet has a body and the compound flag is set, the body starts with a child. Read the children one after another, each from step 1. After each child, look at where the next one would start. If the body ends there, there is no payload. If there is a zero byte in the place of a control byte, what follows it is the payload (H7). A zero byte inside a child does not end the children of this packet.
+
+These rules make a reader work with packets that it does not know in full:
+
+- **Test the compound flag of every packet.** Any packet can have children, also one that has none in its description (H8).
+- **Skip a child that you do not know.** Its length says where it ends, so you need not read what is in it (H8).
+- **Compare the whole path of a name.** Names are case-sensitive, and a name belongs to its parent: `/X/A` and `/Y/A` are different packets (H6).
+- **Pass on the bytes that you received.** When a node processes a packet and also forwards it, it forwards the original and not a packet that it builds again. The parts that it does not know then stay in it (H9). The page about a packet says when a node changes something, such as the hop count of a [query hit](query-hit.md#the-payload).
+
 ## Examples
 
-The bytes are synthetic: they are not the output of a client. X and A are invented names. In `/X/A`, the slash separates the name of the packet from the name of its child. Each example has the form that S1 to S3 describe.
+The bytes are synthetic: they are not the output of a client. X, A, B and C are invented names. In `/X/A`, the slash separates the name of the packet from the name of its child. V1 to V5 have the form that S1 to S3 describe.
 
 | ID | Packet | Bytes |
 |---|---|---|
@@ -44,6 +58,8 @@ The bytes are synthetic: they are not the output of a client. X and A are invent
 | V2 | `/X` with the child `/X/A` | `44 05 58 40 02 41 01 02` |
 | V3 | `/X` with the child `/X/A` and a payload | `44 08 58 40 02 41 01 02 00 03 04` |
 | V4 | `/A` with no body | `04 41` |
+| V5 | `/X` with the children `/X/B` and `/X/A`. `/X/B` has the child `/X/B/C` and a payload | `44 0E 58 44 06 42 40 01 43 05 00 06 40 02 41 01 02` |
+| V6 | The header of `/A` with a payload of 300 bytes | `80 2C 01 41` |
 
 These are the parts of V3:
 
@@ -56,7 +72,11 @@ These are the parts of V3:
 | `00` | Zero byte: the end of the children |
 | `03 04` | Payload |
 
-The [fixtures](../tests/packet-structure.json) hold the same bytes with the names and payloads. `tools/check.py` builds the bytes from the names and payloads and compares them with the fixtures and the page.
+In V5, take a reader that knows `/X/A` and not `/X/B`. It reads the header `44 06 42` of the first child and skips the six bytes of its body. The next byte, `40`, starts `/X/A`.
+
+In V6, the length needs two bytes. `2C 01` is 300 in little-endian order.
+
+The [fixtures](../tests/packet-structure.json) hold the same bytes with the names and payloads, and for V6 the size of the payload. `tools/check.py` builds the bytes from the names and payloads and compares them with the fixtures and the page.
 
 ## What the gtk-gnutella serializer writes
 
@@ -77,7 +97,11 @@ Each row says what the cited code writes at the catalogued commit. It does not s
 | H3 | The compound flag is set when a packet contains children. The length counts the children and the payload, and does not count the header. | History. FRAME, revision 1636, sections *The Control Byte*, *The Length Field* and *Child Packets*. |
 | H4 | The children come before the payload. A zero byte ends the children when a payload follows. A writer may also write it when no payload follows. | History. FRAME, revision 1636, section *Child Packets*. |
 | H5 | The control byte is never zero. On a packet of zero length whose name has one byte, a writer can set the compound flag, so that the control byte is not zero when the length field is left out. | History. FRAME, revision 1636, sections *The Control Byte* and *Notes on the Control Byte*. |
+| H6 | A name is case-sensitive, has one to eight bytes and none of them is zero. It has a meaning only in its parent or, for a root packet, in the context where the packet travels, such as a TCP stream. Two packets have the same type only if their full names are equal. | History. FRAME, revision 1636, section *Namespace Considerations*. |
+| H7 | When the compound flag is set and the packet is not of zero length, there is at least one child. The children end at a zero control byte, or at the end of their parent, which then has no payload. On a packet of zero length the flag is ignored. | History. FRAME, revision 1636, sections *The Control Byte*, *Child Packets* and *Payload*. |
+| H8 | A reader must test the compound flag of every packet, because any packet can be extended with children in the future. A reader that is not interested in the children can skip them without reading into them. | History. FRAME, revision 1636, section *Notes on the Control Byte*. |
+| H9 | When a packet must be processed and also forwarded, the original must be forwarded and not a packet made again. This keeps encodings and extensions that the node does not support. | History. DATATYPES, revision 85128, section *Strings*. |
 
 ## Related pages
 
-[Direct TCP ping and pong](framing.md) gives the bytes of two small packets and what clients do with them. The [root packets](../identifiers/packets.md) page lists the root names that the wiki lists. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) identifies the wiki page and the client.
+[Common data types](data-types.md) gives the bytes of the values in a payload. [Ping and pong](framing.md) gives the bytes of two small packets and what clients do with them. The page [root packets and names](../identifiers/packets.md) lists the root names that the wiki lists. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) identifies the wiki pages and the client.

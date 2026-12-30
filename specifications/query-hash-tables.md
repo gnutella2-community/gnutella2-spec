@@ -40,7 +40,7 @@ A reset establishes a new table with every bit empty (H7). Its payload has 6 byt
 | 4 | Size of the table in bits | 2^N |
 | 1 | Infinity | 1 |
 
-The wiki calls the size a number of entries. In Gnutella2 an entry has one bit. The size is an integer of 32 bits in the byte order of the packet ([search#H14](search.md#what-the-wiki-says)), and the inspected writers use little-endian, GnucDNA because it copies the size as it is in memory on x86 (W1 to W3). The *infinity* comes from the similar message of Gnutella, and is always 1 here (H7).
+The wiki calls the size a number of entries. In Gnutella2 an entry has one bit. The size is an integer of 32 bits in the byte order of the packet ([data-types#H1](data-types.md#what-the-wiki-says)), and the inspected writers use little-endian (W1 to W3). GnucDNA copies the size as it is in memory, so this holds on x86 (W2). The *infinity* comes from the similar message of Gnutella, and is always 1 here (H7).
 
 ### The patch
 
