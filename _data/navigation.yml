@@ -16,6 +16,7 @@
     - specifications/connections.md
     - specifications/gwebcache.md
     - specifications/tcp-connection.md
+    - specifications/compression.md
     - specifications/hub-or-leaf.md
     - specifications/neighbour-information.md
     - specifications/framing.md
