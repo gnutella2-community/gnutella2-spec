@@ -9,12 +9,15 @@ This page is an index. It leads from the name of a packet, or of a child inside 
 | `/PI`, `/PO` | A ping and its answer, a pong | [Ping and pong](../specifications/framing.md) |
 | `/LNI` | A node describes itself to a neighbour | [Keeping neighbours informed](../specifications/neighbour-information.md) |
 | `/KHL` | A node names other hubs to a neighbour | [Keeping neighbours informed](../specifications/neighbour-information.md), [names inside a /KHL](khl.md) |
+| `/HAW` | A hub makes its address known to distant hubs | [Advertising a hub](../specifications/hub-advertisement.md) |
 | `/KHLR`, `/KHLA` | A request for hubs and its answer | [Asking a hub for other hubs](../specifications/hub-list-request.md) |
 | `/QHT` | A node tells a hub what it shares | [Telling a hub what a node shares](../specifications/query-hash-tables.md) |
 | `/Q2`, `/QA` | A query and its acknowledgement | [Searching through hubs](../specifications/search.md) |
 | `/QKR`, `/QKA` | A request for a query key and its answer | [Searching through hubs](../specifications/search.md) |
 | `/QH2` | The results of a search | [Answering a search](../specifications/query-hit.md) |
 | `/PUSH` | A request to connect back | [Asking a node to connect back](../specifications/push.md) |
+| `/UPROC`, `/UPROD` | A request for a user profile and its answer | [Asking for a user profile](../specifications/user-profile.md) |
+| `/CRAWLR`, `/CRAWLA` | A crawler's request and its answer | [Mapping the network with a crawler](../specifications/crawler.md) |
 
 The [uptime of a node](node-uptime.md), the [TLS child](tls.md) and [vendor codes](vendors.md) occur in more than one packet and have pages of their own.
 
@@ -42,23 +45,28 @@ The table holds the names in the tables of these pages, sorted by the last part 
 | /FW | [/LNI/FW](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/FW](../specifications/query-hit.md#the-node-that-sends-the-results) |
 | /G | [/QH2/H/G](../specifications/query-hit.md#the-results) |
 | /G1 | [/QH2/G1](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /GPS | [/CRAWLA/NH/GPS](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/NL/GPS](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/SELF/GPS](../specifications/crawler.md#the-answer-crawla) |
 | /gtkgV | [/QH2/gtkgV](../specifications/query-hit.md#names-that-clients-add) |
 | /GU | [/KHL/CH/GU](khl.md#names), [/KHL/NH/GU](khl.md#names), [/KHLA/CH/GU](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/GU](../specifications/hub-list-request.md#the-answer-khla), [/LNI/GU](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/GU](../specifications/query-hit.md#the-node-that-sends-the-results) |
 | /H | [/QH2/H](../specifications/query-hit.md#the-results) |
 | /HA | [/LNI/HA](../specifications/neighbour-information.md#the-sender-itself-lni) |
 | /HG | [/QH2/HG](../specifications/query-hit.md#what-the-node-offers) |
 | /HN | [/QH2/HN](../specifications/query-hit.md#the-node-that-sends-the-results) |
-| /HS | [/KHL/CH/HS](khl.md#names), [/KHL/NH/HS](khl.md#names), [/KHLA/CH/HS](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/HS](../specifications/hub-list-request.md#the-answer-khla), [/LNI/HS](../specifications/neighbour-information.md#the-sender-itself-lni) |
+| /HS | [/CRAWLA/NH/HS](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/NL/HS](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/SELF/HS](../specifications/crawler.md#the-answer-crawla), [/HAW/HS](../specifications/hub-advertisement.md#the-packet-haw), [/KHL/CH/HS](khl.md#names), [/KHL/NH/HS](khl.md#names), [/KHLA/CH/HS](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/HS](../specifications/hub-list-request.md#the-answer-khla), [/LNI/HS](../specifications/neighbour-information.md#the-sender-itself-lni) |
+| /HUB | [/CRAWLA/SELF/HUB](../specifications/crawler.md#the-answer-crawla) |
 | /I | [/Q2/I](../specifications/search.md#the-query-q2) |
 | /ID | [/QH2/H/ID](../specifications/query-hit.md#the-results) |
 | /IDENT | [/PI/IDENT](../specifications/framing.md#names-inside-a-ping-and-a-pong) |
+| /LEAF | [/CRAWLA/SELF/LEAF](../specifications/crawler.md#the-answer-crawla) |
 | /LS | [/KHL/CH/LS](khl.md#names), [/KHL/NH/LS](khl.md#names), [/KHLA/CH/LS](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/LS](../specifications/hub-list-request.md#the-answer-khla), [/LNI/LS](../specifications/neighbour-information.md#the-sender-itself-lni) |
 | /MD | [/Q2/MD](../specifications/search.md#the-query-q2), [/QH2/H/MD](../specifications/query-hit.md#the-results), [/QH2/MD](../specifications/query-hit.md#the-results) |
 | /MT | [/QH2/H/PART/MT](../specifications/query-hit.md#the-results) |
-| /NA | [/LNI/NA](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/NA](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /NA | [/CRAWLA/NH/NA](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/NL/NA](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/SELF/NA](../specifications/crawler.md#the-answer-crawla), [/HAW/NA](../specifications/hub-advertisement.md#the-packet-haw), [/LNI/NA](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/NA](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /NAME | [/CRAWLA/NH/NAME](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/NL/NAME](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/SELF/NAME](../specifications/crawler.md#the-answer-crawla) |
 | /NAT | [/Q2/NAT](../specifications/search.md#the-query-q2) |
-| /NH | [/KHL/NH](../specifications/neighbour-information.md#other-hubs-khl), [/KHLA/NH](../specifications/hub-list-request.md#the-answer-khla), [/QH2/NH](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /NH | [/CRAWLA/NH](../specifications/crawler.md#the-answer-crawla), [/KHL/NH](../specifications/neighbour-information.md#other-hubs-khl), [/KHLA/NH](../specifications/hub-list-request.md#the-answer-khla), [/QH2/NH](../specifications/query-hit.md#the-node-that-sends-the-results) |
 | /NICK | [/QH2/UPRO/NICK](../specifications/query-hit.md#what-the-node-offers) |
+| /NL | [/CRAWLA/NL](../specifications/crawler.md#the-answer-crawla) |
 | /P | [/QH2/H/DN/P](../specifications/query-hit.md#names-that-clients-add) |
 | /PART | [/QH2/H/PART](../specifications/query-hit.md#the-results) |
 | /PCH | [/QH2/PCH](../specifications/query-hit.md#what-the-node-offers) |
@@ -68,9 +76,14 @@ The table holds the names in the tables of these pages, sorted by the last part 
 | /RA | [/QA/RA](../specifications/search.md#the-acknowledgement-qa) |
 | /REF | [/QKR/REF](../specifications/search.md#the-request-for-a-key-qkr) |
 | /RELAY | [/PI/RELAY](../specifications/framing.md#names-inside-a-ping-and-a-pong), [/PO/RELAY](../specifications/framing.md#names-inside-a-ping-and-a-pong) |
+| /REXT | [/CRAWLR/REXT](../specifications/crawler.md#the-request-crawlr) |
+| /RGPS | [/CRAWLR/RGPS](../specifications/crawler.md#the-request-crawlr) |
+| /RLEAF | [/CRAWLR/RLEAF](../specifications/crawler.md#the-request-crawlr) |
 | /RNA | [/QKR/RNA](../specifications/search.md#the-request-for-a-key-qkr) |
+| /RNAME | [/CRAWLR/RNAME](../specifications/crawler.md#the-request-crawlr) |
 | /RTR | [/LNI/RTR](../specifications/neighbour-information.md#the-sender-itself-lni) |
 | /S | [/QA/S](../specifications/search.md#the-acknowledgement-qa) |
+| /SELF | [/CRAWLA/SELF](../specifications/crawler.md#the-answer-crawla) |
 | /SNA | [/QKA/SNA](../specifications/search.md#the-answer-with-a-key-qka), [/QKR/SNA](../specifications/search.md#the-request-for-a-key-qkr) |
 | /SS | [/QH2/HG/SS](../specifications/query-hit.md#what-the-node-offers) |
 | /SZ | [/QH2/H/SZ](../specifications/query-hit.md#the-results) |
@@ -86,7 +99,8 @@ The table holds the names in the tables of these pages, sorted by the last part 
 | /UPRO | [/QH2/UPRO](../specifications/query-hit.md#what-the-node-offers) |
 | /URL | [/KHLA/URL](../specifications/hub-list-request.md#the-answer-khla), [/QH2/H/URL](../specifications/query-hit.md#the-results) |
 | /URN | [/Q2/URN](../specifications/search.md#the-query-q2), [/QH2/H/URN](../specifications/query-hit.md#the-results) |
-| /V | [/KHL/CH/V](khl.md#names), [/KHL/NH/V](khl.md#names), [/KHLA/CH/V](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/V](../specifications/hub-list-request.md#the-answer-khla), [/LNI/V](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/G1/V](../specifications/query-hit.md#the-node-that-sends-the-results), [/QH2/V](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /V | [/HAW/V](../specifications/hub-advertisement.md#the-packet-haw), [/KHL/CH/V](khl.md#names), [/KHL/NH/V](khl.md#names), [/KHLA/CH/V](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/V](../specifications/hub-list-request.md#the-answer-khla), [/LNI/V](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/G1/V](../specifications/query-hit.md#the-node-that-sends-the-results), [/QH2/V](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /XML | [/UPROD/XML](../specifications/user-profile.md#the-exchange) |
 | /YOURIP | [/KHLA/YOURIP](../specifications/hub-list-request.md#the-answer-khla) |
 
 ## Names that the wiki lists

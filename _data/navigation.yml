@@ -19,6 +19,7 @@
     - specifications/compression.md
     - specifications/hub-or-leaf.md
     - specifications/neighbour-information.md
+    - specifications/hub-advertisement.md
     - specifications/framing.md
 - title: Searching
   pages:
@@ -34,6 +35,10 @@
   pages:
     - specifications/push.md
     - specifications/download.md
+- title: Other packets
+  pages:
+    - specifications/user-profile.md
+    - specifications/crawler.md
 - title: Names and codes
   pages:
     - identifiers/packets.md

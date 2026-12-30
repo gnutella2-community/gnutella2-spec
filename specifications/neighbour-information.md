@@ -119,4 +119,4 @@ Each row in the two tables says what the cited code does at the cited commit. It
 
 ## Related pages
 
-[Telling a hub what a node shares](query-hash-tables.md) covers `/QHT`, which a node also sends to its hubs. [Asking a hub for other hubs](hub-list-request.md) covers a similar list over UDP. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.
+[Telling a hub what a node shares](query-hash-tables.md) covers `/QHT`, which a node also sends to its hubs. [Asking a hub for other hubs](hub-list-request.md) covers a similar list over UDP. [Advertising a hub](hub-advertisement.md) covers `/HAW`, which carries the address of one hub further. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.

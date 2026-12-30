@@ -2,7 +2,7 @@
 
 Gnutella2 (G2) is a peer-to-peer protocol for finding and sharing files. This reference describes its packets and exchanges for people who write or maintain a client, and gives the evidence for each claim. Its pages are kept in a [GitHub repository](https://github.com/gnutella2-community/gnutella2-spec), and the [site](https://gnutella2-community.github.io/gnutella2-spec/) shows the same pages.
 
-**Status.** Working draft. It describes 13 of the 18 root packets that the wiki lists, from finding a hub to a search and its results, and the download of a file. No page has had an independent technical review. One client run is recorded.
+**Status.** Working draft. It describes all 18 root packets that the wiki lists, from finding a hub to a search and its results, and the download of a file. No page has had an independent technical review. One client run is recorded.
 
 **Where to start.** Read [words and notation](#words-and-notation), then the pages below in their order. The site menu has the same order. To look up a name, go to the page [root packets and names](identifiers/packets.md).
 
@@ -31,6 +31,7 @@ Compression is optional in each direction of a connection. To read the bytes of 
 - [Compressing a TCP connection](specifications/compression.md): one compressed stream for each direction, when to flush it, how to read packets from it, and what five clients write, with an example.
 - [Being a hub or a leaf](specifications/hub-or-leaf.md): which nodes should be hubs, what a hub has to do, how many connections each role keeps, and how a node changes its role.
 - [Keeping neighbours informed](specifications/neighbour-information.md): when to send `/LNI` and `/KHL`, what they carry, and the lists of hubs that a node keeps, with an example of each packet.
+- [Advertising a hub](specifications/hub-advertisement.md): the packet `/HAW`, with which the address of a hub walks from one hub to another, with an example.
 - [Ping and pong](specifications/framing.md): how a node checks a connection and whether it receives UDP, the bytes of `/PI` and `/PO`, the names inside them, and a recorded run.
 
 ### Searching
@@ -48,6 +49,11 @@ Compression is optional in each direction of a connection. To read the bytes of 
 
 - [Asking a node to connect back](specifications/push.md): the packet `/PUSH`, how it reaches a firewalled node through a hub, and the push handshake.
 - [Downloading a file](specifications/download.md): the HTTP request and its answer, the wait in a queue, files that a node has only in part, and the check of the bytes, with an example.
+
+### Other packets
+
+- [Asking for a user profile](specifications/user-profile.md): the packets `/UPROC` and `/UPROD`, and the XML of a profile, with an example.
+- [Mapping the network with a crawler](specifications/crawler.md): the request `/CRAWLR`, and the answer `/CRAWLA`, in which a node describes itself and its neighbours, with an example.
 
 ### Names and codes
 
@@ -68,6 +74,7 @@ The fixtures hold the bytes of the examples in JSON, with the names and the payl
 | The header of a UDP datagram | [udp-header.json](tests/udp-header.json) |
 | Compressing a TCP connection | [compression.json](tests/compression.json) |
 | Keeping neighbours informed | [neighbour-information.json](tests/neighbour-information.json) |
+| Advertising a hub | [hub-advertisement.json](tests/hub-advertisement.json) |
 | Ping and pong | [framing.json](tests/framing.json) for the empty forms and the compound packet, [ping-pong.json](tests/ping-pong.json) for the names |
 | Telling a hub what a node shares | [query-hash-tables.json](tests/query-hash-tables.json) |
 | The word hash | [word-hash.json](tests/word-hash.json) |
@@ -77,6 +84,8 @@ The fixtures hold the bytes of the examples in JSON, with the names and the payl
 | Metadata in searches and results | [metadata.json](tests/metadata.json) |
 | Asking a node to connect back | [push.json](tests/push.json) |
 | Asking a hub for other hubs | [hub-list-request.json](tests/hub-list-request.json) |
+| Asking for a user profile | [user-profile.json](tests/user-profile.json) |
+| Mapping the network with a crawler | [crawler.json](tests/crawler.json) |
 | Names inside a /KHL | [khl.json](tests/khl.json) |
 | The TLS child | [tls.json](tests/tls.json) |
 
@@ -90,7 +99,7 @@ The examples of a first search, a search, a query hit, a push, a download and a 
 - **Hub and leaf.** Two roles that a node can have. In the wiki, a hub is connected to other hubs and to leaves, and a leaf is connected to hubs (source [NODES](sources.md#historical-wiki-pages), revision 1633). In the TCP handshake that the wiki describes, a node declares its role. A hub and its neighbouring hubs form a hub cluster.
 - **Packet, child and path.** A packet can contain other packets, called its children. A path names a packet with slashes: in `/QH2/H`, `QH2` is the root packet and `H` is its child.
 - **Payload.** The data of a packet, without its children.
-- **GUID.** A sequence of 16 bytes that is meant to be unique. It names a node or a search.
+- **GUID.** A sequence of 16 bytes that is meant to be unique. It names a node, a search or, in `/HAW`, one packet.
 - **Node address.** An IP address and a port.
 - **Query hit.** In the wiki, `/QH2` is a query hit, which carries results of a search. Each `/QH2/H` in it describes one result.
 - **Firewalled.** A node is firewalled when it cannot receive what other nodes send without being asked: TCP connections, UDP datagrams or both. The word does not always cover both. A page says which one it means where that matters.
