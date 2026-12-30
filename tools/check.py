@@ -49,6 +49,9 @@ Without an export it checks:
 - the pages under specifications/: each claim in a column Claims has a row on the same page
 - the example of an exchange with a GWebCache: the form of the request and of each line, and that
   the first candidate is the hub in the example of a TCP connection
+- the example of a download: the hash, the size and the address are those of the query hit, the
+  answer has the requested range, X-Queue has the keys of the page's table, and each claim about
+  the wiki cites the expected source and revision
 - the hash in /QH2/H/URN: the table holds the strings and hash sizes that the
   script expects, and the two fixtures decode to their trees, start with their
   string, have the length that the hash sizes give and match the page
@@ -111,6 +114,7 @@ A reviewer checks the definitions, the writers and the other commits against
 the client's source.
 """
 from datetime import datetime, timezone
+import base64
 import json
 from pathlib import Path
 import re
@@ -597,6 +601,34 @@ def gwebcache():
     check(f"Listen-IP: {hosts[0][0]}\n" in section(tcp, "The three blocks").split("The hub answers:")[1], "first candidate of the GWebCache example")
     ages = " and ".join(str(int(age) // 60) for _, age in hosts)
     check(all(int(age) % 60 == 0 for _, age in hosts) and f"Their ages, {ages} minutes," in page, "ages of the GWebCache example")
+
+
+def download():
+    # The requests and answers of the example fit together: the hash and the size are those of the
+    # query hit, the range is the one requested, and the time of the wait is that of the header.
+    page = (BASE / "specifications/download.md").read_text(encoding="utf-8")
+    example = section(page, "Example")
+    blocks = re.findall(r"```text\n(.*?)```", example, re.S)
+    check(len(blocks) == 3 and all(block.endswith("\n\n") for block in blocks), "blocks of the download example")
+    lines = [block.splitlines() for block in blocks]
+    asked, busy, given = [dict(line.split(": ", 1) for line in block[1:-1]) for block in lines]
+    hit = json.loads((BASE / "tests/query-hit.json").read_text(encoding="utf-8"))[0]["tree"]["children"]
+    result = {child["name"]: bytes.fromhex(child["payload"]) for child in next(child for child in hit if child["name"] == "H")["children"]}
+    address = bytes.fromhex(next(child["payload"] for child in hit if child["name"] == "NA"))
+    path = "/uri-res/N2R?urn:sha1:" + base64.b32encode(result["URN"][5:]).decode()
+    check(lines[0][0] == f"GET {path} HTTP/1.1" and f"\n{path}\n" in section(page, "The request"), "path of the download example")
+    check(asked["Host"] == ".".join(map(str, address[:4])) + f":{int.from_bytes(address[4:], 'little')}", "host of the download example")
+    size = int.from_bytes(result["DN"][:4], "little")
+    first, last = map(int, re.fullmatch(r"bytes=(\d+)-(\d+)", asked["Range"]).groups())
+    check(given["Content-Range"] == f"bytes {first}-{last}/{size}" and int(given["Content-Length"]) == last - first + 1, "range of the download example")
+    check(f"`bytes={last + 1}-{size - 1}`" in example and f"SHA-1 of the {size} bytes" in example, "second part of the download example")
+    check([block[0].split()[1] for block in lines[1:]] == ["503", "206"] and busy["Content-Length"] == "0", "status lines of the download example")
+    queue = dict(key.split("=") for key in busy["X-Queue"].split(","))
+    check(list(queue) == re.findall(r"^\| `(\w+)` \|", section(page, "Waiting in a queue"), re.M), "keys of X-Queue in the download example")
+    check(f"After {queue['pollMin']} seconds, and before {queue['pollMax']} have passed" in example, "wait of the download example")
+    cited = {"DOWNLOAD": "1662", "PARTIALFILE": "2868", "URN": "2864", "XQUEUE": "1666", "TIGERTREE": "2862", "SOURCEEXCHANGE": "1678"}
+    keys = "DOWNLOAD DOWNLOAD PARTIALFILE URN DOWNLOAD DOWNLOAD DOWNLOAD XQUEUE XQUEUE PARTIALFILE PARTIALFILE TIGERTREE PARTIALFILE SOURCEEXCHANGE".split()
+    check(wiki_claims(page) == [(f"H{number}", key, cited[key]) for number, key in enumerate(keys, 1)], "claims about the wiki on the page about a download")
 
 
 def routing():
@@ -1258,6 +1290,7 @@ if __name__ == "__main__":
     packet_structure()
     data_types()
     gwebcache()
+    download()
     routing()
     hub_or_leaf()
     udp_header()

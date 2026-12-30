@@ -12,7 +12,7 @@ In these steps, node A wants a file from node B, and B is firewalled. A can acce
 2. A sends `/PUSH` to a hub of B. The packet holds the address of A, and the GUID of B in the child `TO` (H1, H2, H3).
 3. The hub finds B by its GUID and forwards the packet to it over their connection (H3). [An example](routing.md#example) shows this step.
 4. B opens a TCP connection to the address of A, and sends the [push handshake](#the-push-handshake) (H1, H4).
-5. A uses the connection as if it had opened it, for example to request the file (H4).
+5. A uses the connection as if it had opened it, for example to [request the file](download.md) (H4).
 
 A hub can also send `/PUSH` to one of its own leaves. The packet then needs no `TO`. The payload still gives the address to connect to (H1, H2).
 

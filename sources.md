@@ -18,7 +18,7 @@ Pages that cite a client's source name the client by the key in the first column
 | ADAGIO | Adagio | [mosteo/adagio](https://github.com/mosteo/adagio) | `b9d01e37115c93da8bdc0b6751fb1461075d3272` of 2012-10-01 |
 | MLDONKEY | MLDonkey | [ygrek/mldonkey](https://github.com/ygrek/mldonkey) | `0d4463568fa6374fec964d139a769c5966bb7599` of 2025-01-28 |
 
-The pages on [`/LNI` and `/KHL`](specifications/neighbour-information.md), on [connections](specifications/connections.md), on [the roles of hub and leaf](specifications/hub-or-leaf.md), on [query hash tables](specifications/query-hash-tables.md), on [query hits](specifications/query-hit.md) and on [`/PUSH`](specifications/push.md) cite SHAREAZA at the tag `v2.8.0.0-previ.16`, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` of 2026-12-29.
+The pages on [`/LNI` and `/KHL`](specifications/neighbour-information.md), on [connections](specifications/connections.md), on [downloading a file](specifications/download.md), on [the roles of hub and leaf](specifications/hub-or-leaf.md), on [query hash tables](specifications/query-hash-tables.md), on [query hits](specifications/query-hit.md) and on [`/PUSH`](specifications/push.md) cite SHAREAZA at the tag `v2.8.0.0-previ.16`, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` of 2026-12-29.
 
 The page on [vendor codes](identifiers/vendors.md) cites SHAREAZA at the commit in the table, and also at other commits, in a table of their own.
 
@@ -40,6 +40,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | ROOTS | `Template:Root packet list` and `Template:Packets`. Each lists the same 18 names. | 2918 of 2009-01-29 and 2935 of 2009-02-07 |
 | FRAME | [Packet Structure](https://g2.doxu.org/wiki/Packet_Structure), in particular its sections on the namespace and on framing | 1636 of 2005-05-01 |
 | DATATYPES | [Datatypes](https://g2.doxu.org/wiki/Datatypes) | 85128 of 2014-01-18 |
+| DOWNLOAD | [Client for Downloading](https://g2.doxu.org/wiki/Client_for_Downloading) | 1662 of 2005-09-07 |
 | HANDSHAKE | [TCP Stream Connection and Handshaking](https://g2.doxu.org/wiki/TCP_Stream_Connection_and_Handshaking) | 2883 of 2008-12-31 |
 | HUBCACHE | [Known Hub Cache and Hub Cluster Cache](https://g2.doxu.org/wiki/Known_Hub_Cache_and_Hub_Cluster_Cache) | 1644 of 2005-04-05 |
 | KHL | [KHL](https://g2.doxu.org/wiki/KHL) | 2895 of 2009-01-01 |
@@ -47,6 +48,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | LANGUAGE | [Simple Query Language and Metadata](https://g2.doxu.org/wiki/Simple_Query_Language_and_Metadata) | 1660 of 2005-03-27 |
 | LNI | [LNI](https://g2.doxu.org/wiki/LNI) | 2893 of 2009-01-18, 85127 of 2014-01-18, 85145 of 2014-02-09, 85146 of 2014-02-09 |
 | NODES | [Node Types and Responsibilities](https://g2.doxu.org/wiki/Node_Types_and_Responsibilities) | 1633 of 2005-03-27 |
+| PARTIALFILE | [Partial File Sharing Protocol](https://g2.doxu.org/wiki/Partial_File_Sharing_Protocol) | 2868 of 2007-10-21 |
 | PI | [PI](https://g2.doxu.org/wiki/PI) | 85126 of 2014-01-15 |
 | PO | [PO](https://g2.doxu.org/wiki/PO) | 2889 of 2009-01-01 |
 | PUSH | [PUSH](https://g2.doxu.org/wiki/PUSH) | 85150 of 2014-02-28 |
@@ -61,8 +63,12 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | SEARCHDESC | [Search Description](https://g2.doxu.org/wiki/Search_Description) | 2475 of 2005-10-26 |
 | SEARCHKEY | [Search Security](https://g2.doxu.org/wiki/Search_Security) | 1650 of 2005-03-20 |
 | SOFTWARE | [Gnutella2-powered software](https://g2.doxu.org/wiki/Gnutella2-powered_software), the table in its section *Gnutella2 Clients* | 90 of 2005-04-03, 876 of 2005-04-05, 877 of 2005-08-29, 2861 of 2007-09-23, 2919 of 2009-01-01, 2939 of 2010-05-19, 2975 of 2012-06-20, 85154 of 2019-05-09 |
+| SOURCEEXCHANGE | [Active Source Exchange](https://g2.doxu.org/wiki/Active_Source_Exchange) | 1678 of 2005-08-01 |
+| TIGERTREE | [TigerTree](https://g2.doxu.org/wiki/TigerTree) | 2862 of 2007-09-27 |
 | UDP | [UDP Transceiver](https://g2.doxu.org/wiki/UDP_Transceiver) | 1635 of 2005-05-01, 71424 of 2012-09-29 |
+| URN | [URN](https://g2.doxu.org/wiki/URN) | 2864 of 2007-09-27 |
 | WORDHASH | [Query Hash Tables](https://g2.doxu.org/wiki/Query_Hash_Tables) | 6 of 2005-03-20, 85162 of 2022-10-18 |
+| XQUEUE | [X-Queue](https://g2.doxu.org/wiki/X-Queue) | 1666 of 2005-03-20 |
 
 ## Specification draft of 2003
 

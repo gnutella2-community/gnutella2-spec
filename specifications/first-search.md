@@ -62,4 +62,4 @@ The [fixtures](../tests/first-search.json) hold the same bytes with their names 
 
 ## Related pages
 
-[Searching through hubs](search.md) describes the four packets of a search and how to go on with other hubs over UDP. [Telling a hub what a node shares](query-hash-tables.md) covers the table. [Claims and evidence](../evidence.md) says what a synthetic example shows.
+[Searching through hubs](search.md) describes the four packets of a search and how to go on with other hubs over UDP. [Telling a hub what a node shares](query-hash-tables.md) covers the table. [Downloading a file](download.md) goes on from the result. [Claims and evidence](../evidence.md) says what a synthetic example shows.

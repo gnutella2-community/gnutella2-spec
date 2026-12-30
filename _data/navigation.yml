@@ -27,8 +27,11 @@
     - specifications/search.md
     - specifications/query-hit.md
     - specifications/routing.md
-    - specifications/push.md
     - specifications/hub-list-request.md
+- title: Getting a file
+  pages:
+    - specifications/push.md
+    - specifications/download.md
 - title: Names and codes
   pages:
     - identifiers/packets.md
