@@ -24,6 +24,7 @@
     - specifications/first-search.md
     - specifications/search.md
     - specifications/query-hit.md
+    - specifications/routing.md
     - specifications/push.md
     - specifications/hub-list-request.md
 - title: Names and codes

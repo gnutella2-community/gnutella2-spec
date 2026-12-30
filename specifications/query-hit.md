@@ -10,7 +10,7 @@ The tables give every name that the wiki lists inside the packet. [A table of it
 
 1. A node receives a query and finds that files match it. If the node is [firewalled](../README.md#words-and-notation) and the query has the child `NAT`, it should not answer. The wiki's reason is that neither side could open a TCP connection to the other ([search#H7](search.md#what-the-wiki-says)).
 2. It sends `/QH2` over UDP to the return address in `/Q2/UDP`, or back along the way that the query came. Without a return address, the packet goes back over TCP ([search#H4](search.md#what-the-wiki-says)). A firewalled leaf should give the packet to its hub, which can deliver it more reliably (H1).
-3. A node that receives the packet for the search of another node adds one to the hop count and passes the packet on toward the searcher (H1).
+3. A node that receives the packet for the search of another node adds one to the hop count and passes the packet on toward the searcher (H1). [Routes to a node or a search](routing.md) says how it finds the way.
 4. The searcher reads the results. The GUID in the payload says which search they belong to (H1).
 
 ## The payload

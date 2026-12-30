@@ -13,6 +13,9 @@ Without an export it checks:
 - the page on common data types: the script builds the bytes of each value and compares
   them with the fixtures and the page, and each claim about the wiki cites the catalogued
   revision
+- the page on routes: the two routes of the example agree with the GUIDs of the first
+  search and of the push, the limits on forwarding are the three of the wiki, and each
+  claim about the wiki cites the expected source at a catalogued revision
 - the page on searching: the script builds the bytes of the four packets from their
   trees and compares them with the fixtures and the page, the names in the examples
   are in the page's tables, and each claim about the wiki cites a catalogued revision
@@ -562,15 +565,39 @@ def packet_structure():
     pieces = [*cases[2]["hex"].split()[:3], cases[0]["hex"], "00", cases[2]["tree"]["payload"]]
     check([row.split(" | ")[0] for row in table_rows(parts, "| Bytes | Part |", "packet structure part")] == [f"| `{piece}`" for piece in pieces], "parts of V3 differ from its bytes")
     check(not {tree["name"] for tree in STRUCTURE_EXAMPLES.values()} & ROOTS, "illustrative name in historical inventory")
-    check(wiki_claims(page) == {("FRAME", "1636"), ("DATATYPES", "85128")}, "revisions of the claims about the structure of a packet")
+    check({claim[1:] for claim in wiki_claims(page)} == {("FRAME", "1636"), ("DATATYPES", "85128")}, "revisions of the claims about the structure of a packet")
 
 
 def wiki_claims(page):
-    # The source keys and revisions that the claims about the wiki cite, each in the catalogue.
-    cited = re.findall(r"^\| H\d+ \| .* \| History\. ([A-Z0-9]+), revision (\d+), sections? .*\. \|$", section(page, "What the wiki says"), re.M)
-    check(len(cited) == len(re.findall(r"^\| H\d+ \|", page, re.M)), "syntax of a claim about the wiki")
-    check(all(number in source_revisions(key) for key, number in cited), "revision of a claim about the wiki")
-    return set(cited)
+    # The claims about the wiki: the identifier, the source key and the revision of each
+    # row. The revision is in the catalogue. The identifiers of a page can have gaps.
+    claims = []
+    for row in table_rows(section(page, "What the wiki says"), "| ID | Claim | Kind and evidence |", "claims about the wiki"):
+        match = re.fullmatch(r"\| (H\d+) \| .* \| History\. ([A-Z0-9]+), revision (\d+), sections? .*\. \|", row)
+        check(match, "syntax of a claim about the wiki")
+        claims.append(match.groups())
+    check(all(number in source_revisions(key) for _, key, number in claims), "revision of a claim about the wiki")
+    return claims
+
+
+def routing():
+    page = (BASE / "specifications/routing.md").read_text(encoding="utf-8")
+    check(wiki_claims(page) == [*((f"H{number}", "ROUTE", "1645") for number in range(1, 5)), ("H5", "NODES", "1633")], "sources of the claims about routes")
+    # The example uses the GUIDs of the first search and of the push.
+    query, hit = (json.loads((BASE / "tests/first-search.json").read_text(encoding="utf-8"))[index]["tree"] for index in (0, 3))
+    push = json.loads((BASE / "tests/push.json").read_text(encoding="utf-8"))[0]["tree"]
+    node = next(child["payload"] for child in hit["children"] if child["name"] == "GU")
+    check(push["children"][0] == {"name": "TO", "payload": node}, "the push of the example goes to another node")
+    rows = table_rows(section(page, "Example"), "| GUID | It names | The entry leads to | The hub knows it from |", "routes of the example")
+    expected = []
+    for guid, *cells in ((query["payload"], "The search", "The connection to the searcher", "The query, [first-search#V1](first-search.md#the-packets)"),
+                         (node, "The answering node", "The connection to the answering node", "Its `/LNI`, [neighbour-information#V1](neighbour-information.md#examples)")):
+        first, last = (int(byte, 16) for byte in (guid[:2], guid[-2:]))
+        check(bytes.fromhex(guid) == bytes(range(first, last + 1)) and last - first == 15, "a GUID of the example is a range of 16 bytes")
+        expected.append(f"| `{first:02X}` to `{last:02X}` | " + " | ".join(cells) + " |")
+    check(rows == expected, "routes of the example")
+    rows = table_rows(section(page, "Forwarding an addressed packet"), "| The packet came | The node can forward it |", "limits on forwarding")
+    check(rows == ["| From a leaf over TCP | Anywhere |", "| From a hub | To a leaf only |", "| Over UDP | Not over UDP |"], "limits on forwarding")
 
 
 def data_types():
@@ -580,7 +607,7 @@ def data_types():
     check(cases == [{"id": key, "origin": "synthetic", "value": value.replace("`", ""), "type": kind, "hex": raw} for key, value, kind, raw in built], "data type fixtures")
     rows = [f"| {key} | {value} | {kind} | `{raw}` |" for key, value, kind, raw in built]
     check(table_rows(section(page, "Examples"), "| ID | Value | Type | Bytes |", "data type example") == rows, "data type examples differ from the page")
-    check(wiki_claims(page) == {("DATATYPES", "85128")}, "revisions of the claims about data types")
+    check({claim[1:] for claim in wiki_claims(page)} == {("DATATYPES", "85128")}, "revisions of the claims about data types")
 
 
 def udp_header():
@@ -1206,6 +1233,7 @@ if __name__ == "__main__":
     programs = software()
     packet_structure()
     data_types()
+    routing()
     udp_header()
     search_names = search()
     first_search()
@@ -1229,7 +1257,7 @@ if __name__ == "__main__":
     tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, programs that the wiki names, the structure of a packet with its examples, the common data types with their examples, the header of a UDP datagram with its examples, the packets of a search with their examples, a first search over TCP, the request for hubs and its answer with their examples, a query hit with its names and its examples, a push, a query hash table, a /LNI and a /KHL with their examples, 5 synthetic vectors, 2 equivalent pairs, {indexed} paths in the index, {codes} vendor codes, uptime page, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, programs that the wiki names, the structure of a packet with its examples, the common data types with their examples, the routes of the example, the header of a UDP datagram with its examples, the packets of a search with their examples, a first search over TCP, the request for hubs and its answer with their examples, a query hit with its names and its examples, a push, a query hash table, a /LNI and a /KHL with their examples, 5 synthetic vectors, 2 equivalent pairs, {indexed} paths in the index, {codes} vendor codes, uptime page, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
         compare_histories(filename, hit, up, tls_child, programs, search_names, hub_names, singles, neighbour_names)
