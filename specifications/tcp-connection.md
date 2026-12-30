@@ -52,7 +52,7 @@ Content-Type: application/x-gnutella2
 X-Hub: False
 ```
 
-The leaf sends no `Content-Encoding`, so only the hub compresses what it sends (H6).
+The leaf sends no `Content-Encoding`, so only the hub compresses what it sends (H6). [Compressing a TCP connection](compression.md) describes the compressed bytes.
 
 ## The headers
 

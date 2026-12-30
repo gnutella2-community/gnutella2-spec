@@ -49,6 +49,8 @@ Without an export it checks:
 - the pages under specifications/: each claim in a column Claims has a row on the same page
 - the example of an exchange with a GWebCache: the form of the request and of each line, and that
   the first candidate is the hub in the example of a TCP connection
+- the example of a compressed connection: one decompressor gives the three packets of the
+  fixture, two of which are those of the first search, and each part ends with a sync flush
 - the example of a download: the hash, the size and the address are those of the query hit, the
   answer has the requested range, X-Queue has the keys of the page's table, and each claim about
   the wiki cites the expected source and revision
@@ -601,6 +603,23 @@ def gwebcache():
     check(f"Listen-IP: {hosts[0][0]}\n" in section(tcp, "The three blocks").split("The hub answers:")[1], "first candidate of the GWebCache example")
     ages = " and ".join(str(int(age) // 60) for _, age in hosts)
     check(all(int(age) % 60 == 0 for _, age in hosts) and f"Their ages, {ages} minutes," in page, "ages of the GWebCache example")
+
+
+def compression():
+    # The three parts are one zlib stream. One decompressor gives a whole packet for each.
+    page = (BASE / "specifications/compression.md").read_text(encoding="utf-8")
+    cases, first = (json.loads((BASE / f"tests/{name}.json").read_text(encoding="utf-8")) for name in ("compression", "first-search"))
+    check([(v["packet"], v["hex"]) for v in cases] == [("/PI", "08 50 49"), ("/QA", first[1]["hex"]), ("/QH2", first[4]["hex"])], "packets of the compressed connection")
+    stream = zlib.decompressobj()
+    rows = []
+    for index, v in enumerate(cases, 1):
+        packet, sent = bytes.fromhex(v["hex"]), bytes.fromhex(v["compressed"])
+        check(v == {"id": f"V{index}", "origin": "synthetic", "packet": v["packet"], "hex": packet.hex(" ").upper(), "compressed": sent.hex(" ").upper()}, f"compression fixture V{index}")
+        check(sent.startswith(b"\x78\x9c") == (index == 1) and sent.endswith(b"\x00\x00\xff\xff"), f"header or flush of compression example V{index}")
+        check(stream.decompress(sent) == packet, f"compression example V{index} gives another packet")
+        rows.append(f"| V{index} | `{v['packet']}` | {len(packet)} | {len(sent)} | `{v['compressed']}` |")
+    check(table_rows(section(page, "Example"), "| ID | Packet | Bytes of the packet | Bytes sent | What is sent |", "compressed connection") == rows, "compression example differs from the page")
+    check([len(v["compressed"]) > len(v["hex"]) for v in cases] == [True, True, False], "sizes in the compression example")
 
 
 def download():
@@ -1290,6 +1309,7 @@ if __name__ == "__main__":
     packet_structure()
     data_types()
     gwebcache()
+    compression()
     download()
     routing()
     hub_or_leaf()

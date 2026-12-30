@@ -12,7 +12,7 @@ This page follows one search from the question to the result, with the bytes of 
 | The hub | Hub | 198.51.100.2 | 42 leaves, two of which are the other nodes of this page |
 | The answering node | Leaf that cannot accept TCP connections | 192.0.2.7 | The file `example.txt` of 1000 bytes |
 
-Every port is 6346. The addresses are reserved for documentation, and the GUIDs and the hash are invented. The integers are little-endian. When a direction of the connection is [compressed](tcp-connection.md#the-three-blocks), these are the bytes before compression.
+Every port is 6346. The addresses are reserved for documentation, and the GUIDs and the hash are invented. The integers are little-endian. When a direction of the connection is [compressed](compression.md), these are the bytes before compression.
 
 ## Before the search
 
