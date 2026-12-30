@@ -1,6 +1,6 @@
 # Names inside a /KHL
 
-This page covers child packets of `/KHL` that the wiki page *KHL* lists. It gives the payload of each, and what two functions write there: `CG2Protocol::Encode_KHL` in GnucDNA and `CNeighboursG2::dispatchKHL` in Quazaa. The wiki says that `/KHL` should be sent over TCP links at regular intervals (H1). Other writers can add these names or others.
+This page covers child packets of `/KHL` that the wiki page *KHL* lists. It gives the payload of each, and what two functions write there: `CG2Protocol::Encode_KHL` in GnucDNA and `CNeighboursG2::dispatchKHL` in Quazaa. [Keeping neighbours informed](../specifications/neighbour-information.md) says what the packet is for and when to send it. Other writers can add these names or others.
 
 ## Names
 

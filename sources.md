@@ -18,7 +18,7 @@ Pages that cite a client's source name the client by the key in the first column
 | ADAGIO | Adagio | [mosteo/adagio](https://github.com/mosteo/adagio) | `b9d01e37115c93da8bdc0b6751fb1461075d3272` of 2012-10-01 |
 | MLDONKEY | MLDonkey | [ygrek/mldonkey](https://github.com/ygrek/mldonkey) | `0d4463568fa6374fec964d139a769c5966bb7599` of 2025-01-28 |
 
-The pages on [query hash tables](specifications/query-hash-tables.md), on [query hits](specifications/query-hit.md) and on [`/PUSH`](specifications/push.md) cite SHAREAZA at the tag `v2.8.0.0-previ.16`, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` of 2026-12-29.
+The pages on [`/LNI` and `/KHL`](specifications/neighbour-information.md), on [query hash tables](specifications/query-hash-tables.md), on [query hits](specifications/query-hit.md) and on [`/PUSH`](specifications/push.md) cite SHAREAZA at the tag `v2.8.0.0-previ.16`, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` of 2026-12-29.
 
 ## GWebCache documents
 
@@ -39,10 +39,11 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | FRAME | [Packet Structure](https://g2.doxu.org/wiki/Packet_Structure), in particular its sections on the namespace and on framing | 1636 of 2005-05-01 |
 | DATATYPES | [Datatypes](https://g2.doxu.org/wiki/Datatypes) | 85128 of 2014-01-18 |
 | HANDSHAKE | [TCP Stream Connection and Handshaking](https://g2.doxu.org/wiki/TCP_Stream_Connection_and_Handshaking) | 2883 of 2008-12-31 |
+| HUBCACHE | [Known Hub Cache and Hub Cluster Cache](https://g2.doxu.org/wiki/Known_Hub_Cache_and_Hub_Cluster_Cache) | 1644 of 2005-04-05 |
 | KHL | [KHL](https://g2.doxu.org/wiki/KHL) | 2895 of 2009-01-01 |
 | KHLA | [KHLA](https://g2.doxu.org/wiki/KHLA) | 2938 of 2009-01-29 |
 | LANGUAGE | [Simple Query Language and Metadata](https://g2.doxu.org/wiki/Simple_Query_Language_and_Metadata) | 1660 of 2005-03-27 |
-| LNI | [LNI](https://g2.doxu.org/wiki/LNI), in particular its sections on `/LNI/TLS`, `/LNI/UP` and `/LNI/V` | 2893 of 2009-01-18, 85127 of 2014-01-18, 85145 of 2014-02-09, 85146 of 2014-02-09 |
+| LNI | [LNI](https://g2.doxu.org/wiki/LNI) | 2893 of 2009-01-18, 85127 of 2014-01-18, 85145 of 2014-02-09, 85146 of 2014-02-09 |
 | NODES | [Node Types and Responsibilities](https://g2.doxu.org/wiki/Node_Types_and_Responsibilities) | 1633 of 2005-03-27 |
 | PI | [PI](https://g2.doxu.org/wiki/PI) | 85126 of 2014-01-15 |
 | PO | [PO](https://g2.doxu.org/wiki/PO) | 2889 of 2009-01-01 |

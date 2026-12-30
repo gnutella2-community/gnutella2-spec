@@ -25,6 +25,9 @@ Without an export it checks:
 - the page on query hash tables: the script builds the bytes of both examples, compares
   them with the fixtures and the page, decompresses the patch, and compares its bits
   with the word hashes of the strings on the page.
+- the page on /LNI and /KHL: the script builds the bytes of both examples and compares
+  them with the fixtures and the page, and each claim about the wiki cites a catalogued
+  revision
 - the framing page: the five fixtures decode to their trees and match the page
 - the page on names inside a ping and a pong: the fixtures decode to their trees and
   match the page, its tables name the same paths, and its claims about the wiki
@@ -82,6 +85,8 @@ With the 2023 export it also checks:
   on query hits, and that the one of the wiki page PUSH lists /PUSH/TLS and names the child /?/TO
 - that the wiki page QHT has the fields of a reset and of a patch in the order and with
   the sizes that the page on query hash tables gives
+- that the wiki pages LNI and KHL list the children in the tables of the page on the two
+  packets, in the same order, and that the revision of the hub cache page exists
 - the revisions that the word hash page cites, with the multiplier in the section
   of each
 - each name and its revisions on the page of programs that the wiki names
@@ -602,6 +607,41 @@ def query_hash_table():
     check(set(cited) == {("QHT", "2899"), ("WORDHASH", "85162")} and all(number in source_revisions(key) for key, number in cited), "revisions of the claims about /QHT")
 
 
+def neighbour_information():
+    # The children in the two tables, in the order of the page.
+    page = (BASE / "specifications/neighbour-information.md").read_text(encoding="utf-8")
+    names = {}
+    for root, heading in (("LNI", "The sender itself: /LNI"), ("KHL", "Other hubs: /KHL")):
+        rows = table_rows(section(page, heading), "| Path | What it says | Payload | Claims |", f"/{root}")
+        found = [re.match(rf"\| (/{root}/[A-Z]{{1,3}}) \| ", row) for row in rows]
+        check(all(found), f"name in the table of /{root}")
+        names[root] = [match[1] for match in found]
+    cases = json.loads((BASE / "tests/neighbour-information.json").read_text(encoding="utf-8"))
+    rows = table_rows(section(page, "Examples"), "| ID | Packet | Bytes |", "/LNI and /KHL examples")
+    check(len(cases) == len(rows) == 2, "two examples of /LNI and /KHL")
+    for number, (case, row, root) in enumerate(zip(cases, rows, names), 1):
+        raw = encode(case["tree"]).hex(" ").upper()
+        check(case == {"id": f"V{number}", "origin": "synthetic", "hex": raw, "tree": case["tree"]}, f"/{root} fixture")
+        check(row == f"| V{number} | `/{root}` | `{raw}` |", f"/{root} example differs from the page")
+        check(case["tree"]["name"] == root, f"root of the /{root} example")
+        check({f"/{root}/{child['name']}" for child in case["tree"]["children"]} <= set(names[root]), f"child in the example of a /{root}")
+        below = {f"/{root}/{child['name']}/{name['name']}" for child in case["tree"]["children"] for name in child.get("children", [])}
+        check(below <= set(KHL_NAMES), f"name below a child in the example of a /{root}")
+    cited = re.findall(r"^\| H\d+ \| .* \| History\. ([A-Z0-9]+), revision (\d+), sections? .*\. \|$", section(page, "What the wiki says"), re.M)
+    check(len(cited) == len(re.findall(r"^\| H\d+ \|", page, re.M)), "claim syntax on the page about /LNI and /KHL")
+    check(set(cited) == {("LNI", "85146"), ("KHL", "2895"), ("HUBCACHE", "1644")} and all(number in source_revisions(key) for key, number in cited), "revisions of the claims about /LNI and /KHL")
+    return names
+
+
+def compare_neighbour_information(found, names):
+    for root, number in (("LNI", "85146"), ("KHL", "2895")):
+        text = {str(revision): text for _, revision, text in found[root]}[number]
+        check(re.findall(rf"^\* (/{root}/[A-Z]+) - ", text, re.M) == names[root], f"names that the wiki page {root} lists")
+    dated = {(str(number), stamp[:10]) for stamp, number, _ in found["Known Hub Cache and Hub Cluster Cache"]}
+    check(set(source_revisions("HUBCACHE").items()) <= dated, "HUBCACHE source revision not in the export")
+    print("names inside a /LNI and a /KHL: the wiki pages list the names in the tables")
+
+
 def compare_search(found, names):
     for root, paths in names.items():
         texts = {(str(number), stamp[:10]): text for stamp, number, text in found[root]}
@@ -1007,8 +1047,8 @@ def compare_first(ordered, names):
             check(first == expected[index], f"{name} first {label} in {first}")
 
 
-def compare_histories(path, names, up, tls_child, programs, search_names, hub_names, singles):
-    found = histories(path, ("KHL", "KHLA", "LNI", "Node Route Cache and Addressed Packet Forwarding", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QHT", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
+def compare_histories(path, names, up, tls_child, programs, search_names, hub_names, singles, neighbour_names):
+    found = histories(path, ("KHL", "KHLA", "Known Hub Cache and Hub Cluster Cache", "LNI", "Node Route Cache and Addressed Packet Forwarding", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QHT", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
     if found is None:
         print("first revisions not compared: this is not the 2023 export")
         return
@@ -1023,6 +1063,7 @@ def compare_histories(path, names, up, tls_child, programs, search_names, hub_na
     print("the TLS child: first revisions found again")
     compare_ping_pong(found)
     compare_khl(found["KHL"])
+    compare_neighbour_information(found, neighbour_names)
     compare_search(found, search_names)
     compare_hub_list(found["KHLA"], hub_names)
     for root, (paths, cited) in singles.items():
@@ -1057,6 +1098,7 @@ if __name__ == "__main__":
     search_names = search()
     hub_names = hub_list_request()
     query_hash_table()
+    neighbour_names = neighbour_information()
     singles = {
         "QH2": single_example("query-hit", "QH2", ("The node that sends the results", "The results"), {"QH2"}),
         "PUSH": single_example("push", "PUSH", ("The packet: /PUSH",), {"PUSH", "ROUTE"}),
@@ -1073,7 +1115,7 @@ if __name__ == "__main__":
     tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, the packets of a search with their examples, the request for hubs and its answer with their examples, a query hit, a push and a query hash table with their examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, names in hits, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, the packets of a search with their examples, the request for hubs and its answer with their examples, a query hit, a push, a query hash table, a /LNI and a /KHL with their examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, gtk-gnutella names in hits, size in hits, hash in hits with its examples, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
-        compare_histories(filename, names, up, tls_child, programs, search_names, hub_names, singles)
+        compare_histories(filename, names, up, tls_child, programs, search_names, hub_names, singles, neighbour_names)
