@@ -1,8 +1,8 @@
 # Searching through hubs
 
-A node searches Gnutella2 by sending its query to one hub after another. This page covers the steps of a search and the four packets that carry it: the query `/Q2`, the request for a query key `/QKR`, the answer `/QKA` and the acknowledgement `/QA`. The results come back in query hits, `/QH2`, which have [a page of their own](query-hit.md). [A first search, step by step](first-search.md) shows a whole exchange. The steps and the formats come from the wiki (H1 to H14). Five inspected clients write some of these packets (W1 to W10).
+A node searches Gnutella2 by sending its query to one hub after another. This page covers the steps of a search and the four packets that carry it: the query `/Q2`, the request for a query key `/QKR`, the answer `/QKA` and the acknowledgement `/QA`. The results come back in query hits, `/QH2`, which have [a page of their own](query-hit.md). [A first search, step by step](first-search.md) shows a whole exchange. The steps and the formats come from the wiki (H1 to H14). Five inspected clients write some of these packets (W1 to W11). R1 to R6 say what three clients read in `/QKA` and `/QA`.
 
-**Status.** Working description. The byte examples are synthetic. The source claims come from reading five clients at pinned commits on 29 December 2026. No run is recorded.
+**Status.** Working description. The byte examples are synthetic. The source claims come from reading six clients at pinned commits on 29 and 30 December 2026. No run is recorded.
 
 ## The steps of a search
 
@@ -117,6 +117,8 @@ The payload is the GUID of the query (H10). The wiki lists these children (H12):
 
 A hub that performs the query names itself and each neighbouring hub in a `D`, even if it did not pass the query to that neighbour: the hash table already showed that it has no match. A hub that is too busy can send `RA` without performing the query (H12). A hub sends the acknowledgement as soon as it can, because a searcher that waits too long turns to other hubs (H1).
 
+For the address of the hub that sent the acknowledgement, Shareaza, Quazaa and GnucDNA write `FR`, as in the wiki (W8, W9, W11), and Sharelin reads that name (R6). GnucDNA's reader has the name `FA` instead (R4).
+
 This packet acknowledges a query. The acknowledgement in [the header of a UDP datagram](udp-header.md) is a different one: it says that a datagram has arrived.
 
 ## Limits for the searcher
@@ -150,8 +152,22 @@ Over UDP, each packet follows [the header of a datagram](udp-header.md). The [fi
 | W8 | Shareaza writes `/QA` with `TS`, `FR` and `RA`. `FR` holds an IPv4 address without a port. When the query was performed, a `D` for itself follows. It can add a `D` for other connected hubs, and `S` with or without a time. | Source. SHAREAZA, commit `82d9562582bbec055311691d4fa8d960382b7e49`, `shareaza/NeighboursWithG2.cpp`, `CNeighboursWithG2::CreateQueryWeb`; `shareaza/HubHorizon.cpp`, `CHubHorizonPool::AddHorizonHubs`. Writing. |
 | W9 | Quazaa writes `/QA` with `TS`, `FR`, `RA` and `V`, which holds its [vendor code](../identifiers/vendors.md). When the query was performed, a `D` for itself follows. It can add a `D` for other connected hubs, and `S` without a time. | Source. QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/NetworkCore/neighboursg2.cpp`, `CNeighboursG2::createQueryAck`; `Quazaa/NetworkCore/hubhorizon.cpp`, `CHubHorizonPool::addHorizonHubs`. Writing. |
 | W10 | g2cd writes `/QA` with `TS`, a `D` for itself, and `S` with a time for hubs from its cache. It can add a `D` for connected hubs. The times have the size of `time_t` in the build, where the wiki gives 32 bits (H12). | Source. G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041`, `G2Packet.c`, `g2_packet_search_finalize`, `g2_packet_hub_qht_done`, `fill_d_packet`, `write_nats_to_packet`. Writing. |
+| W11 | GnucDNA writes the GUID of `/QA` and, when it has a value for them, `TS`, `D`, `S` without a time, `RA` with 32 bits, and `FR` with an IPv4 address and a port. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Protocol.cpp`, `CG2Protocol::Encode_QA`. Writing. |
 
 Each row says what the cited code writes at the catalogued commit. It does not say that a release sent such a packet or that the network carries it.
+
+## What three clients read in /QKA and /QA
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| R1 | GnucDNA reads `QK`, `SNA` and `QNA` from `/QKA`. It takes the first four bytes of `QK` as the key. In `SNA` and `QNA` it reads an IPv4 address, and the port when there is one. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Protocol.cpp`, `CG2Protocol::Decode_QKA`. Reading. |
+| R2 | gtk-gnutella reads the payload of `QK` from `/QKA` as raw bytes. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/guess.c`, `guess_extract_g2_qk`. Reading. |
+| R3 | Sharelin reads `QK` from `/QKA` as an integer of 32 bits. It reads an IPv4 address from `SNA`, and one from `QNA` with the port when there is one. | Source. SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/search/keygather.cpp`, `KeyGather::onQKA`. Reading. |
+| R4 | GnucDNA reads the GUID, `TS`, `D`, `S`, `RA` and `FA` from `/QA`. It reads a `D` of eight bytes, an `S` with or without a time, and an `RA` of 16 or 32 bits. In `FA` it reads an IPv4 address, and the port when there is one. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Protocol.cpp`, `CG2Protocol::Decode_QA`. Reading. |
+| R5 | gtk-gnutella reads the GUID, `D`, `S` and `RA` from `/QA`, and `TS` when there is an `RA` that is not zero. It reads a `D` of eight bytes, and an `RA` of 16 or 32 bits. It takes the address and the port from an `S` of six bytes, or of ten when a time follows. It reads `TS` as an integer of variable length. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/guess.c`, `guess_g2_rpc_handle`, `guess_handle_qa`, `guess_extract_g2_ts`. Reading. |
+| R6 | Sharelin reads the GUID, `D`, `S` and `FR` from `/QA`. It takes an IPv4 address from `D` and from `FR`, and an IPv4 address and a port from `S`. | Source. SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/search/search.cpp`, `Search::onQA`. Reading. |
+
+Each row says which names and forms the cited code reads at the cited commit. It does not say that a release did so.
 
 ## What the wiki says
 
