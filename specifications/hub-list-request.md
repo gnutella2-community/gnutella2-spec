@@ -86,4 +86,4 @@ The row records a definition. It does not say that the client sends either packe
 
 ## Related pages
 
-[Finding hubs through a GWebCache](gwebcache.md) says where a node can get the addresses of candidate hubs. [Searching through hubs](search.md) says how it uses the hubs that it knows. [Root packets and names](../identifiers/packets.md) lists the root names that the wiki lists. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.
+[Finding hubs and keeping connections](connections.md) says where a node can get the addresses of candidate hubs. [Searching through hubs](search.md) says how it uses the hubs that it knows. [Root packets and names](../identifiers/packets.md) lists the root names that the wiki lists. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.

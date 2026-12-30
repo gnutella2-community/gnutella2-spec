@@ -190,4 +190,4 @@ Each row says which names and forms the cited code reads at the cited commit. It
 
 ## Related pages
 
-[A first search, step by step](first-search.md) gives a query, its acknowledgement and its result over TCP. [Answering a search](query-hit.md) covers the query hit, `/QH2`, which carries the results. [Finding hubs through a GWebCache](gwebcache.md) says where a node can get the addresses of candidate hubs. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.
+[A first search, step by step](first-search.md) gives a query, its acknowledgement and its result over TCP. [Answering a search](query-hit.md) covers the query hit, `/QH2`, which carries the results. [Finding hubs and keeping connections](connections.md) says where a node can get the addresses of candidate hubs. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.

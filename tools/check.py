@@ -47,6 +47,8 @@ Without an export it checks:
   and each claim about the wiki names its path and cites the section and a
   catalogued revision
 - the pages under specifications/: each claim in a column Claims has a row on the same page
+- the example of an exchange with a GWebCache: the form of the request and of each line, and that
+  the first candidate is the hub in the example of a TCP connection
 - the hash in /QH2/H/URN: the table holds the strings and hash sizes that the
   script expects, and the two fixtures decode to their trees, start with their
   string, have the length that the hash sizes give and match the page
@@ -579,6 +581,22 @@ def wiki_claims(page):
         claims.append(match.groups())
     check(all(number in source_revisions(key) for _, key, number in claims), "revision of a claim about the wiki")
     return claims
+
+
+def gwebcache():
+    # The answer in the example has the layouts of the page, its candidates are addresses for
+    # documentation, and the first one is the hub of the page on the TCP connection.
+    page = (BASE / "specifications/gwebcache.md").read_text(encoding="utf-8")
+    blocks = re.findall(r"```text\n(.*?)```", section(page, "Example"), re.S)
+    check(len(blocks) == 2 and re.match(r"GET /gwc\.php\?client=[A-Z]{4}[0-9.]{1,16}&net=gnutella2&get=1&ping=1 HTTP/1\.1\n", blocks[0]), "request of the GWebCache example")
+    layouts = {"I": r"I\|pong\|[^|]+\|gnutella2", "H": r"H\|((?:192\.0\.2|198\.51\.100|203\.0\.113)\.\d+:\d+)\|(\d+)", "U": r"U\|http://[^|]+\|\d+"}
+    matches = [re.fullmatch(layouts.get(line[0], "$^"), line) for line in blocks[1].splitlines()]
+    check(all(matches) and [match[0][0] for match in matches] == list("IHHU"), "answer of the GWebCache example")
+    hosts = [match.groups() for match in matches[1:3]]
+    tcp = (BASE / "specifications/tcp-connection.md").read_text(encoding="utf-8")
+    check(f"Listen-IP: {hosts[0][0]}\n" in section(tcp, "The three blocks").split("The hub answers:")[1], "first candidate of the GWebCache example")
+    ages = " and ".join(str(int(age) // 60) for _, age in hosts)
+    check(all(int(age) % 60 == 0 for _, age in hosts) and f"Their ages, {ages} minutes," in page, "ages of the GWebCache example")
 
 
 def routing():
@@ -1239,6 +1257,7 @@ if __name__ == "__main__":
     programs = software()
     packet_structure()
     data_types()
+    gwebcache()
     routing()
     hub_or_leaf()
     udp_header()

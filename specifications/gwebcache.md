@@ -4,7 +4,16 @@
 
 A GWebCache is an HTTP service that keeps two lists: addresses of nodes and addresses of other caches. A client that seeks hubs can ask one for candidate addresses. This page covers three things: how a request selects Gnutella2, which lines of the answer carry candidates, and where the cache's part ends and the G2 handshake begins.
 
-It does not specify GWebCache. Other ways to find hubs are outside this page. [Opening a TCP connection](tcp-connection.md) describes the handshake. [Claims and evidence](../evidence.md) defines the kinds of evidence.
+It does not specify GWebCache. [Finding hubs and keeping connections](connections.md) lists the other ways to find hubs. [Opening a TCP connection](tcp-connection.md) describes the handshake. [Claims and evidence](../evidence.md) defines the kinds of evidence.
+
+## When to ask a cache
+
+GWebCaches are scripts on the web servers of volunteers. The developers' guide sets these limits for a client (H7, H8, H10):
+
+- Ask a cache only when there is no other way to find hosts. The client's own list of hosts and the headers of the handshake come first. At its start, a client should try about 20 addresses from its list before it asks a cache.
+- Send at most one request an hour.
+- Pick a cache at random from a list, and do not write the addresses of caches into the program itself. A default list can come with it.
+- When a cache cannot be reached, or answers with an error or with something that has not the form of [the lines below](#the-answer), remove it from the list and do not ask it again.
 
 ## The request
 
@@ -16,6 +25,7 @@ A client sends an HTTP GET request with its parameters in the query (H1). The ta
 | `net=gnutella2` | Names the network. The developers' guide has `net=shareaza` in its examples | H2, H3 |
 | `client` | Identifies the client. The inspected request paths send a [vendor code](../identifiers/vendors.md) of four characters, and some append the version | H4, R1 to R7 |
 | `version` | Gives the version when it does not follow the code in `client` | H4, R4 to R7 |
+| `ping=1` | Asks for the pong line. Optional | H9, R1, R2, R4, R5 |
 
 The guide describes the code as four uppercase letters, and the version after it as at most 16 characters (H4). All seven inspected request paths send `get=1` (R1 to R7). Six set `net=gnutella2`. GnucDNA uses that value unless the application that embeds it supplies another (R6).
 
@@ -35,6 +45,33 @@ I|support|network
 - An `H` line gives the address of a node, which is a candidate, and a `U` line gives the address of a cache. The age is the number of seconds since the address was submitted (H5, B2).
 - A pong line can name the networks that the cache serves, joined by hyphens (H6).
 - The guide says that a client should allow further fields and other lines of the same form (H5).
+
+## Example
+
+The exchange is synthetic: the names and versions are invented, and the addresses are reserved for documentation. A leaf that knows no hub asks a cache. The empty line that ends the headers is not shown.
+
+```text
+GET /gwc.php?client=TEST1.0&net=gnutella2&get=1&ping=1 HTTP/1.1
+Host: cache.example.net
+Connection: close
+```
+
+The body of the answer:
+
+```text
+I|pong|ExampleCache 1.0|gnutella2
+H|198.51.100.2:6346|1200
+H|203.0.113.9:6346|4380
+U|http://gwc.example.org/gwc.php|86400
+```
+
+The leaf uses the lines as follows:
+
+1. The pong line names `gnutella2`, so the cache serves the network.
+2. The two `H` lines are candidates. The leaf adds both to its list of hubs. Their ages, 20 and 73 minutes, say when someone submitted the address, and not whether the node is still there (B2).
+3. The `U` line is another cache. The leaf adds it to its list of caches for a later time.
+4. The leaf opens a TCP connection to the first candidate, 198.51.100.2 at port 6346. [The three blocks](tcp-connection.md#the-three-blocks) shows how this connection goes on. The leaf keeps it if the two agree on Gnutella2 and the other node is a hub. Otherwise it tries the second candidate.
+5. If neither candidate becomes a neighbour, the leaf tries the hubs that they name in their refusals. It does not ask a cache again within the hour (H7).
 
 ## From a candidate to a hub
 
@@ -88,6 +125,10 @@ This page cites two documents that describe the interface: a developers' guide, 
 | H4 | The guide's parameter `client` holds four uppercase letters that identify the client, then a version of at most 16 characters. The wiki page has a parameter `version` beside `client`. | History. GWC2, version 1.9.4, Step 2. GWCWIKI, revision 11518, section *Specification 2*. |
 | H5 | Each line of an answer starts with a letter or a digit, and vertical bars separate its fields. The guide defines lines that start with `H`, `U` and `I`. An `H` line gives the address of a node, and a `U` line the address of a cache. Both also hold an age, which is the number of seconds since the address was submitted. A client should allow further fields and other lines of the same form. | History. GWC2, version 1.9.4, Step 3. |
 | H6 | The pong line can also name the networks that the cache serves, joined by hyphens. The parameter `support` asks for details of the cache, and the page's example answer is a support line for `gnutella2`. | History. GWCWIKI, revision 11518, sections *Specification 2* for the pong line and *Specification 2.1* for the support line. |
+| H7 | A client must use GWebCache only if it has no other way to discover hosts: its internal host cache and the `X-Try` headers have priority. It must not send more than one request an hour. It picks a cache at random from its list. The URLs of caches must not be hardcoded, but a default list can come with the client. | History. GWC2, version 1.9.4, sections *Summary of Important Things to Remember*, Step 1 and Step 2. |
+| H8 | A client must not ask a cache again that it failed to contact. It must also remove a cache that answers with an HTTP error, with a response that starts with `ERROR`, or with something that it cannot parse. | History. GWC2, version 1.9.4, section *Summary of Important Things to Remember* and Step 2. |
+| H9 | A cache includes the pong line, with its version, in the answer to a ping request. A client can combine requests of different kinds. | History. GWC2, version 1.9.4, Steps 2 and 3. |
+| H10 | A client that needs addresses must first try its internal host cache. At its start, it should try about 20 addresses from there, and only then contact a GWebCache. | History. GWC2, version 1.9.4, Step 5. |
 
 H2 and H3 give two names. No source read here says that `shareaza` and `gnutella2` name the same network for a cache.
 
