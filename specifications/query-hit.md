@@ -217,4 +217,4 @@ Each row says which names and forms the cited code reads at the cited commit. It
 
 ## Related pages
 
-[A first search, step by step](first-search.md) shows this query hit on its way to the searcher. [Searching through hubs](search.md) covers the query. [Asking a node to connect back](push.md) covers the case of a firewalled node. [Another page](../archive/names-in-hits.md) gives the revisions of the wiki that first list and describe each name. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki page and the clients.
+[A first search, step by step](first-search.md) shows this query hit on its way to the searcher. [Searching through hubs](search.md) covers the query. [Asking a node to connect back](push.md) covers the case of a firewalled node. [Downloading a file](download.md) says how to fetch a result. [Another page](../archive/names-in-hits.md) gives the revisions of the wiki that first list and describe each name. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki page and the clients.

@@ -2,17 +2,18 @@
 
 Gnutella2 (G2) is a peer-to-peer protocol for finding and sharing files. This reference describes its packets and exchanges for people who write or maintain a client, and gives the evidence for each claim. Its pages are kept in a [GitHub repository](https://github.com/gnutella2-community/gnutella2-spec), and the [site](https://gnutella2-community.github.io/gnutella2-spec/) shows the same pages.
 
-**Status.** Working draft. It describes 13 of the 18 root packets that the wiki lists, from finding a hub to a search and its results. No page has had an independent technical review. One client run is recorded.
+**Status.** Working draft. It describes 13 of the 18 root packets that the wiki lists, from finding a hub to a search and its results, and the download of a file. No page has had an independent technical review. One client run is recorded.
 
 **Where to start.** Read [words and notation](#words-and-notation), then the pages below in their order. The site menu has the same order. To look up a name, go to the page [root packets and names](identifiers/packets.md).
 
-**A first client.** A small first goal is a leaf that searches through one hub and answers searches, over TCP alone. You need the address of a hub or of a GWebCache. Read these pages:
+**A first client.** A small first goal is a leaf that searches through one hub and answers searches, over TCP alone. It can then download a file. You need the address of a hub or of a GWebCache. Read these pages:
 
 1. The pages up to [a first search](specifications/first-search.md). You can leave the page about the UDP header for later.
 2. In [searching through hubs](specifications/search.md), the sections [The query: /Q2](specifications/search.md#the-query-q2), [The acknowledgement: /QA](specifications/search.md#the-acknowledgement-qa) and [Limits for the searcher](specifications/search.md#limits-for-the-searcher).
 3. [Answering a search](specifications/query-hit.md).
+4. [Downloading a file](specifications/download.md), to fetch one of the results.
 
-These pages do not say how to transfer a file. Compression is optional in each direction of a connection. To read the bytes of the examples as they are, do not offer it ([tcp-connection#H6](specifications/tcp-connection.md#what-the-wiki-says)).
+Compression is optional in each direction of a connection. To read the bytes of the examples as they are, do not offer it ([tcp-connection#H6](specifications/tcp-connection.md#what-the-wiki-says)).
 
 ## The protocol
 
@@ -39,8 +40,12 @@ These pages do not say how to transfer a file. Compression is optional in each d
 - [Searching through hubs](specifications/search.md): the steps of a search, three ways to send a query, the query key and the acknowledgement, with an example of each packet.
 - [Answering a search](specifications/query-hit.md): how a query hit travels, and every name that the wiki lists inside it: the node that sends the results, what it offers, and the name, the size and the hashes of each file, with examples.
 - [Routes to a node or a search](specifications/routing.md): how a hub finds the way for a result and for an addressed packet, where it can forward one, and how long it keeps a route.
-- [Asking a node to connect back](specifications/push.md): the packet `/PUSH`, how it reaches a firewalled node through a hub, and the push handshake.
 - [Asking a hub for other hubs](specifications/hub-list-request.md): the answer `/KHLA` over UDP, and an inferred form of the request `/KHLR`, with an example of each.
+
+### Getting a file
+
+- [Asking a node to connect back](specifications/push.md): the packet `/PUSH`, how it reaches a firewalled node through a hub, and the push handshake.
+- [Downloading a file](specifications/download.md): the HTTP request and its answer, the wait in a queue, files that a node has only in part, and the check of the bytes, with an example.
 
 ### Names and codes
 
@@ -71,7 +76,7 @@ The fixtures hold the bytes of the examples in JSON, with the names and the payl
 | Names inside a /KHL | [khl.json](tests/khl.json) |
 | The TLS child | [tls.json](tests/tls.json) |
 
-The examples of a first search, a search, a query hit, a push and a query hash table belong together. The first search over TCP and the search over UDP show two ways to send the same query, and the others use the same file and the same nodes.
+The examples of a first search, a search, a query hit, a push, a download and a query hash table belong together. The first search over TCP and the search over UDP show two ways to send the same query, and the others use the same file and the same nodes.
 
 [Run 1](tests/run-1.md) records a direct TCP exchange between Shareaza and gtk-gnutella. The [blank sheet](tests/run.md) is for another run of that exchange.
 
