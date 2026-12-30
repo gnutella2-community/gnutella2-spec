@@ -77,7 +77,7 @@ Both directions of the connection must use `application/x-gnutella2`. The initia
 
 ## Agreeing on the roles
 
-Each node declares its role as [hub or leaf](../README.md#words-and-notation) in `X-Hub`, and says in `X-Hub-Needed` what it wants the other node to be. The values are `True` and `False`, in upper or lower case (H4):
+Each node declares its role as [hub or leaf](../README.md#words-and-notation) in `X-Hub`, and says in `X-Hub-Needed` what it wants the other node to be. [Being a hub or a leaf](hub-or-leaf.md) says which role to take. The values are `True` and `False`, in upper or lower case (H4):
 
 - A hub that sends `X-Hub-Needed: False` accepts the other node only as a leaf.
 - A hub that sends `X-Hub-Needed: True` asks the other node to become a hub if it can.

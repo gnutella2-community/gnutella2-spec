@@ -16,6 +16,7 @@ Without an export it checks:
 - the page on routes: the two routes of the example agree with the GUIDs of the first
   search and of the push, the limits on forwarding are the three of the wiki, and each
   claim about the wiki cites the expected source at a catalogued revision
+- the page on roles: each claim about the wiki cites the expected source and revision
 - the page on searching: the script builds the bytes of the four packets from their
   trees and compares them with the fixtures and the page, the names in the examples
   are in the page's tables, and each claim about the wiki cites a catalogued revision
@@ -598,6 +599,11 @@ def routing():
     check(rows == expected, "routes of the example")
     rows = table_rows(section(page, "Forwarding an addressed packet"), "| The packet came | The node can forward it |", "limits on forwarding")
     check(rows == ["| From a leaf over TCP | Anywhere |", "| From a hub | To a leaf only |", "| Over UDP | Not over UDP |"], "limits on forwarding")
+
+
+def hub_or_leaf():
+    page = (BASE / "specifications/hub-or-leaf.md").read_text(encoding="utf-8")
+    check(wiki_claims(page) == [(f"H{number}", "NODES", "1633") for number in range(1, 8)], "sources of the claims about roles")
 
 
 def data_types():
@@ -1234,6 +1240,7 @@ if __name__ == "__main__":
     packet_structure()
     data_types()
     routing()
+    hub_or_leaf()
     udp_header()
     search_names = search()
     first_search()
