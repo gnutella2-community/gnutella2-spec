@@ -66,7 +66,7 @@ The [fixtures](../tests/packet-structure.json) hold the same bytes with the name
 | S2 | For a packet with a body, the function writes the size of the body, the zero byte included when there is one, in one to three bytes, little-endian. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/frame.c`, `g2_frame_recursive_serialize`. Writing. |
 | S3 | For a packet with no body and a name of one byte, the function sets the compound flag and writes no length field. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/frame.c`, `g2_frame_recursive_serialize`. Writing. |
 
-Each row says what the cited code writes at the catalogued commit. It does not say that a release sent such a packet or that the network carries it. On the ping and pong page, [E1 to E3](framing.md#what-the-inspected-writers-produce) describe the length field that the inspected writers of three clients write.
+Each row says what the cited code writes at the catalogued commit. It does not say that a release sent such a packet or that the network carries it. The claims [framing#E1 to E3](framing.md#what-the-inspected-writers-produce) describe the length field that the inspected writers of three clients write.
 
 ## What the wiki says
 

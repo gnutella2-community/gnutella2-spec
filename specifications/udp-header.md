@@ -32,7 +32,7 @@ The low four bits are critical: a receiver that does not understand one that is 
 ## Sending
 
 - **Sequence.** The sender chooses a number that it has not used recently. Consecutive packets need different numbers (H3).
-- **Compression.** Software must support compression, and the sender decides for each packet. It compresses the whole packet first and then splits it (H2). The inspected writers set the flag `01` in every part (W1, W2, W4, W5). The format is zlib (RFC 1950), which is deflate with a header and a checksum (H2).
+- **Compression.** Software must support compression, and the sender decides for each packet. It compresses the whole packet first and then splits it (H2). When they compress a packet, the inspected writers set the flag `01` in each of its parts (W1, W2, W4, W5). The format is zlib (RFC 1950), which is deflate with a header and a checksum (H2).
 - **Size.** Each part has its own header. The wiki recommends an MTU, the largest size of a part, of 500 bytes. A later note on the same page recommends a payload of at most 476 bytes: with this header and the usual 28 bytes for IP and UDP, that makes 512 (H6).
 - **Acknowledgement.** An acknowledgement ends the attempts to send the part that it names. A sender that asked for one sends a part again when no acknowledgement arrives in time, and gives up after a limit. The wiki recommends 10 seconds between attempts and 26 seconds in all (H5, H6).
 

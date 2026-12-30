@@ -618,7 +618,7 @@ def query_hash_table():
     for title, names in (("The reset", QHT_RESET), ("The patch", QHT_PATCH)):
         parts = re.findall(rf"(?ms)^### {title}$(.*?)(?=^##|\Z)", page)
         check(len(parts) == 1, f"section {title} of a /QHT")
-        found = [re.match(r"\| (\d) \| ([^|]+) \| ", row) for row in table_rows(parts[0], "| Bytes | Field | Value |", f"fields of a /QHT: {title}")]
+        found = [re.match(r"\| (\d) \| ([^|]+) \| ", row) for row in table_rows(parts[0], "| Size in bytes | Field | Value |", f"fields of a /QHT: {title}")]
         check(all(found) and [(match[2], int(match[1])) for match in found] == [(name, size) for name, _, size in names], f"fields of a /QHT: {title}")
     full = set()
     for row in table_rows(strings, "| String | Word hash | Byte | Bit |", "/QHT strings"):

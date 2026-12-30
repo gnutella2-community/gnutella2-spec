@@ -34,21 +34,21 @@ A node first sends a reset, which gives the size of the table. It then sends a p
 
 A reset establishes a new table with every bit empty (H7). Its payload has 6 bytes:
 
-| Bytes | Field | Value |
+| Size in bytes | Field | Value |
 |---|---|---|
 | 1 | Command | 0 |
 | 4 | Size of the table in bits | 2^N |
 | 1 | Infinity | 1 |
 
-The wiki calls the size a number of entries. In Gnutella2 an entry has one bit. The size is an integer of 32 bits in the byte order of the packet ([search#H14](search.md#what-the-wiki-says)), and the inspected writers use little-endian (W1 to W3). The *infinity* comes from the similar message of Gnutella, and is always 1 here (H7).
+The wiki calls the size a number of entries. In Gnutella2 an entry has one bit. The size is an integer of 32 bits in the byte order of the packet ([search#H14](search.md#what-the-wiki-says)), and the inspected writers use little-endian, GnucDNA because it copies the size as it is in memory on x86 (W1 to W3). The *infinity* comes from the similar message of Gnutella, and is always 1 here (H7).
 
 ### The patch
 
 A patch has 2^N bits, as many as the table. A bit of 1 changes the bit at the same place in the table, and a bit of 0 leaves it: the new table is the old table XOR the patch (H8). So the first patch after a reset has a 1 at each full bit.
 
-The node can compress the patch with deflate, and can divide it over several packets. It compresses the whole patch first and divides the result (H8). Each packet starts with 5 bytes, and its part of the patch follows:
+The node can compress the patch with deflate, and can divide it over several packets. It compresses the whole patch first and divides the result (H8). The payload of each packet starts with 5 bytes, and its part of the patch follows:
 
-| Bytes | Field | Value |
+| Size in bytes | Field | Value |
 |---|---|---|
 | 1 | Command | 1 |
 | 1 | Number of this part | The first part has number 1 in the inspected writers (W1 to W3) |
@@ -140,7 +140,7 @@ Each row in the two tables says what the cited code does at the cited commit. It
 | H5 | The byte of a value is the value shifted right by 3, and the bit is its lowest three bits. Bit 0 is the least significant. | History. WORDHASH, revision 85162, section *Table Access*. |
 | H6 | Nodes must keep neighbouring hubs up to date with their latest table. They may send a patch with only the difference. Compression should not be applied if the TCP link is compressed. | History. WORDHASH, revision 85162, section *Table Exchange*. |
 | H7 | The reset has a command byte of 0, the table size in entries in 32 bits, and an infinity of one byte that must be 1 in Gnutella2. It establishes a new, clear table in place of any existing one. | History. QHT, revision 2899, sections *Payload* and *Reset*. |
-| H8 | The patch has a command byte of 1, the number of the fragment, the count of fragments, the compression (0 for none, 1 for deflate) and the bits of an entry, which must be 1. The data follows. The whole patch is compressed, not each fragment, and the fragments must be sent in order. The uncompressed patch is as large as the table, and is applied with XOR. | History. QHT, revision 2899, sections *Payload* and *Patch*. |
+| H8 | The patch has a command byte of 1, the number of the part, the count of parts, the compression (0 for none, 1 for deflate) and the bits of an entry, which must be 1. The data follows. The whole patch is compressed, not each part, and the parts must be sent in order. The uncompressed patch is as large as the table, and is applied with XOR. | History. QHT, revision 2899, sections *Payload* and *Patch*. |
 | H9 | A hub must keep an aggregate table of its own content and the tables of its leaves, and supplies it to neighbouring hubs. It copies each full bit. When the sizes differ, one bit becomes several, or several fall on one. One minute is an effective minimum time between updates. Tables must be large enough, and ideally a leaf's table is less than 1% dense. | History. WORDHASH, revision 85162, section *The Aggregate or Superset Table*. |
 | H10 | Before it sends a query to a connection that has given a table, a node looks up its words and URNs. It sends the query if a URN is found or if at least two thirds of the words are, and otherwise drops it. Phrases count as words, and excluded words do not count. | History. WORDHASH, revision 85162, section *Query Filtering*. |
 | H11 | `/QHT` should be sent when the local or aggregate table has changed. A hub that receives it should patch the table of the connection on which it arrived. If the connection is to a leaf, it should also update its aggregate table and queue an update of that table for neighbouring hubs. | History. QHT, revision 2899, sections *Sending* and *Receiving*. |

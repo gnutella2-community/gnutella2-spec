@@ -13,4 +13,4 @@
 | Pong: UTC time, direction and form | Pending |
 | Result and limits | Pending |
 
-Distinguish decoded G2 frames from transport bytes. Record an unexpected encoding as observed. If no pong is observed, record that. Record only pings and pongs with an empty body: this sheet serves the framing topic. Each later topic brings its own sheet. Keep raw traffic and peer identifiers outside the report. Assess independence separately before making an interoperability claim.
+Distinguish decoded G2 frames from transport bytes. Record an unexpected encoding as observed. If no pong is observed, record that. Record only pings and pongs with an empty body: this sheet serves that topic only. A run about another topic needs a sheet of its own. Keep raw traffic and peer identifiers outside the report. Assess independence separately before making an interoperability claim.

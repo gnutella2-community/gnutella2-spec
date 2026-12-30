@@ -24,7 +24,7 @@ A leaf can also send the query over TCP to a hub that it is connected to. It the
 | Over UDP, or from a leaf | Its leaves and its neighbouring hubs |
 | From another hub over TCP | Its leaves only |
 
-A neighbour can give the hub a query hash table, which shows the words that it may have a match for. [Telling a hub what a node shares](query-hash-tables.md) covers these tables. When the hub has a table for a connection, it uses the table to decide whether to send the query there. It drops a query that it has already received (H1, H5). A hub that receives the query from another hub over TCP sends no acknowledgement (H1, H10).
+A neighbour can give the hub a query hash table, which shows the words that it may have a match for. [Telling a hub what a node shares](query-hash-tables.md) covers these tables. When the hub has a table for a connection, it uses the table to decide whether to send the query there. Three inspected clients do not pass the search of another node to a leaf that has given no table ([query-hash-tables#R1 to R3](query-hash-tables.md#how-three-clients-use-a-table)). The hub drops a query that it has already received (H1, H5). A hub that receives the query from another hub over TCP sends no acknowledgement (H1, H10).
 
 ## Common payloads
 
@@ -67,7 +67,7 @@ A search text is a list of words, and a word is a sequence of letters and digits
 | `"river song"` | Both words, in this order |
 | `lake -"river song"` | The word `lake`, without the two others in this order |
 
-A text that is sent to other nodes must have at least one word that is not excluded (H8).
+A text that is sent to other nodes must have at least one word that is not excluded (H8). In the wiki, a word made of digits alone does not go in a query hash table, so it does not help a hub to choose where to send the query ([query-hash-tables#H3](query-hash-tables.md#what-the-wiki-says)).
 
 ## The request for a key: /QKR
 
@@ -168,4 +168,4 @@ Each row says what the cited code writes at the catalogued commit. It does not s
 
 ## Related pages
 
-[Answering a search](query-hit.md) covers the query hit, `/QH2`, which carries the results. [Finding hubs through a GWebCache](gwebcache.md) says where the first hub comes from. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.
+[Answering a search](query-hit.md) covers the query hit, `/QH2`, which carries the results. [Finding hubs through a GWebCache](gwebcache.md) says where a node can get the addresses of candidate hubs. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.

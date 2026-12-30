@@ -40,7 +40,7 @@ I|support|network
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| B1 | After a TCP connection opens, a successful handshake has three header blocks. The two nodes agree on `application/x-gnutella2` in both directions through `Accept` and `Content-Type`. The header `X-Hub` declares the role of its sender. An error can take the place of the last two blocks. | History. HANDSHAKE, revision 2883, sections *Handshaking* and *Headers*. |
+| B1 | After a TCP connection opens, a successful handshake has three header blocks. The two nodes agree on `application/x-gnutella2` in both directions through `Accept` and `Content-Type`. The header `X-Hub` declares the role of its sender. Either of the last two blocks can carry an error instead of the acceptance. | History. HANDSHAKE, revision 2883, sections *Handshaking* and *Headers*. |
 | B2 | An `H` line supplies a candidate address. It does not establish that the node is reachable now, or which protocol and role it will negotiate. | Inferred from H5 and B1. An `H` line in the layout of GWC2 holds an address, a port and an age. None of them states a role. |
 
 ## What the inspected clients request

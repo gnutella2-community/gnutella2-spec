@@ -20,6 +20,8 @@ Pages that cite a client's source name the client by the key in the first column
 
 The pages on [`/LNI` and `/KHL`](specifications/neighbour-information.md), on [query hash tables](specifications/query-hash-tables.md), on [query hits](specifications/query-hit.md) and on [`/PUSH`](specifications/push.md) cite SHAREAZA at the tag `v2.8.0.0-previ.16`, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` of 2026-12-29.
 
+The page on [vendor codes](identifiers/vendors.md) cites SHAREAZA at the commit in the table, and also at other commits, in a table of their own.
+
 ## GWebCache documents
 
 This repository holds no copy of these documents.

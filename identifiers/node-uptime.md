@@ -1,4 +1,4 @@
-# The uptime of a node, `/LNI/UP`
+# The uptime of a node, `/LNI/UP` and `/QH2/UP`
 
 A node can report how long it has been running in a child packet named `UP`. This page covers the uptime that a node reports about itself in `/LNI`, which carries information about the node, and in `/QH2`, a query hit. Other packets and other children are outside its topic.
 
@@ -19,7 +19,7 @@ A node can report how long it has been running in a child packet named `UP`. Thi
 - **Byte order.** W1 has the byte order of the machine, with no conversion. W2 and W3 have little-endian order.
 - **Conditions.** `CG2Protocol::Encode_LNI` and `g2_build_lni` add the child to each `/LNI` packet that they build. `g2_build_qh2_start` adds it to each `/QH2` packet that it begins.
 
-Each row says what the cited code writes at the catalogued commit. It does not say that a release sent the packet or that the network carries it. All the rows are about writing. This page does not cover how a client reads the value.
+Each row says what the cited code writes at the catalogued commit. It does not say that a release sent the packet or that the network carries it. All the rows are about writing. For `/LNI/UP`, [neighbour-information#R2](../specifications/neighbour-information.md#what-two-clients-read) says what gtk-gnutella reads.
 
 ## In the wiki
 
@@ -30,4 +30,4 @@ In the 2023 export, H1 cites the earliest revision by timestamp that lists the n
 
 ## Related pages
 
-[Answering a search](../specifications/query-hit.md#names-that-clients-add) gives the other names that clients add to a query hit. The [source catalogue](../sources.md) identifies the clients, the wiki pages and the export.
+[Keeping neighbours informed](../specifications/neighbour-information.md) covers `/LNI` and its other children. [Answering a search](../specifications/query-hit.md#names-that-clients-add) gives the other names that clients add to a query hit. The [source catalogue](../sources.md) identifies the clients, the wiki pages and the export.
