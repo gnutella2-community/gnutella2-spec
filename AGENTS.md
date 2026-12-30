@@ -14,7 +14,7 @@ These instructions are for anyone, human or agent, who changes the repository.
 
 ## Public texts
 
-Everything pushed here is public or will be, and GitHub keeps pushed commits reachable. This covers pages, commit messages, pull request texts, issues and comments.
+Everything pushed here is public, and GitHub keeps pushed commits reachable. This covers pages, commit messages, pull request texts, issues and comments.
 
 - No text describes the input that reaches a weakness of a client or of the protocol, or the steps, whether or not it is fixed. `SECURITY.md` names the private route.
 - `CONTRIBUTING.md` lists what is never committed, such as raw captures and the wiki exports.

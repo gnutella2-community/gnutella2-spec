@@ -2,5 +2,7 @@
   {"id":"V1","origin":"synthetic","hex":"40 02 41 01 02","tree":{"name":"A","payload":"01 02"}},
   {"id":"V2","origin":"synthetic","hex":"44 05 58 40 02 41 01 02","tree":{"name":"X","children":[{"name":"A","payload":"01 02"}],"payload":""}},
   {"id":"V3","origin":"synthetic","hex":"44 08 58 40 02 41 01 02 00 03 04","tree":{"name":"X","children":[{"name":"A","payload":"01 02"}],"payload":"03 04"}},
-  {"id":"V4","origin":"synthetic","hex":"04 41","tree":{"name":"A","payload":""}}
+  {"id":"V4","origin":"synthetic","hex":"04 41","tree":{"name":"A","payload":""}},
+  {"id":"V5","origin":"synthetic","hex":"44 0E 58 44 06 42 40 01 43 05 00 06 40 02 41 01 02","tree":{"name":"X","children":[{"name":"B","children":[{"name":"C","payload":"05"}],"payload":"06"},{"name":"A","payload":"01 02"}],"payload":""}},
+  {"id":"V6","origin":"synthetic","hex":"80 2C 01 41","name":"A","payload_size":300}
 ]

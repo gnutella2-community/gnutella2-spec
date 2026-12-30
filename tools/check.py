@@ -7,8 +7,12 @@ script makes no network connection and says nothing about any client.
 Without an export it checks:
 - the page on the header of a UDP datagram: the script builds the bytes of the three
   examples from their fields and compares them with the file and the page
-- the page on the structure of a packet: the script builds the bytes of the four
-  examples from their trees and compares them with the fixtures and the page
+- the page on the structure of a packet: the script builds the bytes of the examples
+  from their trees, or from the size of the payload, and compares them with the fixtures
+  and the page, and each claim about the wiki cites a catalogued revision
+- the page on common data types: the script builds the bytes of each value and compares
+  them with the fixtures and the page, and each claim about the wiki cites the catalogued
+  revision
 - the page on searching: the script builds the bytes of the four packets from their
   trees and compares them with the fixtures and the page, the names in the examples
   are in the page's tables, and each claim about the wiki cites a catalogued revision
@@ -28,9 +32,8 @@ Without an export it checks:
 - the page on /LNI and /KHL: the script builds the bytes of both examples and compares
   them with the fixtures and the page, and each claim about the wiki cites a catalogued
   revision
-- the framing page: the five fixtures decode to their trees and match the page
-- the page on names inside a ping and a pong: the fixtures decode to their trees and
-  match the page, its tables name the same paths, and its claims about the wiki
+- the page on ping and pong: the fixtures decode to their trees and match the page, the
+  tables of names and of writers hold the same paths, and the claims about the wiki
   cite the catalogued revisions
 - the page on names inside a /KHL: the fixtures decode to their trees and match
   the page, the tables of names and of writers hold the same paths, and its
@@ -48,7 +51,13 @@ Without an export it checks:
 - the word hash page: the script implements the steps and compares its results
   with the vectors in the file and on the page, and the wiki revisions that the
   page cites match the source catalogue
+- the example of a first search: the script builds the bytes of the five packets, compares
+  them with the fixtures and the page, and compares the packets with those of the pages on
+  searching and on query hits
 - the root inventory: the names, the form of the rows and their source keys
+- the index of names: it holds the names in the tables of the pages under specifications/
+  and identifiers/, each with a link to its table, and no other
+- that README.md gives the number of root packets that have a page
 - the archive page of names in a hit: the form and the order of the rows, that it has
   the names in the tables of the page on query hits, and that it cites the revisions of
   the source catalogue
@@ -95,6 +104,7 @@ With the 2023 export it also checks:
 A reviewer checks the definitions, the writers and the other commits against
 the client's source.
 """
+from datetime import datetime, timezone
 import json
 from pathlib import Path
 import re
@@ -106,7 +116,7 @@ BASE = Path(__file__).resolve().parents[1]
 ROOTS = set("CRAWLA CRAWLR HAW KHL KHLA KHLR LNI PI PO PUSH Q2 QA QH2 QHT QKA QKR UPROC UPROD".split())
 # The sections that hold a table, for the pages with more than one or with the
 # names first.
-HIT_SECTIONS = {"ping-pong": ["Names", "What the inspected writers put in them", "Examples"], "khl": ["Names", "What the inspected writers put in them", "Examples"], "tls": ["Payload", "What the inspected writers put in it", "Example"]}
+HIT_SECTIONS = {"khl": ["Names", "What the inspected writers put in them", "Examples"], "tls": ["Payload", "What the inspected writers put in it", "Example"]}
 # The names inside a ping and a pong: those that the wiki pages PI and PO list,
 # and those that these pages do not hold.
 PING_LISTED = ("/PI/RELAY", "/PI/UDP", "/PO/RELAY")
@@ -157,6 +167,19 @@ STRUCTURE_EXAMPLES = {
     "`/X` with the child `/X/A`": {"name": "X", "children": [CHILD], "payload": ""},
     "`/X` with the child `/X/A` and a payload": {"name": "X", "children": [CHILD], "payload": "03 04"},
     "`/A` with no body": {"name": "A", "payload": ""},
+    "`/X` with the children `/X/B` and `/X/A`. `/X/B` has the child `/X/B/C` and a payload": {"name": "X", "children": [{"name": "B", "children": [{"name": "C", "payload": "05"}], "payload": "06"}, CHILD], "payload": ""},
+}
+# The example that shows a header alone: the text on the page, the name and the size of
+# the payload.
+HEADER_EXAMPLE = ("The header of `/A` with a payload of 300 bytes", "A", 300)
+# The examples of data types, in order: the value and the type on the page, and the bytes.
+DATA_EXAMPLES = {
+    ("1000", "Integer of 32 bits"): (1000).to_bytes(4, "little"),
+    ("1000", "Integer of variable length"): (1000).to_bytes(4, "little").rstrip(b"\0"),
+    ("2026-01-01 00:00:00 UTC", "Time of 32 bits"): int(datetime(2026, 1, 1, tzinfo=timezone.utc).timestamp()).to_bytes(4, "little"),
+    ("192.0.2.1, port 6346", "Node address"): bytes([192, 0, 2, 1]) + (6346).to_bytes(2, "little"),
+    ("`example`, with something after it", "String"): b"example\0",
+    ("`example`, at the end of a payload", "String"): b"example",
 }
 # The examples of the header of a UDP datagram, in order: the text on the page, the
 # flags, the sequence, the part, the count and the payload.
@@ -182,8 +205,55 @@ def check(ok, label):
         raise ValueError(label)
 
 
+def table_paths():
+    # Each path in the first column of a table, with the first section that has it. The
+    # pages under specifications/ come first.
+    found = {}
+    for file in [*sorted((BASE / "specifications").glob("*.md")), *sorted((BASE / "identifiers").glob("*.md"))]:
+        for part in file.read_text(encoding="utf-8").split("\n## ")[1:]:
+            for path in re.findall(r"^\| ((?:/[A-Za-z0-9]{1,8}){2,}) \| ", part, re.M):
+                found.setdefault(path, (file, part.splitlines()[0]))
+    return found
+
+
+def name_index(hub_names):
+    # The index holds the names in the tables of the pages, and no other.
+    found = table_paths()
+    answer = (BASE / "specifications/hub-list-request.md", "The answer: /KHLA")
+    # The page about /KHLA gives the children of NH and CH once, without their path.
+    found.update({f"/KHLA/{name}": answer for name in hub_names})
+    links = {}
+    for path, (file, heading) in found.items():
+        anchor = re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+        place = file.name if file.parent.name == "identifiers" else f"../specifications/{file.name}"
+        links.setdefault(path.rpartition("/")[2], []).append((path, f"[{path}]({place}#{anchor})"))
+    names = sorted(links, key=lambda name: (name.lower(), name))
+    expected = [f"| /{name} | {', '.join(link for _, link in sorted(links[name]))} |" for name in names]
+    page = (BASE / "identifiers/packets.md").read_text(encoding="utf-8")
+    rows = table_rows(section(page, "Names inside the packets"), "| Path ends in | Paths |", "index of names")
+    check(rows == expected, "index of names: " + ("\n".join(sorted(set(expected) ^ set(rows))) or "order"))
+    return len(found)
+
+
+def described_roots():
+    # The root packets with a page, and the count that README.md gives.
+    page = (BASE / "identifiers/packets.md").read_text(encoding="utf-8")
+    rows = table_rows(section(page, "Root packets and their pages"), "| Packet | What it is for | Pages |", "root packets")
+    found = [(name, tuple(re.findall(r"\]\(([^)#]+)\)", row))) for row in rows for name in re.findall(r"`/(\w+)`", row.split(" | ")[0])]
+    named = dict(found)
+    check(len(named) == len(found) and set(named) <= ROOTS, "root packets and their pages")
+    for name, pages in named.items():
+        check(pages, f"no page for /{name}")
+        for link in pages:
+            described = (BASE / "identifiers" / link).read_text(encoding="utf-8")
+            check(re.search(rf"(?<![\w/])/{name}\b", described), f"/{name} is not on the page {link}")
+    stated = re.findall(r"(\d+) of the (\d+) root packets that the wiki lists", (BASE / "README.md").read_text(encoding="utf-8"))
+    check(stated == [(str(len(named)), str(len(ROOTS)))], "count of root packets in README.md")
+
+
 def inventory():
-    rows = (BASE / "identifiers/packets.md").read_text(encoding="utf-8").splitlines()
+    page = (BASE / "identifiers/packets.md").read_text(encoding="utf-8")
+    rows = section(page, "Names that the wiki lists").splitlines()
     sources = (BASE / "sources.md").read_text(encoding="utf-8")
     cited = sources.split("## Historical wiki pages")[1].split("\n## ")[0]
     keys = set(re.findall(r"^\| ([A-Z][A-Z0-9]*) \| ", cited, re.M))
@@ -256,6 +326,10 @@ def claims_columns():
                 cell = row.rstrip("| ").rpartition("| ")[2]
                 check(re.fullmatch(r"[A-Z]\d+(?:(?:, | to )[A-Z]\d+)*", cell), f"{file.name}: column Claims: {cell}")
                 check(set(re.split(", | to ", cell)) <= declared, f"{file.name}: no row for a claim in the column Claims: {cell}")
+        # The table of the ways to send a query has a row of claims in place of a column.
+        for row in re.findall(r"^\| Claims \| .*$", page, re.M):
+            own = re.sub(r"\[[^\]]*\]\([^)]*\)", "", row)
+            check(set(re.findall(r"\b[A-Z]\d+\b", own)) <= declared, f"{file.name}: no row for a claim in the row Claims: {row}")
     check({"query-hit", "push", "neighbour-information"} <= pages, "pages with a column Claims")
 
 
@@ -399,9 +473,14 @@ def encode(tree):
     children = b"".join(encode(child) for child in tree.get("children", []))
     payload = bytes.fromhex(tree["payload"])
     body = children + (b"\0" if children and payload else b"") + payload
-    check(len(body) < 256, "fixture size")
-    control = (1 if body else 0) << 6 | len(tree["name"]) - 1 << 3 | (4 if "children" in tree else 0)
-    return bytes([control or 4, *([len(body)] if body else [])]) + tree["name"].encode("ascii") + body
+    return header(tree["name"], len(body), "children" in tree) + body
+
+
+def header(name, size, compound=False):
+    # The control byte, the shortest length field and the name.
+    width = (size.bit_length() + 7) // 8
+    check(width <= 3, "size of a body")
+    return bytes([(width << 6 | len(name) - 1 << 3 | 4 * compound) or 4]) + size.to_bytes(width, "little") + name.encode("ascii")
 
 
 def decode(raw, level=0):
@@ -471,6 +550,9 @@ def packet_structure():
     built = {text: encode(tree).hex(" ").upper() for text, tree in STRUCTURE_EXAMPLES.items()}
     expected = [{"id": f"V{index}", "origin": "synthetic", "hex": built[text], "tree": tree}
                 for index, (text, tree) in enumerate(STRUCTURE_EXAMPLES.items(), 1)]
+    text, name, size = HEADER_EXAMPLE
+    built[text] = header(name, size).hex(" ").upper()
+    expected.append({"id": f"V{len(built)}", "origin": "synthetic", "hex": built[text], "name": name, "payload_size": size})
     check(cases == expected, "packet structure fixtures")
     examples, parts = section(page, "Examples").split("\nThese are the parts of V3:\n")
     rows = [f"| {v['id']} | {text} | `{v['hex']}` |" for v, text in zip(cases, built)]
@@ -480,6 +562,25 @@ def packet_structure():
     pieces = [*cases[2]["hex"].split()[:3], cases[0]["hex"], "00", cases[2]["tree"]["payload"]]
     check([row.split(" | ")[0] for row in table_rows(parts, "| Bytes | Part |", "packet structure part")] == [f"| `{piece}`" for piece in pieces], "parts of V3 differ from its bytes")
     check(not {tree["name"] for tree in STRUCTURE_EXAMPLES.values()} & ROOTS, "illustrative name in historical inventory")
+    check(wiki_claims(page) == {("FRAME", "1636"), ("DATATYPES", "85128")}, "revisions of the claims about the structure of a packet")
+
+
+def wiki_claims(page):
+    # The source keys and revisions that the claims about the wiki cite, each in the catalogue.
+    cited = re.findall(r"^\| H\d+ \| .* \| History\. ([A-Z0-9]+), revision (\d+), sections? .*\. \|$", section(page, "What the wiki says"), re.M)
+    check(len(cited) == len(re.findall(r"^\| H\d+ \|", page, re.M)), "syntax of a claim about the wiki")
+    check(all(number in source_revisions(key) for key, number in cited), "revision of a claim about the wiki")
+    return set(cited)
+
+
+def data_types():
+    page = (BASE / "specifications/data-types.md").read_text(encoding="utf-8")
+    cases = json.loads((BASE / "tests/data-types.json").read_text(encoding="utf-8"))
+    built = [(f"V{index}", value, kind, raw.hex(" ").upper()) for index, ((value, kind), raw) in enumerate(DATA_EXAMPLES.items(), 1)]
+    check(cases == [{"id": key, "origin": "synthetic", "value": value.replace("`", ""), "type": kind, "hex": raw} for key, value, kind, raw in built], "data type fixtures")
+    rows = [f"| {key} | {value} | {kind} | `{raw}` |" for key, value, kind, raw in built]
+    check(table_rows(section(page, "Examples"), "| ID | Value | Type | Bytes |", "data type example") == rows, "data type examples differ from the page")
+    check(wiki_claims(page) == {("DATATYPES", "85128")}, "revisions of the claims about data types")
 
 
 def udp_header():
@@ -520,6 +621,36 @@ def search():
     check(len(cited) == len(re.findall(r"^\| H\d+ \|", page, re.M)), "search claim syntax")
     check({key for key, _ in cited} == SEARCH_KEYS and all([number] == list(source_revisions(key)) for key, number in cited), "revisions of the search claims")
     return names
+
+
+def first_search():
+    # One search over TCP: three packets are those of other pages, or differ from them
+    # in one thing.
+    page = (BASE / "specifications/first-search.md").read_text(encoding="utf-8")
+    cases, searches, hits = (json.loads((BASE / f"tests/{name}.json").read_text(encoding="utf-8")) for name in ("first-search", "search", "query-hit"))
+    check([v["tree"]["name"] for v in cases] == ["Q2", "QA", "Q2", "QH2", "QH2"], "packets of the first search")
+    rows = []
+    for index, v in enumerate(cases, 1):
+        raw = encode(v["tree"]).hex(" ").upper()
+        check(v == {"id": f"V{index}", "origin": "synthetic", "step": v["step"], "hex": raw, "tree": v["tree"]}, f"first search fixture V{index}")
+        rows.append(f"| V{index} | {v['step']} | `/{v['tree']['name']}` | `{raw}` |")
+    check(table_rows(section(page, "The packets"), "| ID | Step | Packet | Bytes |", "first search") == rows, "first search differs from the page")
+    query, acknowledgement, forwarded, hit, passed = (v["tree"] for v in cases)
+    keyed = searches[2]["tree"]
+    check(query == {**keyed, "children": [child for child in keyed["children"] if child["name"] != "UDP"]}, "query of the first search")
+    check(forwarded == query, "the hub sends the query that it received")
+    check(acknowledgement == searches[3]["tree"] and hit == hits[0]["tree"], "acknowledgement or hit of the first search")
+    check(hit["payload"].startswith("00 ") and passed == {**hit, "payload": "01" + hit["payload"][2:]}, "hop count of the first search")
+    check(hit["payload"][3:] == query["payload"] == acknowledgement["payload"], "GUID of the first search")
+    # The answering node is the one of the /LNI example, and the word is in the name of its file.
+    neighbours = json.loads((BASE / "tests/neighbour-information.json").read_text(encoding="utf-8"))
+    said, answered = ({child["name"]: child["payload"] for child in tree["children"]} for tree in (neighbours[0]["tree"], hit))
+    check(all(said[name] == answered[name] for name in ("GU", "NA", "FW")), "the answering node of the first search")
+    word = next(child["payload"] for child in query["children"] if child["name"] == "DN")
+    result = next(child for child in hit["children"] if child["name"] == "H")
+    file = next(child["payload"] for child in result["children"] if child["name"] == "DN")
+    shared = section((BASE / "specifications/query-hash-tables.md").read_text(encoding="utf-8"), "Examples").partition("| ID | Packet | Bytes |")[0]
+    check(word in file and f"| `{bytes.fromhex(word).decode()}` |" in shared, "the word of the first search")
 
 
 def hub_list_request():
@@ -618,7 +749,7 @@ def query_hash_table():
     for title, names in (("The reset", QHT_RESET), ("The patch", QHT_PATCH)):
         parts = re.findall(rf"(?ms)^### {title}$(.*?)(?=^##|\Z)", page)
         check(len(parts) == 1, f"section {title} of a /QHT")
-        found = [re.match(r"\| (\d) \| ([^|]+) \| ", row) for row in table_rows(parts[0], "| Bytes | Field | Value |", f"fields of a /QHT: {title}")]
+        found = [re.match(r"\| (\d) \| ([^|]+) \| ", row) for row in table_rows(parts[0], "| Size in bytes | Field | Value |", f"fields of a /QHT: {title}")]
         check(all(found) and [(match[2], int(match[1])) for match in found] == [(name, size) for name, _, size in names], f"fields of a /QHT: {title}")
     full = set()
     for row in table_rows(strings, "| String | Word hash | Byte | Bit |", "/QHT strings"):
@@ -693,12 +824,12 @@ def compare_search(found, names):
 
 
 def ping_pong():
-    page, writers = writer_table("ping-pong", "What the inspected writers put in them", "Encoder", PING_LISTED + PING_UNLISTED)
+    page, writers = writer_table("framing", "What the inspected writers put in the children", "Encoder", PING_LISTED + PING_UNLISTED, "specifications")
     paths = sorted(PING_LISTED + PING_UNLISTED)
     check(writers == [(path, key) for path, keys in PING_CLIENTS.items() for key in keys], "ping-pong writers")
     # The first table points to every row about a name, and to the wiki's claim.
     named = []
-    for row in table_rows(section(page, "Names"), "| Path | Payload | From |", "ping-pong names"):
+    for row in table_rows(section(page, "Names inside a ping and a pong"), "| Path | Payload | From |", "ping-pong names"):
         match = re.fullmatch(r"\| (/P[IO]/[A-Z]+) \| [^|\s][^|]* \| (?:(H[12]), )?(W\d+(?:, W\d+)*) \|", row)
         check(match, "ping-pong name row syntax")
         path, claim, cited = match.groups()
@@ -709,15 +840,18 @@ def ping_pong():
     check(named == paths, "ping-pong names")
     for claim, key, names in (("H1", "PI", PING_LISTED[:2]), ("H2", "PO", PING_LISTED[2:])):
         cited = " and ".join(", ".join(rf"\*{name}\*" for name in ("Children", *names)).rsplit(", ", 1))
-        found = re.findall(rf"^- \*\*{claim}\.\*\* The page \*{key}\* lists .* \(source {key}, revision (\d+), sections {cited}\)\.$", page, re.M)
+        found = re.findall(rf"^\| {claim} \| The page \*{key}\* lists .* \| History\. {key}, revision (\d+), sections {cited}\. \|$", page, re.M)
         check(found == list(source_revisions(key)), f"ping-pong claim {claim}")
-        line = next(line for line in page.splitlines() if line.startswith(f"- **{claim}.**"))
+        line = next(line for line in page.splitlines() if line.startswith(f"| {claim} |"))
         check(set(re.findall(r"`(/P[IO]/[A-Z]+)`", line)) == set(names), f"ping-pong names in {claim}")
     absent = [", ".join(f"`{path[4:]}`" for path in PING_UNLISTED if path.startswith(root)) for root in ("/PI/", "/PO/")]
     absent = [" and ".join(text.rsplit(", ", 1)) for text in absent]
-    claim = f"- **H3.** The page *PI* does not hold the names {absent[0]}, and the page *PO* does not hold the names {absent[1]} (sources PI and PO, every revision in the 2023 export)."
+    claim = f"| H3 | The page *PI* does not hold the names {absent[0]}, and the page *PO* does not hold the names {absent[1]}. | History. PI and PO, every revision in the 2023 export. |"
     check(page.count(f"\n{claim}\n") == 1, "ping-pong claim H3")
-    check(re.findall(r"^- \*\*(H\d+)\.\*\*", page, re.M) == ["H1", "H2", "H3"], "ping-pong claims")
+    sources = "\n".join(re.findall(r"^\| [A-Z]\d+ \| .* \| (History\. .*) \|$", page, re.M))
+    cited = re.findall(r"\b([A-Z0-9]+), revision (\d+), ", sources)
+    check(re.findall(r"^\| (H\d+) \| ", page, re.M) == ["H1", "H2", "H3", "H4", "H5"], "claims about the wiki on the ping and pong page")
+    check({key for key, _ in cited} == {"FRAME", "PI", "PO"} and all(number in source_revisions(key) for key, number in cited), "revisions of the claims on the ping and pong page")
     rows = []
     cases = json.loads((BASE / "tests/ping-pong.json").read_text(encoding="utf-8"))
     check(len(cases) == len(PING_EXAMPLES), "ping-pong example count")
@@ -911,11 +1045,12 @@ def vendors():
     return len({code for code, _ in rows})
 
 
-def writer_table(slug, heading, label, paths):
+def writer_table(slug, heading, label, paths, folder="identifiers"):
     # The rows of the table of writers in a section, as pairs of path and client.
     # citations() checks that each commit is the pinned one.
-    page = (BASE / f"identifiers/{slug}.md").read_text(encoding="utf-8")
-    only_tables_in(page, HIT_SECTIONS.get(slug, [heading]), slug)
+    page = (BASE / f"{folder}/{slug}.md").read_text(encoding="utf-8")
+    if folder == "identifiers":
+        only_tables_in(page, HIT_SECTIONS.get(slug, [heading]), slug)
     clients = client_table()
     symbol = r"`[^`|\s][^`|]*`"
     symbols = f"{symbol}, {symbol}(?: and {symbol})*"
@@ -970,7 +1105,7 @@ def citations():
     pins = client_pins()
     releases = release_pins()
     count = 0
-    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/node-uptime.md", BASE / "identifiers/ping-pong.md", BASE / "identifiers/khl.md", BASE / "identifiers/tls.md"]:
+    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/node-uptime.md", BASE / "identifiers/khl.md", BASE / "identifiers/tls.md"]:
         for line in page.read_text(encoding="utf-8").splitlines():
             for token in re.findall(r"`([0-9a-fA-F]{7,})`", line) + re.findall(r"\bcommit\s+([^\s,.;]+)", line):
                 check(re.fullmatch(r"`?[0-9a-f]{40}`?", token), "abbreviated or uppercase commit")
@@ -1070,9 +1205,13 @@ if __name__ == "__main__":
     titles = inventory()
     programs = software()
     packet_structure()
+    data_types()
     udp_header()
     search_names = search()
+    first_search()
     hub_names = hub_list_request()
+    indexed = name_index(hub_names)
+    described_roots()
     query_hash_table()
     neighbour_names = neighbour_information()
     singles = {
@@ -1090,7 +1229,7 @@ if __name__ == "__main__":
     tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, programs that the wiki names, the structure of a packet with its examples, the header of a UDP datagram with its examples, the packets of a search with their examples, the request for hubs and its answer with their examples, a query hit with its names and its examples, a push, a query hash table, a /LNI and a /KHL with their examples, 5 synthetic vectors, 2 equivalent pairs, {codes} vendor codes, uptime page, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, programs that the wiki names, the structure of a packet with its examples, the common data types with their examples, the header of a UDP datagram with its examples, the packets of a search with their examples, a first search over TCP, the request for hubs and its answer with their examples, a query hit with its names and its examples, a push, a query hash table, a /LNI and a /KHL with their examples, 5 synthetic vectors, 2 equivalent pairs, {indexed} paths in the index, {codes} vendor codes, uptime page, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
         compare_histories(filename, hit, up, tls_child, programs, search_names, hub_names, singles, neighbour_names)

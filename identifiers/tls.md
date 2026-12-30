@@ -38,10 +38,10 @@ The [fixture](../tests/tls.json) holds the same bytes with the decoded name, and
 - **H2.** The presence of `/LNI/TLS` indicates that the node can initiate and receive TLS connections. Any node that supports TLS can send the child. The section defines no payload (source LNI, revision 85146 of 2014-02-09, section */LNI/TLS*).
 - **H3.** `/PUSH/TLS` indicates that the sending host can accept TLS connections. It has no payload (source PUSH, revision 85150 of 2014-02-28, section */PUSH/TLS*).
 - **H4.** The page *QH2* lists `/QH2/TLS` (source QH2, revision 85141 of 2014-02-09, section *Children*).
-- **H5.** The presence of `/QH2/TLS` indicates that the servent supports TLS connections. The section advises sending the child when the sender can initiate and receive them. The section defines no payload (source QH2, revision 85142 of 2014-02-09, section */QH2/TLS*).
+- **H5.** The presence of `/QH2/TLS` indicates that the node supports TLS connections. The section advises sending the child when the sender can initiate and receive them. The section defines no payload (source QH2, revision 85142 of 2014-02-09, section */QH2/TLS*).
 
 In the 2023 export, H1, H3 and H4 cite the earliest revision by timestamp that lists the name, and H2, H3 and H5 the earliest that describes it.
 
 ## Related pages
 
-The [root packets](packets.md) page lists the root names that the wiki lists. [Direct TCP ping and pong](../specifications/framing.md) explains the control byte and the length field. The [source catalogue](../sources.md) identifies the client, the wiki pages and the export.
+The page [root packets and names](packets.md) lists the root names that the wiki lists. [The structure of a packet](../specifications/packet-structure.md) explains the control byte and the length field. [Keeping neighbours informed](../specifications/neighbour-information.md), [asking a node to connect back](../specifications/push.md) and [answering a search](../specifications/query-hit.md) cover the three packets. The [source catalogue](../sources.md) identifies the client, the wiki pages and the export.

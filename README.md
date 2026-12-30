@@ -2,55 +2,90 @@
 
 Gnutella2 (G2) is a peer-to-peer protocol for finding and sharing files. This reference describes its packets and exchanges for people who write or maintain a client, and gives the evidence for each claim. Its pages are kept in a [GitHub repository](https://github.com/gnutella2-community/gnutella2-spec), and the [site](https://gnutella2-community.github.io/gnutella2-spec/) shows the same pages.
 
-**Status.** Working draft. It covers a small part of the protocol. No page has had an independent technical review. One client run is recorded.
+**Status.** Working draft. It describes 13 of the 18 root packets that the wiki lists, from finding a hub to a search and its results. No page has had an independent technical review. One client run is recorded.
 
-New to Gnutella2? Read [words and notation](#words-and-notation), then [the structure of a packet](specifications/packet-structure.md) and [direct TCP ping and pong](specifications/framing.md), which goes from the bytes of two small packets to a recorded run. To write a client, go on with [opening a TCP connection](specifications/tcp-connection.md), [keeping neighbours informed](specifications/neighbour-information.md), [telling a hub what a node shares](specifications/query-hash-tables.md), [the header of a UDP datagram](specifications/udp-header.md), [asking a hub for other hubs](specifications/hub-list-request.md), [searching through hubs](specifications/search.md), [answering a search](specifications/query-hit.md) and [asking a node to connect back](specifications/push.md).
+**Where to start.** Read [words and notation](#words-and-notation), then the pages below in their order. The site menu has the same order. To look up a name, go to the page [root packets and names](identifiers/packets.md).
+
+**A first client.** A small first goal is a leaf that searches through one hub and answers searches, over TCP alone. You need the address of a hub or of a GWebCache. Read these pages:
+
+1. The pages up to [a first search](specifications/first-search.md). You can leave the page about the UDP header for later.
+2. In [searching through hubs](specifications/search.md), the sections [The query: /Q2](specifications/search.md#the-query-q2), [The acknowledgement: /QA](specifications/search.md#the-acknowledgement-qa) and [Limits for the searcher](specifications/search.md#limits-for-the-searcher).
+3. [Answering a search](specifications/query-hit.md).
+
+These pages do not say how to transfer a file. Compression is optional in each direction of a connection. To read the bytes of the examples as they are, do not offer it ([tcp-connection#H6](specifications/tcp-connection.md#what-the-wiki-says)).
 
 ## The protocol
 
 ### Packets on the wire
 
-- [The structure of a packet](specifications/packet-structure.md): the control byte, the length, the name, the children and the payload, with four examples.
+- [The structure of a packet](specifications/packet-structure.md): the control byte, the length, the name, the children and the payload, and the steps to read them, with six examples.
+- [Common data types](specifications/data-types.md): the bytes of an integer, a time, a node address, a GUID and a string.
 - [The header of a UDP datagram](specifications/udp-header.md): the eight bytes before a packet that travels over UDP, how a packet is split, and the acknowledgement, with three examples.
-- [Direct TCP ping and pong](specifications/framing.md): the bytes of `/PI` and `/PO` with an empty body, what the inspected writers and readers of three clients do with them, and one compound packet.
-- [Names inside a ping and a pong](identifiers/ping-pong.md): children of `/PI` and `/PO` that the wiki lists or that GnucDNA writes, with their payloads, and two examples of a ping.
-- [Names inside a /KHL](identifiers/khl.md): children of `/KHL` that the wiki lists, with their payloads, what one function of GnucDNA and one of Quazaa write there, and three examples.
-- [Root packets](identifiers/packets.md): the names that the wiki lists, and the pages of this reference about some of them.
 
 ### Finding hubs and connecting
 
 - [Finding hubs through a GWebCache](specifications/gwebcache.md): the request, the lines of the answer, and where the G2 handshake begins.
-- [Asking a hub for other hubs](specifications/hub-list-request.md): the answer `/KHLA` over UDP, and an inferred form of the request `/KHLR`, with an example of each.
 - [Opening a TCP connection](specifications/tcp-connection.md): the three blocks of headers, how two nodes agree on the protocol, the roles and compression, and what six clients write.
 - [Keeping neighbours informed](specifications/neighbour-information.md): when to send `/LNI` and `/KHL`, what they carry, and the lists of hubs that a node keeps, with an example of each packet.
+- [Ping and pong](specifications/framing.md): how a node checks a connection and whether it receives UDP, the bytes of `/PI` and `/PO`, the names inside them, and a recorded run.
 
 ### Searching
 
-- [Searching through hubs](specifications/search.md): the steps of a search, the query, the query key and the acknowledgement, with an example of each packet.
-- [Answering a search](specifications/query-hit.md): how a query hit travels, and every name that the wiki lists inside it: the node that sends the results, what it offers, and the name, the size and the hashes of each file, with examples.
-- [Asking a node to connect back](specifications/push.md): the packet `/PUSH`, how it reaches a firewalled node through a hub, and the push handshake.
 - [Telling a hub what a node shares](specifications/query-hash-tables.md): the query hash table, the packet `/QHT` that carries it, and how a hub uses it to pass searches on, with an example.
 - [The word hash of query hash tables](specifications/word-hash.md): the steps that turn a word into an index, with test vectors.
+- [A first search, step by step](specifications/first-search.md): one search over TCP from the question to the result, with the bytes of its five packets.
+- [Searching through hubs](specifications/search.md): the steps of a search, three ways to send a query, the query key and the acknowledgement, with an example of each packet.
+- [Answering a search](specifications/query-hit.md): how a query hit travels, and every name that the wiki lists inside it: the node that sends the results, what it offers, and the name, the size and the hashes of each file, with examples.
+- [Asking a node to connect back](specifications/push.md): the packet `/PUSH`, how it reaches a firewalled node through a hub, and the push handshake.
+- [Asking a hub for other hubs](specifications/hub-list-request.md): the answer `/KHLA` over UDP, and an inferred form of the request `/KHLR`, with an example of each.
 
-### Information about a node
+### Names and codes
 
+- [Root packets and names](identifiers/packets.md): an index from the name of a packet or a child to its page, and the root packets that the wiki lists.
+- [Names inside a /KHL](identifiers/khl.md): the children of `/KHL` that the wiki lists, with their payloads, what one function of GnucDNA and one of Quazaa write there, and three examples.
 - [The uptime of a node](identifiers/node-uptime.md): the payload of `/LNI/UP`, and what the cited writers put there and in `/QH2/UP`.
 - [The TLS child](identifiers/tls.md): an empty child of `/LNI`, `/PUSH` and `/QH2` that, in the wiki, says that a node supports TLS connections, and when gtk-gnutella writes it.
 - [Vendor codes](identifiers/vendors.md): the four-byte codes that nine clients define as their own.
 
 ### Tests
 
-- Fixtures: the [four examples](tests/packet-structure.json) of the structure of a packet, the [three examples](tests/udp-header.json) of the header of a UDP datagram, the [four examples](tests/search.json) of the packets of a search, the [two examples](tests/hub-list-request.json) of a request for hubs and its answer, the examples of [a query hit](tests/query-hit.json) and of [a push](tests/push.json), the [two examples](tests/query-hash-tables.json) of a query hash table, the [two examples](tests/neighbour-information.json) of `/LNI` and `/KHL`, the [five byte strings](tests/framing.json) of the ping and pong page, the [two examples](tests/ping-pong.json) of names inside a ping, the [three examples](tests/khl.json) of names inside a `/KHL`, the [example](tests/tls.json) of the TLS child, the [two examples](tests/urn-in-hits.json) of `/QH2/H/URN`, and the [vectors](tests/word-hash.json) of the word hash page.
-- [Run 1](tests/run-1.md): a direct TCP exchange between Shareaza and gtk-gnutella. The [blank sheet](tests/run.md) is for another run of that exchange.
+The fixtures hold the bytes of the examples in JSON, with the names and the payloads:
+
+| Page | Fixtures |
+|---|---|
+| The structure of a packet | [packet-structure.json](tests/packet-structure.json) |
+| Common data types | [data-types.json](tests/data-types.json) |
+| The header of a UDP datagram | [udp-header.json](tests/udp-header.json) |
+| Keeping neighbours informed | [neighbour-information.json](tests/neighbour-information.json) |
+| Ping and pong | [framing.json](tests/framing.json) for the empty forms and the compound packet, [ping-pong.json](tests/ping-pong.json) for the names |
+| Telling a hub what a node shares | [query-hash-tables.json](tests/query-hash-tables.json) |
+| The word hash | [word-hash.json](tests/word-hash.json) |
+| A first search | [first-search.json](tests/first-search.json) |
+| Searching through hubs | [search.json](tests/search.json) |
+| Answering a search | [query-hit.json](tests/query-hit.json), [urn-in-hits.json](tests/urn-in-hits.json) for the hashes |
+| Asking a node to connect back | [push.json](tests/push.json) |
+| Asking a hub for other hubs | [hub-list-request.json](tests/hub-list-request.json) |
+| Names inside a /KHL | [khl.json](tests/khl.json) |
+| The TLS child | [tls.json](tests/tls.json) |
+
+The examples of a first search, a search, a query hit, a push and a query hash table belong together. The first search over TCP and the search over UDP show two ways to send the same query, and the others use the same file and the same nodes.
+
+[Run 1](tests/run-1.md) records a direct TCP exchange between Shareaza and gtk-gnutella. The [blank sheet](tests/run.md) is for another run of that exchange.
 
 ## Words and notation
 
+- **Node, neighbour and searcher.** A node is a running client on the network. Two nodes with a TCP connection between them are neighbours. The searcher is the node that starts a search.
+- **Hub and leaf.** Two roles that a node can have. In the wiki, a hub is connected to other hubs and to leaves, and a leaf is connected to hubs (source [NODES](sources.md#historical-wiki-pages), revision 1633). In the TCP handshake that the wiki describes, a node declares its role. A hub and its neighbouring hubs form a hub cluster.
 - **Packet, child and path.** A packet can contain other packets, called its children. A path names a packet with slashes: in `/QH2/H`, `QH2` is the root packet and `H` is its child.
+- **Payload.** The data of a packet, without its children.
+- **GUID.** A sequence of 16 bytes that is meant to be unique. It names a node or a search.
+- **Node address.** An IP address and a port.
 - **Query hit.** In the wiki, `/QH2` is a query hit, which carries results of a search. Each `/QH2/H` in it describes one result.
-- **Hub and leaf.** Two roles that a node can have. In the wiki, a hub is connected to other hubs and to leaves, and a leaf is connected to hubs (source [NODES](sources.md#historical-wiki-pages), revision 1633). In the TCP handshake that the wiki describes, a node declares its role.
+- **Firewalled.** A node is firewalled when it cannot receive what other nodes send without being asked: TCP connections, UDP datagrams or both. The word does not always cover both. A page says which one it means where that matters.
+- **Gnutella.** An older network with a protocol of its own. An ultrapeer is its counterpart of a hub. Some clients work on both networks.
 - **Writer and reader.** A writer is the code of a client that builds a packet. A reader is the code that interprets one.
 - **Source key.** In a citation, a word in capitals such as `SHAREAZA` or `FRAME` names an entry of the [source catalogue](sources.md).
-- **Claim identifier.** A letter and a number, such as `F2`, name one claim or one table row of a page. Other pages cite it with the name of its page, as in `framing#F2`. On the site, the identifier at the start of a claim or a row is a link to it, and you can copy its address.
+- **Claim identifier.** A letter and a number, such as `F2`, name one claim or one table row of a page. On most pages `H` marks what the wiki says, `W` what a client writes, `R` what a client reads and `V` an example. Other pages cite a claim with the name of its page, as in `framing#F2`. On the site, the identifier at the start of a claim or a row is a link to it, and you can copy its address.
 
 ## How to read a page
 

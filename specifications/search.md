@@ -1,6 +1,6 @@
 # Searching through hubs
 
-A node searches Gnutella2 by sending its query to one hub after another. This page covers the steps of a search and the four packets that carry it: the query `/Q2`, the request for a query key `/QKR`, the answer `/QKA` and the acknowledgement `/QA`. The results come back in query hits, `/QH2`, which have [a page of their own](query-hit.md). The steps and the formats come from the wiki (H1 to H14). Five inspected clients write some of these packets (W1 to W10).
+A node searches Gnutella2 by sending its query to one hub after another. This page covers the steps of a search and the four packets that carry it: the query `/Q2`, the request for a query key `/QKR`, the answer `/QKA` and the acknowledgement `/QA`. The results come back in query hits, `/QH2`, which have [a page of their own](query-hit.md). [A first search, step by step](first-search.md) shows a whole exchange. The steps and the formats come from the wiki (H1 to H14). Five inspected clients write some of these packets (W1 to W10).
 
 **Status.** Working description. The byte examples are synthetic. The source claims come from reading five clients at pinned commits on 29 December 2026. No run is recorded.
 
@@ -15,7 +15,20 @@ The node that searches is the searcher. It gives the search an identifier, a GUI
 5. **Collect the results.** The hub searches its own files and passes the query on to the neighbours that may have a match. Nodes with a match send their results to the return address, or through their hub. Results can arrive while the searcher goes on.
 6. **Decide whether to go on.** The searcher skips the hubs that are covered and continues with others.
 
-A leaf can also send the query over TCP to a hub that it is connected to. It then needs neither a key nor a return address: without a return address, the results come back over the same connection (H4). The hub acknowledges this query too (H3).
+These steps describe a searcher that receives UDP. The next section gives the other ways.
+
+## Three ways to send a query
+
+| | Over TCP | Over UDP | Over UDP, with the help of a hub |
+|---|---|---|---|
+| Who uses it | A leaf, with a hub that it is connected to | A node that can receive UDP, with any hub | A leaf that can send UDP and cannot receive it, with any hub |
+| The query key | None | The searcher sends the other hub `/QKR` with `RNA` | The leaf sends its own hub `/QKR` over TCP, with `RNA` and `QNA` |
+| `/Q2/UDP` | Not needed | The address of the searcher and the key | The address of its own hub and the key |
+| `/QA` | Over the connection | To the searcher | To its own hub, which passes it on with `FR` |
+| The results | Over the connection | To the searcher | To its own hub, which passes them on |
+| Claims | H3, H4 | H1, H2, H4, H9 | H2, H4, H9, H12, [query-hit#H1](query-hit.md#what-the-wiki-says) |
+
+Over TCP, the leaf needs neither a key nor a return address: `/Q2/UDP`, which holds both, is optional there (H4). Start with this way: [a first search, step by step](first-search.md) gives the bytes of each packet. The hub acknowledges this query too (H3). [The request for a key](#the-request-for-a-key-qkr) gives the details of the third way.
 
 ## Passing a query on
 
@@ -24,18 +37,11 @@ A leaf can also send the query over TCP to a hub that it is connected to. It the
 | Over UDP, or from a leaf | Its leaves and its neighbouring hubs |
 | From another hub over TCP | Its leaves only |
 
-A neighbour can give the hub a query hash table, which shows the words that it may have a match for. [Telling a hub what a node shares](query-hash-tables.md) covers these tables. When the hub has a table for a connection, it uses the table to decide whether to send the query there. It drops a query that it has already received (H1, H5). A hub that receives the query from another hub over TCP sends no acknowledgement (H1, H10).
+A neighbour can give the hub a query hash table, which shows the words that it may have a match for. [Telling a hub what a node shares](query-hash-tables.md) covers these tables. When the hub has a table for a connection, it uses the table to decide whether to send the query there. Three inspected clients do not pass the search of another node to a leaf that has given no table ([query-hash-tables#R1 to R3](query-hash-tables.md#how-three-clients-use-a-table)). The hub drops a query that it has already received (H1, H5). A hub that receives the query from another hub over TCP sends no acknowledgement (H1, H10).
 
 ## Common payloads
 
-| Name | Form |
-|---|---|
-| Node address | Four bytes for an IPv4 address, then two bytes for the port. The byte order applies to the port only |
-| GUID | 16 bytes |
-| String | UTF-8, then a zero byte. The zero byte can be left out when the string ends the payload |
-| Integer | Little-endian, unless the outermost packet says that it is big-endian |
-
-The forms come from the wiki (H14). A node is firewalled when it cannot receive incoming connections or datagrams (H7).
+[Common data types](data-types.md) gives the forms of a node address, a GUID, a string and an integer (H14).
 
 ## The query: /Q2
 
@@ -48,7 +54,7 @@ The payload is the GUID of the search (H3). The wiki lists these children:
 | /Q2/DN | The words that are sought | Text in the [query language](#the-query-language) | H6 |
 | /Q2/MD | Properties that are sought, such as a title | An XML document that names its metadata schema | H6 |
 | /Q2/SZR | The smallest and the largest size, in bytes | Two integers, both of 32 bits or both of 64 | H6 |
-| /Q2/NAT | The searcher is firewalled | None | H7 |
+| /Q2/NAT | The searcher is firewalled: it cannot receive incoming connections or datagrams | None | H7 |
 | /Q2/I | The kinds of information that are wanted | A list of strings, such as `URL`, `DN` and `MD` | H7 |
 
 - `UDP` is required when the query travels over UDP (H4).
@@ -67,7 +73,7 @@ A search text is a list of words, and a word is a sequence of letters and digits
 | `"river song"` | Both words, in this order |
 | `lake -"river song"` | The word `lake`, without the two others in this order |
 
-A text that is sent to other nodes must have at least one word that is not excluded (H8).
+A text that is sent to other nodes must have at least one word that is not excluded (H8). In the wiki, a word made of digits alone does not go in a query hash table, so it does not help a hub to choose where to send the query ([query-hash-tables#H3](query-hash-tables.md#what-the-wiki-says)).
 
 ## The request for a key: /QKR
 
@@ -168,4 +174,4 @@ Each row says what the cited code writes at the catalogued commit. It does not s
 
 ## Related pages
 
-[Answering a search](query-hit.md) covers the query hit, `/QH2`, which carries the results. [Finding hubs through a GWebCache](gwebcache.md) says where the first hub comes from. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.
+[A first search, step by step](first-search.md) gives a query, its acknowledgement and its result over TCP. [Answering a search](query-hit.md) covers the query hit, `/QH2`, which carries the results. [Finding hubs through a GWebCache](gwebcache.md) says where a node can get the addresses of candidate hubs. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.

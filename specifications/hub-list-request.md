@@ -10,7 +10,7 @@ For two nodes that have a TCP connection, the wiki describes another packet, `/K
 
 1. The node sends `/KHLR` to the hub, with an identifier (H2) of 16 bytes (B1). This page sends it over UDP (B2).
 2. The hub answers over UDP with `/KHLA`. It should repeat the identifier, and it lists the hubs that it is connected to and hubs from its cache, the list of hubs that it has stored (H1, H2, H4, H5).
-3. The node compares the identifier in the answer with the one in its request. The two must be the same (H2).
+3. When the answer has an identifier, the node compares it with the one in its request. The two must be the same (H2).
 4. The node adds the hubs to those that it knows (H1). With `TS`, it can correct the times in the list, as [below](#times).
 
 The wiki does not say how `/KHLR` holds the identifier. This page puts it in a child named `UKHLID`, as in the answer (B1).
@@ -28,7 +28,7 @@ The packet has no payload of its own. The wiki lists these children:
 | /KHLA/NH | A hub that the answering hub is connected to | A node address | H4 |
 | /KHLA/CH | A hub from the cache | A node address, then the time when the hub was last seen, in 32 bits | H5 |
 
-The answer should have one `NH` for each neighbouring hub, possibly without the node that asked. It can have any number of `CH`, as space allows. These should be hubs seen recently and previously unknown, and not hubs of the local cluster. `UKHLID` and `TS` are optional but recommended (H2 to H5). [Common payloads](search.md#common-payloads) gives the form of an integer and of a node address for IPv4.
+The answer should have one `NH` for each neighbouring hub, possibly without the node that asked. It can have any number of `CH`, as space allows. These should be hubs seen recently and previously unknown, and not hubs of the local cluster. `UKHLID` and `TS` are optional but recommended (H2 to H5). [Common data types](data-types.md) gives the form of an integer and of a node address for IPv4.
 
 Each `NH` and each `CH` can have these children, all of them optional (H4, H5):
 
@@ -86,4 +86,4 @@ The row records a definition. It does not say that the client sends either packe
 
 ## Related pages
 
-[Finding hubs through a GWebCache](gwebcache.md) says how a node finds its first hub. [Searching through hubs](search.md) says how it uses the hubs that it knows. [Root packets](../identifiers/packets.md) lists the root names that the wiki lists. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.
+[Finding hubs through a GWebCache](gwebcache.md) says where a node can get the addresses of candidate hubs. [Searching through hubs](search.md) says how it uses the hubs that it knows. [Root packets and names](../identifiers/packets.md) lists the root names that the wiki lists. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.

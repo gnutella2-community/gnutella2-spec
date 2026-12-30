@@ -1,17 +1,93 @@
-# Root packets
+# Root packets and names
 
-A root packet is one that no other packet contains. Its name is written here with a leading slash.
+This page is an index. It leads from the name of a packet, or of a child inside one, to the page that describes it. A root packet is one that no other packet contains. A path starts with a slash and names a packet and the packets around it: `/QH2/H/DN` is `DN` inside `H` inside the root packet `/QH2`.
 
-## Pages of this reference about root packets
+## Root packets and their pages
 
-- `/PI` and `/PO`: [direct TCP ping and pong](../specifications/framing.md), and [names inside a ping and a pong](ping-pong.md).
-- `/KHL`: [keeping neighbours informed](../specifications/neighbour-information.md), and [names inside a /KHL](khl.md).
-- `/KHLR` and `/KHLA`: [asking a hub for other hubs](../specifications/hub-list-request.md).
-- `/LNI`: [keeping neighbours informed](../specifications/neighbour-information.md), [the uptime of a node](node-uptime.md), [the TLS child](tls.md), and [vendor codes](vendors.md) for `/LNI/V`.
-- `/PUSH`: [asking a node to connect back](../specifications/push.md), and [the TLS child](tls.md).
-- `/Q2`, `/QKR`, `/QKA` and `/QA`: [searching through hubs](../specifications/search.md).
-- `/QHT`: [telling a hub what a node shares](../specifications/query-hash-tables.md).
-- `/QH2`: [answering a search](../specifications/query-hit.md), [the TLS child](tls.md), and [the uptime of a node](node-uptime.md) for `/QH2/UP`.
+| Packet | What it is for | Pages |
+|---|---|---|
+| `/PI`, `/PO` | A ping and its answer, a pong | [Ping and pong](../specifications/framing.md) |
+| `/LNI` | A node describes itself to a neighbour | [Keeping neighbours informed](../specifications/neighbour-information.md) |
+| `/KHL` | A node names other hubs to a neighbour | [Keeping neighbours informed](../specifications/neighbour-information.md), [names inside a /KHL](khl.md) |
+| `/KHLR`, `/KHLA` | A request for hubs and its answer | [Asking a hub for other hubs](../specifications/hub-list-request.md) |
+| `/QHT` | A node tells a hub what it shares | [Telling a hub what a node shares](../specifications/query-hash-tables.md) |
+| `/Q2`, `/QA` | A query and its acknowledgement | [Searching through hubs](../specifications/search.md) |
+| `/QKR`, `/QKA` | A request for a query key and its answer | [Searching through hubs](../specifications/search.md) |
+| `/QH2` | The results of a search | [Answering a search](../specifications/query-hit.md) |
+| `/PUSH` | A request to connect back | [Asking a node to connect back](../specifications/push.md) |
+
+The [uptime of a node](node-uptime.md), the [TLS child](tls.md) and [vendor codes](vendors.md) occur in more than one packet and have pages of their own.
+
+## Names inside the packets
+
+The table holds the names in the tables of these pages, sorted by the last part of the path. The same name in two packets can mean two things.
+
+| Path ends in | Paths |
+|---|---|
+| /ALT | [/QH2/H/ALT](../specifications/query-hit.md#the-results) |
+| /BH | [/QH2/BH](../specifications/query-hit.md#what-the-node-offers) |
+| /BOGUS | [/QH2/H/BOGUS](../specifications/query-hit.md#names-that-clients-add) |
+| /BUP | [/QH2/BUP](../specifications/query-hit.md#what-the-node-offers) |
+| /CA | [/PO/CA](../specifications/framing.md#names-inside-a-ping-and-a-pong) |
+| /CACHED | [/QKA/CACHED](../specifications/search.md#the-answer-with-a-key-qka) |
+| /CH | [/KHL/CH](../specifications/neighbour-information.md#other-hubs-khl), [/KHLA/CH](../specifications/hub-list-request.md#the-answer-khla), [/PO/CH](../specifications/framing.md#names-inside-a-ping-and-a-pong) |
+| /COLLECT | [/QH2/H/COLLECT](../specifications/query-hit.md#names-that-clients-add) |
+| /COM | [/QH2/H/COM](../specifications/query-hit.md#the-results) |
+| /CR | [/PI/CR](../specifications/framing.md#names-inside-a-ping-and-a-pong) |
+| /CSC | [/QH2/H/CSC](../specifications/query-hit.md#the-results) |
+| /CT | [/QH2/H/CT](../specifications/query-hit.md#the-results) |
+| /D | [/QA/D](../specifications/search.md#the-acknowledgement-qa) |
+| /DN | [/Q2/DN](../specifications/search.md#the-query-q2), [/QH2/H/DN](../specifications/query-hit.md#the-results) |
+| /FR | [/QA/FR](../specifications/search.md#the-acknowledgement-qa) |
+| /FW | [/LNI/FW](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/FW](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /G | [/QH2/H/G](../specifications/query-hit.md#the-results) |
+| /G1 | [/QH2/G1](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /gtkgV | [/QH2/gtkgV](../specifications/query-hit.md#names-that-clients-add) |
+| /GU | [/KHL/CH/GU](khl.md#names), [/KHL/NH/GU](khl.md#names), [/KHLA/CH/GU](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/GU](../specifications/hub-list-request.md#the-answer-khla), [/LNI/GU](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/GU](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /H | [/QH2/H](../specifications/query-hit.md#the-results) |
+| /HA | [/LNI/HA](../specifications/neighbour-information.md#the-sender-itself-lni) |
+| /HG | [/QH2/HG](../specifications/query-hit.md#what-the-node-offers) |
+| /HN | [/QH2/HN](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /HS | [/KHL/CH/HS](khl.md#names), [/KHL/NH/HS](khl.md#names), [/KHLA/CH/HS](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/HS](../specifications/hub-list-request.md#the-answer-khla), [/LNI/HS](../specifications/neighbour-information.md#the-sender-itself-lni) |
+| /I | [/Q2/I](../specifications/search.md#the-query-q2) |
+| /ID | [/QH2/H/ID](../specifications/query-hit.md#the-results) |
+| /IDENT | [/PI/IDENT](../specifications/framing.md#names-inside-a-ping-and-a-pong) |
+| /LS | [/KHL/CH/LS](khl.md#names), [/KHL/NH/LS](khl.md#names), [/KHLA/CH/LS](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/LS](../specifications/hub-list-request.md#the-answer-khla), [/LNI/LS](../specifications/neighbour-information.md#the-sender-itself-lni) |
+| /MD | [/Q2/MD](../specifications/search.md#the-query-q2), [/QH2/H/MD](../specifications/query-hit.md#the-results), [/QH2/MD](../specifications/query-hit.md#the-results) |
+| /MT | [/QH2/H/PART/MT](../specifications/query-hit.md#the-results) |
+| /NA | [/LNI/NA](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/NA](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /NAT | [/Q2/NAT](../specifications/search.md#the-query-q2) |
+| /NH | [/KHL/NH](../specifications/neighbour-information.md#other-hubs-khl), [/KHLA/NH](../specifications/hub-list-request.md#the-answer-khla), [/QH2/NH](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /NICK | [/QH2/UPRO/NICK](../specifications/query-hit.md#what-the-node-offers) |
+| /P | [/QH2/H/DN/P](../specifications/query-hit.md#names-that-clients-add) |
+| /PART | [/QH2/H/PART](../specifications/query-hit.md#the-results) |
+| /PCH | [/QH2/PCH](../specifications/query-hit.md#what-the-node-offers) |
+| /PVU | [/QH2/H/PVU](../specifications/query-hit.md#the-results) |
+| /QK | [/LNI/QK](../specifications/neighbour-information.md#the-sender-itself-lni), [/QKA/QK](../specifications/search.md#the-answer-with-a-key-qka) |
+| /QNA | [/QKA/QNA](../specifications/search.md#the-answer-with-a-key-qka), [/QKR/QNA](../specifications/search.md#the-request-for-a-key-qkr) |
+| /RA | [/QA/RA](../specifications/search.md#the-acknowledgement-qa) |
+| /REF | [/QKR/REF](../specifications/search.md#the-request-for-a-key-qkr) |
+| /RELAY | [/PI/RELAY](../specifications/framing.md#names-inside-a-ping-and-a-pong), [/PO/RELAY](../specifications/framing.md#names-inside-a-ping-and-a-pong) |
+| /RNA | [/QKR/RNA](../specifications/search.md#the-request-for-a-key-qkr) |
+| /RTR | [/LNI/RTR](../specifications/neighbour-information.md#the-sender-itself-lni) |
+| /S | [/QA/S](../specifications/search.md#the-acknowledgement-qa) |
+| /SNA | [/QKA/SNA](../specifications/search.md#the-answer-with-a-key-qka), [/QKR/SNA](../specifications/search.md#the-request-for-a-key-qkr) |
+| /SS | [/QH2/HG/SS](../specifications/query-hit.md#what-the-node-offers) |
+| /SZ | [/QH2/H/SZ](../specifications/query-hit.md#the-results) |
+| /SZR | [/Q2/SZR](../specifications/search.md#the-query-q2) |
+| /TFW | [/PI/TFW](../specifications/framing.md#names-inside-a-ping-and-a-pong) |
+| /TLS | [/LNI/TLS](../specifications/neighbour-information.md#the-sender-itself-lni), [/PUSH/TLS](../specifications/push.md#the-packet-push), [/QH2/TLS](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /TO | [/PUSH/TO](../specifications/push.md#the-packet-push) |
+| /TS | [/KHL/TS](../specifications/neighbour-information.md#other-hubs-khl), [/KHLA/TS](../specifications/hub-list-request.md#the-answer-khla), [/QA/TS](../specifications/search.md#the-acknowledgement-qa) |
+| /UDP | [/PI/UDP](../specifications/framing.md#names-inside-a-ping-and-a-pong), [/Q2/UDP](../specifications/search.md#the-query-q2) |
+| /UKHLID | [/KHLA/UKHLID](../specifications/hub-list-request.md#the-answer-khla) |
+| /UNSTA | [/QH2/UNSTA](../specifications/query-hit.md#names-that-clients-add) |
+| /UP | [/LNI/UP](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/UP](../specifications/query-hit.md#names-that-clients-add) |
+| /UPRO | [/QH2/UPRO](../specifications/query-hit.md#what-the-node-offers) |
+| /URL | [/KHLA/URL](../specifications/hub-list-request.md#the-answer-khla), [/QH2/H/URL](../specifications/query-hit.md#the-results) |
+| /URN | [/Q2/URN](../specifications/search.md#the-query-q2), [/QH2/H/URN](../specifications/query-hit.md#the-results) |
+| /V | [/KHL/CH/V](khl.md#names), [/KHL/NH/V](khl.md#names), [/KHLA/CH/V](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/V](../specifications/hub-list-request.md#the-answer-khla), [/LNI/V](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/G1/V](../specifications/query-hit.md#the-node-that-sends-the-results), [/QH2/V](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /YOURIP | [/KHLA/YOURIP](../specifications/hub-list-request.md#the-answer-khla) |
 
 ## Names that the wiki lists
 
@@ -38,4 +114,4 @@ The two wiki templates list 18 root packet names. 17 of the names have a page of
 | /UPROC | yes | ROOTS |
 | /UPROD | yes | ROOTS |
 
-The [source catalogue](../sources.md) identifies both templates and both exports. The names X and A in the compound example of the [framing page](../specifications/framing.md#a-compound-packet) are illustrative and are outside this inventory.
+The [source catalogue](../sources.md) identifies both templates and both exports. The names X and A in the compound example on the page about [ping and pong](../specifications/framing.md#a-compound-packet) are illustrative and are outside this list.

@@ -1,6 +1,6 @@
 # Vendor codes
 
-A vendor code is a four-byte name that a client gives to itself. The wiki uses it in several places, and two of them matter here.
+A vendor code is a four-byte name that a client gives to itself. The wiki uses it in several child packets, and in the names of private packet types.
 
 - **V1.** The optional child packet `/LNI/V` carries the four-byte vendor code of the software that runs the sending node (source LNI, revision 85146, section `/LNI/V`).
 - **V2.** By convention, the name of a private packet type starts with the vendor code of its owner (source FRAME, section on the namespace).
@@ -67,4 +67,4 @@ The commit cited for `RAZC` dates from 2026-12-29, and the tag `v2.8.0.0-previ.1
 
 ## Related pages
 
-The [GWebCache page](../specifications/gwebcache.md#what-the-inspected-clients-request) gives the codes that seven clients send in their requests to a cache, as read from their source. The [source catalogue](../sources.md) identifies the clients and the wiki pages.
+[Keeping neighbours informed](../specifications/neighbour-information.md) covers `/LNI`. The [GWebCache page](../specifications/gwebcache.md#what-the-inspected-clients-request) gives the codes that seven clients send in their requests to a cache, as read from their source. The [source catalogue](../sources.md) identifies the clients and the wiki pages.

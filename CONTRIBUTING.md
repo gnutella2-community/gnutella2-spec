@@ -11,7 +11,7 @@ This page says what a contribution needs before review. Read the [security polic
 Code, issues and other pages link to a claim by the address of its page and its identifier, such as `https://gnutella2-community.github.io/gnutella2-spec/specifications/framing.html#F2`. The site makes these anchors from the Markdown when it is built.
 
 - **Declare an identifier in one of two ways.** Put it alone in the first cell of a table row, under the heading `ID` or `Claim`, in a column with no alignment. Or start a list item or a paragraph with it, in bold with a full stop, as in `**H1.**`. An identifier is one capital letter and a number from 1 to 999. It names a claim or another row of the page, such as an example. `G2` and `Q2` are names, so they are never identifiers.
-- **Rows of one claim follow one another.** They repeat the identifier, as the rows of F2 do on the framing page.
+- **Rows of one claim follow one another.** They repeat the identifier, as the rows of F2 do on the page about [ping and pong](specifications/framing.md#the-bytes-of-an-empty-ping-and-pong).
 - **An identifier keeps its meaning.** Do not renumber identifiers to put them in order or to close a gap. A correction that keeps the meaning keeps the identifier.
 - **A different claim gets a new identifier,** with the number after the highest one that the page has ever used for that letter.
 - **A withdrawn claim keeps its place where practical,** with a note that it is withdrawn and a link to the claim that replaces it, if there is one. If the row or the item goes, its identifier is not used again.

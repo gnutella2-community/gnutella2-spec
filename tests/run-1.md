@@ -1,6 +1,6 @@
 # Direct TCP exchange record: run 1
 
-**Status.** Recorded. One controlled observation, 2026-12-18. Copied from [`run.md`](run.md). The [framing page](../specifications/framing.md#the-bytes-of-an-empty-ping-and-pong) defines the forms F2 and F3.
+**Status.** Recorded. One controlled observation, 2026-12-18. Copied from [`run.md`](run.md). The page on [ping and pong](../specifications/framing.md#the-bytes-of-an-empty-ping-and-pong) defines the forms F2 and F3.
 
 | Field | Record |
 |---|---|
