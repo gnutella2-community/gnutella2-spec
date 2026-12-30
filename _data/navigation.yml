@@ -13,6 +13,7 @@
     - specifications/udp-header.md
 - title: Finding hubs and connecting
   pages:
+    - specifications/connections.md
     - specifications/gwebcache.md
     - specifications/tcp-connection.md
     - specifications/hub-or-leaf.md

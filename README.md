@@ -24,7 +24,8 @@ These pages do not say how to transfer a file. Compression is optional in each d
 
 ### Finding hubs and connecting
 
-- [Finding hubs through a GWebCache](specifications/gwebcache.md): the request, the lines of the answer, and where the G2 handshake begins.
+- [Finding hubs and keeping connections](specifications/connections.md): where a node gets the addresses of hubs, the first connection, and when to ping or to give up.
+- [Finding hubs through a GWebCache](specifications/gwebcache.md): when to ask a cache, the request, the lines of the answer, and where the G2 handshake begins, with an example.
 - [Opening a TCP connection](specifications/tcp-connection.md): the three blocks of headers, how two nodes agree on the protocol, the roles and compression, and what six clients write.
 - [Being a hub or a leaf](specifications/hub-or-leaf.md): which nodes should be hubs, what a hub has to do, how many connections each role keeps, and how a node changes its role.
 - [Keeping neighbours informed](specifications/neighbour-information.md): when to send `/LNI` and `/KHL`, what they carry, and the lists of hubs that a node keeps, with an example of each packet.
