@@ -17,9 +17,10 @@ Without an export it checks:
   search and of the push, the limits on forwarding are the three of the wiki, and each
   claim about the wiki cites the expected source at a catalogued revision
 - the page on roles: each claim about the wiki cites the expected source and revision
-- the page on searching: the script builds the bytes of the four packets from their
+- the page on searching: the script builds the bytes of the packets from their
   trees and compares them with the fixtures and the page, the names in the examples
-  are in the page's tables, and each claim about the wiki cites a catalogued revision
+  are in the page's tables, the hash that is sought is that of the query hit, and each
+  claim about the wiki cites a catalogued revision
 - the page on asking for hubs: the script builds the bytes of the two packets and
   compares them with the fixtures and the page, the names in the examples are in the
   page's tables, the request has the inferred form, both examples have the same
@@ -122,6 +123,7 @@ from pathlib import Path
 import re
 import sys
 import xml.etree.ElementTree as ET
+import unicodedata
 import zlib
 
 BASE = Path(__file__).resolve().parents[1]
@@ -337,7 +339,11 @@ def claims_columns():
             for row in table.splitlines():
                 cell = row.rstrip("| ").rpartition("| ")[2]
                 check(re.fullmatch(r"[A-Z]\d+(?:(?:, | to )[A-Z]\d+)*", cell), f"{file.name}: column Claims: {cell}")
-                check(set(re.split(", | to ", cell)) <= declared, f"{file.name}: no row for a claim in the column Claims: {cell}")
+                named = set(re.split(", | to ", cell))
+                for letter, first, other, last in re.findall(r"([A-Z])(\d+) to ([A-Z])(\d+)", cell):
+                    check(letter == other and int(first) < int(last), f"{file.name}: range in the column Claims: {cell}")
+                    named |= {f"{letter}{number}" for number in range(int(first), int(last) + 1)}
+                check(named <= declared, f"{file.name}: no row for a claim in the column Claims: {cell}")
         # The table of the ways to send a query has a row of claims in place of a column.
         for row in re.findall(r"^\| Claims \| .*$", page, re.M):
             own = re.sub(r"\[[^\]]*\]\([^)]*\)", "", row)
@@ -711,7 +717,7 @@ def search():
         names[root] = [match[1] for match in found]
         check(len(set(names[root])) == len(names[root]), f"duplicate name in the table of /{root}")
     cases = json.loads((BASE / "tests/search.json").read_text(encoding="utf-8"))
-    check([v["tree"]["name"] for v in cases] == ["QKR", "QKA", "Q2", "QA"], "packets of the search examples")
+    check([v["tree"]["name"] for v in cases] == ["QKR", "QKA", "Q2", "QA", "Q2"], "packets of the search examples")
     rows = [re.fullmatch(r"\| (V\d) \| [^|]+ \| `/(\w+)` \| `([0-9A-F ]+)` \|", row) for row in table_rows(section(page, "Examples"), "| ID | Step | Packet | Bytes |", "search example")]
     check(all(rows) and len(rows) == len(cases), "search example rows")
     for index, (v, row) in enumerate(zip(cases, rows), 1):
@@ -719,6 +725,11 @@ def search():
         check(v == {"id": f"V{index}", "origin": "synthetic", "hex": encode(tree).hex(" ").upper(), "tree": tree}, f"search fixture V{index}")
         check(row.groups() == (v["id"], tree["name"], v["hex"]), f"search example V{index} differs from the page")
         check({f"/{tree['name']}/{child['name']}" for child in tree["children"]} <= set(names[tree["name"]]), f"names in search example V{index}")
+    # The search by hash seeks the file of the query hit.
+    hit = json.loads((BASE / "tests/query-hit.json").read_text(encoding="utf-8"))[0]["tree"]
+    file = next(child for child in hit["children"] if child["name"] == "H")
+    sought = next(child["payload"] for child in file["children"] if child["name"] == "URN")
+    check(cases[4]["tree"]["children"] == [{"name": "URN", "payload": sought}], "hash in the search example V5")
     cited = re.findall(r"^\| H\d+ \| .* \| History\. ([A-Z0-9]+), revision (\d+), sections? .*\. \|$", section(page, "What the wiki says"), re.M)
     check(len(cited) == len(re.findall(r"^\| H\d+ \|", page, re.M)), "search claim syntax")
     check({key for key, _ in cited} == SEARCH_KEYS and all([number] == list(source_revisions(key)) for key, number in cited), "revisions of the search claims")
@@ -1053,39 +1064,70 @@ def tls():
 
 
 def word_hash(word, bits):
-    # The steps of specifications/word-hash.md, for lower-case ASCII words.
+    # The steps of specifications/word-hash.md, for a lower-case ASCII string or for
+    # the bytes of a word.
     number = 0
-    for position, character in enumerate(word):
-        number ^= ord(character) << 8 * (position % 4)
+    for position, byte in enumerate(word if isinstance(word, bytes) else word.encode("ascii")):
+        number ^= byte << 8 * (position % 4)
     product = number * 0x4F1BBCDC % 2**32
     return number, product, product >> 32 - bits
+
+
+def low_bytes(word):
+    # The lowest 8 bits of each UTF-16 unit.
+    return word.encode("utf-16-le")[::2]
+
+
+def without_accents(word):
+    letters = unicodedata.normalize("NFKD", word)
+    return unicodedata.normalize("NFC", "".join(c for c in letters if unicodedata.category(c) != "Mn"))
+
+
+# The bytes that go into step 2 for a word with letters outside ASCII.
+WORD_FORMS = {"UTF-16": low_bytes, "UTF-8": lambda word: word.encode("utf-8"), "no accents": lambda word: low_bytes(without_accents(word))}
 
 
 def word_hash_page():
     page = (BASE / "specifications/word-hash.md").read_text(encoding="utf-8")
     vectors = json.loads((BASE / "tests/word-hash.json").read_text(encoding="utf-8"))
     check(vectors, "word hash vectors")
-    rows = []
+    # The rows of the three tables: words, strings with capitals, words in a form.
+    words, strings, forms = rows = [], [], []
     for index, v in enumerate(vectors, 1):
         key = f"word hash vector V{index}"
-        check(set(v) == {"id", "origin", "word", "bits", "number", "product", "result"} and v["id"] == f"V{index}", key)
+        formed = {"form", "bytes"} if "form" in v else set()
+        check(set(v) == {"id", "origin", "word", "bits", "number", "product", "result"} | formed and v["id"] == f"V{index}", key)
         check(v["origin"] == "synthetic", f"{key} origin")
-        check(re.fullmatch(r"(?=.*[a-z])[a-z0-9]+", v["word"]), f"{key} word")
         check(type(v["bits"]) is int and v["bits"] in WORD_HASH_VECTOR_BITS, f"{key} bits")
-        number, product, result = word_hash(v["word"], v["bits"])
+        if formed:
+            check(not v["word"].isascii() and v["word"] == v["word"].lower() == unicodedata.normalize("NFC", v["word"]) and v["form"] in WORD_FORMS, f"{key} word")
+            raw = WORD_FORMS[v["form"]](v["word"])
+            check(v["bytes"] == raw.hex(" ").upper(), f"{key} bytes")
+        else:
+            check(re.fullmatch(r"(?=.*[A-Za-z])[a-z0-9]+|[!-_a-{}~]*[A-Z][!-_a-{}~]*", v["word"]), f"{key} word")
+            raw = v["word"].lower()
+        number, product, result = word_hash(raw, v["bits"])
         check(type(v["result"]) is int and (v["number"], v["product"], v["result"]) == (f"0x{number:08X}", f"0x{product:08X}", result), f"{key} value")
-        rows.append(f"| {v['id']} | `{v['word']}` | `{v['number']}` | `{v['product']}` | {v['bits']} | {v['result']} |")
-    check(len({(v["word"], v["bits"]) for v in vectors}) == len(vectors), "word hash vector repeated")
+        if formed:
+            forms.append(f"| {v['id']} | `{v['word']}` | {v['form']} | `{v['bytes']}` | {v['bits']} | {result} |")
+        else:
+            (words if v["word"] == raw else strings).append(f"| {v['id']} | `{v['word']}` | `{v['number']}` | `{v['product']}` | {v['bits']} | {result} |")
+    check(all(rows), "word hash table without a vector")
+    check(len({(v["word"], v["bits"], v.get("form")) for v in vectors}) == len(vectors), "word hash vector repeated")
     header = ["| ID | Word | After step 2 | After step 3 | *n* | Result |", "|---|---|---|---|---|---|"]
-    check([line for line in section(page, "Vectors").splitlines() if "|" in line] == header + rows, "word hash vectors differ from the page")
-    check(len(re.findall(r"^\| V\d", page, re.M)) == len(rows), "word hash vector outside its section")
+    capitals = [header[0].replace("Word", "String"), header[1]]
+    check([line for line in section(page, "Vectors").splitlines() if "|" in line] == header + words + capitals + strings, "word hash vectors differ from the page")
+    check(table_rows("| ID" + section(page, "Letters outside ASCII").partition("| ID")[2], "| ID | Word | Form | Bytes for step 2 | *n* | Result |", "forms of a word") == forms, "forms of a word differ from the page")
+    check(len(re.findall(r"^\| V\d", page, re.M)) == len(vectors), "word hash vector outside its section")
     check(page.count("\n3. Multiply the number by `0x4F1BBCDC` and keep the low 32 bits of the product.\n") == 1, "word hash step 3")
+    check(re.findall(r"^\| ([HS]\d+) \|", page, re.M) == [*(f"S{number}" for number in range(1, 10)), "H1", "H2", "H3"], "claims on the word hash page")
     first, last = sorted(source_revisions("WORDHASH"), key=int)
-    for claim in ("H1", "H2"):
+    for claim in ("H1", "H2", "H3"):
         evidence = rf"History\. WORDHASH, revisions {first} and {last}, section \*Word Hashing\*\."
         check(len(re.findall(rf"^\| {claim} \| [^|\n]+ \| {evidence}[^|\n]* \|$", page, re.M)) == 1, f"word hash claim {claim}")
-    pins = client_pins()
-    for claim, key in (("S1", "GTKG"), ("S2", "GNUCDNA"), ("S3", "SHAREAZA")):
+    pins = {**client_pins(), "SHAREAZA": release_pins()[BASE / "specifications/word-hash.md", "SHAREAZA"]}
+    clients = ("GTKG", "GNUCDNA", "SHAREAZA", "SHAREAZA", "G2CD", "QUAZAA", "GTKG", "GNUCDNA", "SHARELIN")
+    for claim, key in ((f"S{number}", key) for number, key in enumerate(clients, 1)):
         evidence = rf"Source\. {key}, commit `{pins[key]}`, `[^`|\s]+`, `[^`|\s]+`"
         check(len(re.findall(rf"^\| {claim} \| [^|\n]+ \| {evidence}[^|\n]* \|$", page, re.M)) == 1, f"word hash claim {claim}")
 

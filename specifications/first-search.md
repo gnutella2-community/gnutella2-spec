@@ -18,7 +18,7 @@ Every port is 6346. The addresses are reserved for documentation, and the GUIDs 
 
 1. Each leaf has [opened a TCP connection](tcp-connection.md) to the hub.
 2. The nodes have sent each other `/LNI`. The answering node sends [neighbour-information#V1](neighbour-information.md#examples).
-3. The answering node has sent the hub its query hash table, in the packets [query-hash-tables#V1 to V2](query-hash-tables.md#examples). The bit for the word `example` is full in it. Without this table, three inspected clients do not send the leaf the search of another node ([query-hash-tables#R1 to R3](query-hash-tables.md#how-three-clients-use-a-table)).
+3. The answering node has sent the hub its query hash table, in the packets [query-hash-tables#V1 to V2](query-hash-tables.md#examples). The bit for the word `example` is full in it. Without this table, three inspected clients do not send the leaf the search of another node ([query-hash-tables#R1 to R3](query-hash-tables.md#how-the-inspected-clients-use-a-table)).
 
 ## The packets
 
