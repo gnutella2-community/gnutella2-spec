@@ -52,7 +52,7 @@ The payload is the GUID of the search (H3). The wiki lists these children:
 | /Q2/UDP | Where the replies go | A node address, then the query key of 32 bits | H4 |
 | /Q2/URN | The exact file that is sought | The name of the kind of URN, then the URN. For a hash, the forms are those of [the hash in a hit](query-hit.md#the-hashes-of-a-file) | H6 |
 | /Q2/DN | The words that are sought | Text in the [query language](#the-query-language) | H6 |
-| /Q2/MD | Properties that are sought, such as a title | An XML document that names its metadata schema | H6 |
+| /Q2/MD | Properties that are sought, such as a title | [An XML document](metadata.md) that names its metadata schema | H6 |
 | /Q2/SZR | The smallest and the largest size, in bytes | Two integers, both of 32 bits or both of 64 | H6 |
 | /Q2/NAT | The searcher is firewalled: it cannot receive incoming connections or datagrams | None | H7 |
 | /Q2/I | The kinds of information that are wanted | A list of strings, such as `URL`, `DN` and `MD` | H7 |
@@ -193,4 +193,4 @@ Each row says which names and forms the cited code reads at the cited commit. It
 
 ## Related pages
 
-[A first search, step by step](first-search.md) gives a query, its acknowledgement and its result over TCP. [Answering a search](query-hit.md) covers the query hit, `/QH2`, which carries the results. [Finding hubs and keeping connections](connections.md) says where a node can get the addresses of candidate hubs. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.
+[A first search, step by step](first-search.md) gives a query, its acknowledgement and its result over TCP. [Answering a search](query-hit.md) covers the query hit, `/QH2`, which carries the results. [Metadata in searches and results](metadata.md) covers `/Q2/MD` and how a file matches it. [Finding hubs and keeping connections](connections.md) says where a node can get the addresses of candidate hubs. [Claims and evidence](../evidence.md) defines the kinds of evidence, and the [source catalogue](../sources.md) identifies the wiki pages and the clients.

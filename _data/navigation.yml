@@ -27,6 +27,7 @@
     - specifications/first-search.md
     - specifications/search.md
     - specifications/query-hit.md
+    - specifications/metadata.md
     - specifications/routing.md
     - specifications/hub-list-request.md
 - title: Getting a file
