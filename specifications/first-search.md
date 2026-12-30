@@ -52,7 +52,7 @@ The searcher finds the GUID of its search in the last 16 bytes of the payload. I
 | Who has it | The answering node | An empty `URL` |
 | Other sources | 2 | `CSC` |
 
-[Answering a search](query-hit.md#the-results) explains each field. The answering node cannot accept TCP connections, so the searcher cannot connect to it to get the file. It can [ask the node to connect back](push.md) through the hub in `NH`.
+[Answering a search](query-hit.md#the-results) explains each field. The answering node cannot accept TCP connections, so the searcher cannot connect to it to get the file. It can [ask the node to connect back](push.md) through the hub in `NH`. The example goes on in [routes to a node or a search](routing.md#example), which shows how the hub finds the way for the result and for that request.
 
 ## Two kinds of GUID
 

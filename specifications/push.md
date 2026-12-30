@@ -10,7 +10,7 @@ In these steps, node A wants a file from node B, and B is firewalled. A can acce
 
 1. A has a [query hit](query-hit.md) from B. It holds the GUID of B in `GU`, and the address of at least one hub of B in `NH`. It has no `G1`: with `G1`, the nodes in `NH` belong to Gnutella and should get a push of that network ([query-hit#H5](query-hit.md#what-the-wiki-says)).
 2. A sends `/PUSH` to a hub of B. The packet holds the address of A, and the GUID of B in the child `TO` (H1, H2, H3).
-3. The hub finds B by its GUID and forwards the packet to it over their connection (H3).
+3. The hub finds B by its GUID and forwards the packet to it over their connection (H3). [An example](routing.md#example) shows this step.
 4. B opens a TCP connection to the address of A, and sends the [push handshake](#the-push-handshake) (H1, H4).
 5. A uses the connection as if it had opened it, for example to request the file (H4).
 
@@ -27,15 +27,7 @@ The payload is the node address to connect to (H2). [Common data types](data-typ
 
 ## Forwarding an addressed packet
 
-`TO` is not special to `/PUSH`. Any root packet can have it, and is then an addressed packet. `TO` is the first child of the packet (H3). A node that receives a packet for another node passes it on to that node, or toward it, and does not act on it. The wiki limits the forwarding (H3):
-
-| The packet came | The node can forward it |
-|---|---|
-| From a leaf over TCP | Anywhere |
-| From a hub | To a leaf only |
-| Over UDP | Not over UDP |
-
-A type of packet can have rules of its own, which then take the place of these (H3).
+`TO` is not special to `/PUSH`. Any root packet can have it, and is then an addressed packet. `TO` is the first child of the packet. A node that receives a packet for another node passes it on to that node, or toward it, and does not act on it (H3). [Routes to a node or a search](routing.md#forwarding-an-addressed-packet) says where a node can forward such a packet and how it finds the way.
 
 ## The push handshake
 

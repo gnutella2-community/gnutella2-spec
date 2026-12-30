@@ -36,6 +36,7 @@ These pages do not say how to transfer a file. Compression is optional in each d
 - [A first search, step by step](specifications/first-search.md): one search over TCP from the question to the result, with the bytes of its five packets.
 - [Searching through hubs](specifications/search.md): the steps of a search, three ways to send a query, the query key and the acknowledgement, with an example of each packet.
 - [Answering a search](specifications/query-hit.md): how a query hit travels, and every name that the wiki lists inside it: the node that sends the results, what it offers, and the name, the size and the hashes of each file, with examples.
+- [Routes to a node or a search](specifications/routing.md): how a hub finds the way for a result and for an addressed packet, where it can forward one, and how long it keeps a route.
 - [Asking a node to connect back](specifications/push.md): the packet `/PUSH`, how it reaches a firewalled node through a hub, and the push handshake.
 - [Asking a hub for other hubs](specifications/hub-list-request.md): the answer `/KHLA` over UDP, and an inferred form of the request `/KHLR`, with an example of each.
 
