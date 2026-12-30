@@ -66,7 +66,7 @@ Each claim applies only when the cited path is reached. A source reading does no
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| E1 | The Shareaza writers use one to three length bytes. For the empty examples they encode one zero byte, as in F3. | Source. SHAREAZA, commit `82d9562582bbec055311691d4fa8d960382b7e49`, `shareaza/G2Packet.cpp`, `CG2Packet::ToBuffer` for a root packet and `CG2Packet::WritePacket` for a child. Writing, with the byte-order flag clear. |
+| E1 | The Shareaza writers use one to three length bytes. For the empty examples they encode one zero byte, as in F3. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Packet.cpp`, `CG2Packet::ToBuffer` for a root packet and `CG2Packet::WritePacket` for a child. Writing, with the byte-order flag clear. |
 | E2 | The gtk-gnutella serializer omits the length field for these empty examples, as in F2. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/frame.c`, `g2_frame_recursive_serialize`. Writing, with the byte-order flag clear. |
 | E3 | g2cd sets the number of length bytes to zero when the size is zero. With the byte-order flag clear this yields F2 for the examples. When the packet is marked big-endian, the control byte also carries the byte-order flag. | Source. G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041`, `G2PacketSerializer.c`, `g2_packet_serialize_prep_internal` for the number of length bytes and `create_control_byte` for the control byte. Writing. |
 

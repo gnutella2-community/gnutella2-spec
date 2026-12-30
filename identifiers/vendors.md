@@ -21,14 +21,14 @@ The notes below the table belong to it: some codes are defaults, or depend on th
 | MLDK | MLDONKEY, commit `0d4463568fa6374fec964d139a769c5966bb7599` | `src/networks/gnutella2/g2Proto.ml`, `server_send_lni` | `src/networks/gnutella2/g2Proto.ml`, `server_send_lni` |
 | QAZA | QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815` | `Quazaa/quazaaglobals.cpp`, `CQuazaaGlobals::VENDOR_CODE` | `Quazaa/NetworkCore/g2node.cpp`, `CG2Node::sendLNI` |
 | QAZB | QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815` | `Quazaa/quazaaglobals.cpp`, `CQuazaaGlobals::VENDOR_CODE` | `Quazaa/NetworkCore/g2node.cpp`, `CG2Node::sendLNI` |
-| RAZI | SHAREAZA, commit `82d9562582bbec055311691d4fa8d960382b7e49` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
+| RAZC | SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
 | SHLN | SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166` | `src/appdefs.hpp`, `app::vendor` and `app::vid` | `src/g2tools.cpp`, `composeLni` |
 
 - **GDNA** is a default, set in the constructor `CGnuCore::CGnuCore`. GnucDNA is a library, and the application that uses it can set another code through `CDnaCore::SetClientCode` in `DnaCore.cpp`. `CG2Control::GetLocalNodeInfo` and `CG2Control::Send_LNI` in `G2Control.cpp` pass the code to the writer.
 - **GTKG** reaches the packet through `g2_build_add_vendor` in the same file as the writer.
 - **MLDK** is a literal in the writer, not a named constant. The default configuration in `config/configure.in` leaves Gnutella2 out, and the option `--enable-gnutella2` adds it.
 - **QAZA and QAZB** are one client. Quazaa defines `QAZB` when `QT_DEBUG` is defined, and `QAZA` otherwise.
-- **RAZI** does not tell one Shareaza fork from another. It replaced `RAZA` in SHAREAZA, commit `64541b5d565147fc01679c83368516fe9590668d` of 2017-10-03, `shareaza/Shareaza.h`, `VENDOR_CODE`. The repository inherited that commit. Another fork with the same history can define the same code. A later commit of SHAREAZA defines `RAZC`, as the [second table](#codes-at-other-commits) shows.
+- **RAZC** replaced `RAZI` in SHAREAZA, commit `7341b1e3ac8bdf423e12a2a4ad794ef3f94448a9` of 2026-12-21, `shareaza/Shareaza.h`, `VENDOR_CODE`. The [second table](#codes-at-other-commits) has codes from earlier commits.
 - **SHLN** depends on the byte order of the machine. `NodeImpl::tick` in `src/g2net/node_impl.cpp` passes `app::vid`, a 32-bit integer, to `composeLni`, which writes its bytes as they are in memory. *Inferred*: the four bytes read `SHLN` on a big-endian machine and `NLHS` on a little-endian one.
 
 ## What a row says
@@ -53,17 +53,17 @@ The lists are not complete either. At the catalogued commits, none of the three 
 
 ## Codes at other commits
 
-At the catalogued commit of SHAREAZA, `VENDOR_CODE` is `RAZI`. These commits of the same repository, two earlier and one later, each define a different code.
+At the catalogued commit of SHAREAZA, `VENDOR_CODE` is `RAZC`. These earlier commits of the same repository each define a different code.
 
 | Code | Source | Definition | Writer of `/LNI/V` |
 |---|---|---|---|
 | RAZA | SHAREAZA, commit `98c83e15dce821c5dca4a9e0c897080c5f0fed83` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
 | RAZB | SHAREAZA, commit `620ca9c5cb5d65d9452612a9aa44d80bf9edb077` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::SendLNI` |
-| RAZC | SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
+| RAZI | SHAREAZA, commit `82d9562582bbec055311691d4fa8d960382b7e49` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
 
 The commit cited for `RAZA` dates from 2013-10-28 and the one for `RAZB` from 2005-10-10. They are examples: the definition changed between the two codes more than once. At the commit cited for `RAZB`, the macro `SHAREAZA_VENDOR_A` in `shareaza/Packet.h` stands between the definition and the writer.
 
-The commit cited for `RAZC` dates from 2026-12-29, and the tag `v2.8.0.0-previ.16` of the repository names it. The code replaced `RAZI` in SHAREAZA, commit `7341b1e3ac8bdf423e12a2a4ad794ef3f94448a9` of 2026-12-21, `shareaza/Shareaza.h`, `VENDOR_CODE`.
+The commit cited for `RAZI` dates from 2026-12-17. `RAZI` does not tell one Shareaza fork from another. It replaced `RAZA` in SHAREAZA, commit `64541b5d565147fc01679c83368516fe9590668d` of 2017-10-03, `shareaza/Shareaza.h`, `VENDOR_CODE`. The repository inherited that commit. Another fork with the same history can define the same code.
 
 ## Related pages
 
