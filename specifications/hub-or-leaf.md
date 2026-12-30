@@ -36,6 +36,8 @@ A leaf has no special duties (H2). A hub has these tasks (H6):
 | Watch its connections, and decide whether to become a leaf again | [Changing the role](#changing-the-role) |
 | Keep discovery services such as GWebCaches up to date | [Finding hubs through a GWebCache](gwebcache.md) covers the request for hubs only |
 
+A hub also makes its own address known to distant hubs: see [advertising a hub](hub-advertisement.md).
+
 A hub and its neighbouring hubs form a hub cluster. The cluster is the smallest part of the network that a search can address (H7): see [searching through hubs](search.md).
 
 ## How many connections

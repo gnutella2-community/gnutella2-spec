@@ -55,6 +55,10 @@ Without an export it checks:
 - the page on metadata: the script builds the bytes of the query and of the result, compares
   the sizes and the documents with the page, applies the rules to each row of criteria, and
   checks that each claim about the wiki cites the expected source and revision
+- the pages on advertising a hub, on user profiles and on the crawler: the script builds the
+  bytes of each example and compares them with the fixtures and the page, the names in the
+  examples are in the tables of the page, and each claim about the wiki cites a catalogued
+  revision
 - the example of a download: the hash, the size and the address are those of the query hit, the
   answer has the requested range, X-Queue has the keys of the page's table, and each claim about
   the wiki cites the expected source and revision
@@ -72,7 +76,7 @@ Without an export it checks:
 - the root inventory: the names, the form of the rows and their source keys
 - the index of names: it holds the names in the tables of the pages under specifications/
   and identifiers/, each with a link to its table, and no other
-- that README.md gives the number of root packets that have a page
+- that README.md says that all root packets of the inventory have a page, and that they do
 - the archive page of names in a hit: the form and the order of the rows, that it has
   the names in the tables of the page on query hits, and that it cites the revisions of
   the source catalogue
@@ -112,6 +116,8 @@ With the 2023 export it also checks:
   the sizes that the page on query hash tables gives
 - that the wiki pages LNI and KHL list the children in the tables of the page on the two
   packets, in the same order, and that the revision of the hub cache page exists
+- that the wiki pages HAW, UPROC, UPROD, CRAWLR and CRAWLA list the names in the tables of
+  the pages on these packets, in the same order, and that the cited revisions exist
 - the revisions that the word hash page cites, with the multiplier in the section
   of each
 - each name and its revisions on the page of programs that the wiki names
@@ -233,12 +239,67 @@ def table_paths():
     return found
 
 
+# The pages with a few short packets: the sections with the names, the wiki sources in the
+# order of the claims, and the names that the wiki lists for each packet.
+IN_CRAWLED = [f"{node}/{name}" for node in ("SELF", "NH", "NL") for name in ("NA", "HS", "GPS", "NAME")]
+OTHER_PACKETS = {
+    "hub-advertisement": (["The packet: /HAW"], ["HAW"] * 5, {"HAW": ["NA", "HS", "V"]}),
+    "user-profile": (["The exchange"], ["UPROC", "UPROD", "PROFILE"], {"UPROC": [], "UPROD": ["XML"]}),
+    "crawler": (["The request: /CRAWLR", "The answer: /CRAWLA"], ["CRAWLR", "CRAWLR", "CRAWLA", "CRAWLA"],
+                {"CRAWLR": ["RLEAF", "RNAME", "RGPS", "REXT"], "CRAWLA": ["SELF", "SELF/HUB", "SELF/LEAF", "NH", "NL", *IN_CRAWLED]}),
+}
+
+
+def other_packets():
+    for name, (headings, keys, listed) in OTHER_PACKETS.items():
+        page = (BASE / f"specifications/{name}.md").read_text(encoding="utf-8")
+        paths = [path for heading in headings for path in re.findall(r"^\| /([A-Z]+/[A-Z/]+) \| ", section(page, heading), re.M)]
+        inner = re.findall(r"^\| ([A-Z]+) \| ", section(page, headings[-1]), re.M)
+        paths += [f"CRAWLA/{node}/{child}" for node in ("SELF", "NH", "NL") for child in inner]
+        check(paths == [f"{root}/{path}" for root, names in listed.items() for path in names], f"{name}: names in the tables")
+        cases = json.loads((BASE / f"tests/{name}.json").read_text(encoding="utf-8"))
+        check([v["tree"]["name"] for v in cases] == list(listed), f"{name}: packets of the examples")
+        rows = [re.fullmatch(r"\| (V\d) \| [^|]+ \| `/(\w+)` \| `([0-9A-F ]+)` \|", row) for row in table_rows(section(page, "Example"), "| ID | Step | Packet | Bytes |", f"{name} example")]
+        check(all(rows) and len(rows) == len(cases), f"{name}: example rows")
+        for index, (v, row) in enumerate(zip(cases, rows), 1):
+            tree = v["tree"]
+            check(v == {"id": f"V{index}", "origin": "synthetic", "hex": encode(tree).hex(" ").upper(), "tree": tree}, f"{name}: fixture V{index}")
+            check(row.groups() == (v["id"], tree["name"], v["hex"]), f"{name}: example V{index} differs from the page")
+            children = tree.get("children", [])
+            used = {child["name"] for child in children} | {f"{child['name']}/{below['name']}" for child in children for below in child.get("children", [])}
+            check(used <= set(listed[tree["name"]]), f"{name}: names in example V{index}")
+        claims = [(f"H{number}", key, *source_revisions(key)) for number, key in enumerate(keys, 1)]
+        check(wiki_claims(page) == claims, f"{name}: claims about the wiki")
+    # The profile is the one that the page shows.
+    page = (BASE / "specifications/user-profile.md").read_text(encoding="utf-8")
+    cases = json.loads((BASE / "tests/user-profile.json").read_text(encoding="utf-8"))
+    shown = re.findall(r"```xml\n(.*?)\n```", page, re.S)
+    check([text.encode().hex(" ").upper() for text in shown] == [cases[1]["tree"]["children"][0]["payload"]], "profile in the example")
+
+
+def compare_other_packets(found):
+    # The wiki page lists the names of the tables. CRAWLA writes * for SELF, NH and NL.
+    for name, (_, keys, listed) in OTHER_PACKETS.items():
+        for key in dict.fromkeys(keys):
+            title = {"PROFILE": "User Profile Challenge and Delivery"}.get(key, key)
+            texts = {(str(number), stamp[:10]): text for stamp, number, text in found[title]}
+            for revision in source_revisions(key).items():
+                check(revision in texts, f"{key} source revision not in the export")
+                names = re.findall(rf"^\* /{key}/([A-Z*/]+)", texts[revision], re.M)
+                names = [path for path in names if "*" not in path] + [path.replace("*", node) for node in ("SELF", "NH", "NL") for path in names if "*" in path]
+                check(names == listed.get(key, []), f"names that the wiki page {key} lists")
+    print("/HAW, /UPROC, /UPROD, /CRAWLR and /CRAWLA: the wiki pages list the names in the tables")
+
+
 def name_index(hub_names):
     # The index holds the names in the tables of the pages, and no other.
     found = table_paths()
     answer = (BASE / "specifications/hub-list-request.md", "The answer: /KHLA")
     # The page about /KHLA gives the children of NH and CH once, without their path.
     found.update({f"/KHLA/{name}": answer for name in hub_names})
+    # The same holds for the page about /CRAWLA and the children of SELF, NH and NL.
+    crawler = (BASE / "specifications/crawler.md", "The answer: /CRAWLA")
+    found.update({f"/CRAWLA/{name}": crawler for name in OTHER_PACKETS["crawler"][2]["CRAWLA"]})
     links = {}
     for path, (file, heading) in found.items():
         anchor = re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
@@ -253,7 +314,7 @@ def name_index(hub_names):
 
 
 def described_roots():
-    # The root packets with a page, and the count that README.md gives.
+    # Each root packet has a page, as README.md says.
     page = (BASE / "identifiers/packets.md").read_text(encoding="utf-8")
     rows = table_rows(section(page, "Root packets and their pages"), "| Packet | What it is for | Pages |", "root packets")
     found = [(name, tuple(re.findall(r"\]\(([^)#]+)\)", row))) for row in rows for name in re.findall(r"`/(\w+)`", row.split(" | ")[0])]
@@ -264,8 +325,8 @@ def described_roots():
         for link in pages:
             described = (BASE / "identifiers" / link).read_text(encoding="utf-8")
             check(re.search(rf"(?<![\w/])/{name}\b", described), f"/{name} is not on the page {link}")
-    stated = re.findall(r"(\d+) of the (\d+) root packets that the wiki lists", (BASE / "README.md").read_text(encoding="utf-8"))
-    check(stated == [(str(len(named)), str(len(ROOTS)))], "count of root packets in README.md")
+    stated = re.findall(r"describes all (\d+) root packets that the wiki lists", (BASE / "README.md").read_text(encoding="utf-8"))
+    check(set(named) == ROOTS and stated == [str(len(ROOTS))], "count of root packets in README.md")
 
 
 def inventory():
@@ -1370,7 +1431,7 @@ def compare_first(ordered, names):
 
 
 def compare_histories(path, hit, up, tls_child, programs, search_names, hub_names, singles, neighbour_names):
-    found = histories(path, ("KHL", "KHLA", "Known Hub Cache and Hub Cluster Cache", "LNI", "Node Route Cache and Addressed Packet Forwarding", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QHT", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
+    found = histories(path, ("CRAWLA", "CRAWLR", "HAW", "UPROC", "UPROD", "User Profile Challenge and Delivery", "KHL", "KHLA", "Known Hub Cache and Hub Cluster Cache", "LNI", "Node Route Cache and Addressed Packet Forwarding", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QHT", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
     if found is None:
         print("first revisions not compared: this is not the 2023 export")
         return
@@ -1390,6 +1451,7 @@ def compare_histories(path, hit, up, tls_child, programs, search_names, hub_name
     compare_neighbour_information(found, neighbour_names)
     compare_search(found, search_names)
     compare_hub_list(found["KHLA"], hub_names)
+    compare_other_packets(found)
     for root, (paths, cited) in singles.items():
         compare_single(found, root, paths, cited)
     dated = {(str(number), stamp[:10]) for stamp, number, _ in found["LNI"]}
@@ -1423,6 +1485,7 @@ if __name__ == "__main__":
     search_names = search()
     first_search()
     hub_names = hub_list_request()
+    other_packets()
     indexed = name_index(hub_names)
     described_roots()
     query_hash_table()

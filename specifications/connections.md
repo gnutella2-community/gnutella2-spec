@@ -13,6 +13,7 @@ A node needs the address of one hub to enter the network, and then a few connect
 | `/KHL` from a neighbour | While a connection is open | [Other hubs: /KHL](neighbour-information.md#other-hubs-khl) |
 | The children `D` and `S` of `/QA` | During a search | [The acknowledgement: /QA](search.md#the-acknowledgement-qa) |
 | `/KHLA` | On request | [Asking a hub for other hubs](hub-list-request.md) |
+| `/HAW`, for a hub | While it is connected to other hubs | [Advertising a hub](hub-advertisement.md) |
 | A GWebCache | When the node has no other source | [Finding hubs through a GWebCache](gwebcache.md) |
 
 A GWebCache comes last. The guide says that a client must first use its own list of hosts and the headers of the handshake, and must not send more than one request an hour ([gwebcache#H7](gwebcache.md#what-the-documents-say)). This page therefore advises a node to keep its known hub cache when it stops, so that it can start without a GWebCache the next time.
