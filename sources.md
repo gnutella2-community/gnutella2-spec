@@ -8,7 +8,7 @@ Pages that cite a client's source name the client by the key in the first column
 
 | Key | Client | Repository | Commit read |
 |---|---|---|---|
-| SHAREAZA | Shareaza, a fork of `ansani/Shareaza` | [gnutella2-community/Shareaza](https://github.com/gnutella2-community/Shareaza) | `82d9562582bbec055311691d4fa8d960382b7e49` of 2026-12-17 |
+| SHAREAZA | Shareaza, a fork of `ansani/Shareaza` | [gnutella2-community/Shareaza](https://github.com/gnutella2-community/Shareaza) | `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` of 2026-12-29 |
 | GTKG | gtk-gnutella | [gtk-gnutella/gtk-gnutella](https://github.com/gtk-gnutella/gtk-gnutella) | `34547e9bc9f00f1bba140631a0ed67119b77cb93` of 2026-12-16 |
 | G2CD | g2cd, a G2 hub | [kaffeemonster/g2cd](https://github.com/kaffeemonster/g2cd) | `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041` of 2026-06-07 |
 | ENVY | Envy | [GetEnvy/Envy](https://github.com/GetEnvy/Envy) | `7737356f8054643e56894302a60483b476532aa1` of 2026-08-06 |
@@ -18,7 +18,7 @@ Pages that cite a client's source name the client by the key in the first column
 | ADAGIO | Adagio | [mosteo/adagio](https://github.com/mosteo/adagio) | `b9d01e37115c93da8bdc0b6751fb1461075d3272` of 2012-10-01 |
 | MLDONKEY | MLDonkey | [ygrek/mldonkey](https://github.com/ygrek/mldonkey) | `0d4463568fa6374fec964d139a769c5966bb7599` of 2025-01-28 |
 
-The pages on [`/LNI` and `/KHL`](specifications/neighbour-information.md), on [compressing a connection](specifications/compression.md), on [connections](specifications/connections.md), on [the crawler](specifications/crawler.md), on [downloading a file](specifications/download.md), on [advertising a hub](specifications/hub-advertisement.md), on [the roles of hub and leaf](specifications/hub-or-leaf.md), on [metadata](specifications/metadata.md), on [query hash tables](specifications/query-hash-tables.md), on [query hits](specifications/query-hit.md), on [user profiles](specifications/user-profile.md), on [the word hash](specifications/word-hash.md) and on [`/PUSH`](specifications/push.md) cite SHAREAZA at the tag `v2.8.0.0-previ.16`, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` of 2026-12-29.
+The commit of SHAREAZA is the one that the tag `v2.8.0.0-previ.16` of its repository names.
 
 The page on [vendor codes](identifiers/vendors.md) cites SHAREAZA at the commit in the table, and also at other commits, in a table of their own.
 

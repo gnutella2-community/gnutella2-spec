@@ -90,8 +90,7 @@ Without an export it checks:
   TLS child): the form and the order of the rows, the names of the clients, the pinned
   commits and the cited revisions
 - the pages under specifications/: the client keys and the pinned commits in the
-  source rows, or the commit of a release on the pages for which the catalogue
-  names one
+  source rows
 
 With any export it compares the main-space titles with the root inventory.
 
@@ -1249,7 +1248,7 @@ def word_hash_page():
     for claim in ("H1", "H2", "H3"):
         evidence = rf"History\. WORDHASH, revisions {first} and {last}, section \*Word Hashing\*\."
         check(len(re.findall(rf"^\| {claim} \| [^|\n]+ \| {evidence}[^|\n]* \|$", page, re.M)) == 1, f"word hash claim {claim}")
-    pins = {**client_pins(), "SHAREAZA": release_pins()[BASE / "specifications/word-hash.md", "SHAREAZA"]}
+    pins = client_pins()
     clients = ("GTKG", "GNUCDNA", "SHAREAZA", "SHAREAZA", "G2CD", "QUAZAA", "GTKG", "GNUCDNA", "SHARELIN")
     for claim, key in ((f"S{number}", key) for number, key in enumerate(clients, 1)):
         evidence = rf"Source\. {key}, commit `{pins[key]}`, `[^`|\s]+`, `[^`|\s]+`"
@@ -1271,13 +1270,6 @@ def client_table():
 
 def client_pins():
     return {key: commit for key, (_, commit) in client_table().items()}
-
-
-def release_pins():
-    # The catalogue names the pages that cite a client at the tag of a release instead.
-    text = section((BASE / "sources.md").read_text(encoding="utf-8"), "Client source code")
-    named = re.findall(r"^The pages on (.+) cite ([A-Z0-9]+) at the tag `[^`]+`, commit `([0-9a-f]{40})` of \d{4}-\d\d-\d\d\.$", text, re.M)
-    return {(BASE / page, key): commit for pages, key, commit in named for page in re.findall(r"\]\(([^)]+)\)", pages)}
 
 
 def vendors():
@@ -1371,7 +1363,6 @@ def citations():
     # the catalogue and the commit pinned for it. A source claim cites one or
     # names the claims whose commits it uses.
     pins = client_pins()
-    releases = release_pins()
     count = 0
     for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/node-uptime.md", BASE / "identifiers/khl.md", BASE / "identifiers/tls.md"]:
         for line in page.read_text(encoding="utf-8").splitlines():
@@ -1381,7 +1372,7 @@ def citations():
             cited = re.findall(r"\b[0-9a-f]{40}\b", line)
             paired = re.findall(r"\b([A-Z0-9]+), commit `([0-9a-f]{40})`", line)
             check(len(paired) == len(cited), "commit without its client key")
-            check(all(commit == releases.get((page, key), pins.get(key)) for key, commit in paired), "commit not pinned for its client")
+            check(all(commit == pins.get(key) for key, commit in paired), "commit not pinned for its client")
             cells = line.split(" | ")
             if line.startswith("| ") and len(cells) >= 3 and cells[-1].startswith("Source") and line != WRITERS_HEADER:
                 count += 1

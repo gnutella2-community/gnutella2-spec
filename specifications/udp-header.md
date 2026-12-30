@@ -2,7 +2,7 @@
 
 Gnutella2 puts a header of eight bytes before the packets that it sends over UDP. With it, a sender can split a packet into parts, compress it, and ask the receiver to acknowledge each part. The wiki uses UDP for small amounts of data sent once or irregularly, and TCP for larger amounts or a regular exchange (H8). This page covers the header, the acknowledgement and the rules for the parts. The layout comes from the wiki (H1 to H8), and four inspected writers use it (W1 to W5).
 
-**Status.** Working description. The byte examples are synthetic. The source claims come from reading four clients at pinned commits on 29 December 2026. No run is recorded.
+**Status.** Working description. The byte examples are synthetic. The source claims come from reading four clients at pinned commits on 29 and 30 December 2026. No run is recorded.
 
 ## Layout
 
@@ -73,7 +73,7 @@ A sender that sets `10` in its parts must handle an acknowledgement with `10`. I
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| W1 | Shareaza writes the header before each part, with the flags `01` and `02` when they apply. It tries to compress a packet of 45 bytes or more, and keeps the result if it is smaller. By default, the payload of a part has at most 500 bytes. | Source. SHAREAZA, commit `82d9562582bbec055311691d4fa8d960382b7e49`, `shareaza/DatagramPart.cpp`, `CDatagramOut::Create`, `CDatagramOut::GetPacket`; `shareaza/Datagrams.h`, `SGP_HEADER`; `shareaza/Buffer.cpp`, `CBuffer::Deflate`; `shareaza/Settings.cpp`, `CSettings::Load`. Writing. |
+| W1 | Shareaza writes the header before each part, with the flags `01` and `02` when they apply. It tries to compress a packet of 45 bytes or more, and keeps the result if it is smaller. By default, the payload of a part has at most 500 bytes. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/DatagramPart.cpp`, `CDatagramOut::Create`, `CDatagramOut::GetPacket`; `shareaza/Datagrams.h`, `SGP_HEADER`; `shareaza/Buffer.cpp`, `CBuffer::Deflate`; `shareaza/Settings.cpp`, `CSettings::Load`. Writing. |
 | W2 | gtk-gnutella writes the header before each part, with the flag `10` in each Gnutella2 part, and `01` and `02` when they apply. The payload of a part has at most 476 bytes. It writes the sequence big-endian. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/tx_ut.c`, `ut_frag_create`, `ut_msg_create`, `TX_UT_MTU`; `src/core/udp_reliable.h`, `UDP_RF_IMPROVED_ACKS`; `src/core/nodes.c`, `node_pseudo_enable`. Writing. |
 | W3 | gtk-gnutella writes an acknowledgement with the sequence, the part and a count of zero. It sets the flag `10` when the acknowledgement covers all the parts up to that one. In the extended form, it sets the flag `20` and adds the four bytes. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/tx_ut.c`, `ut_send_ack`. Writing. |
 | W4 | Quazaa writes the header before each part, with the flags `01` and `02` when they apply. By default, the payload of a part has at most 500 bytes. | Source. QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/NetworkCore/datagramfrags.cpp`, `DatagramOut::create`, `DatagramOut::getPacket`; `Quazaa/NetworkCore/datagrams.h`, `GND_HEADER`; `Quazaa/quazaasettings.cpp`, `CQuazaaSettings::loadSettings`. Writing. |
