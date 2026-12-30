@@ -15,6 +15,7 @@
   pages:
     - specifications/gwebcache.md
     - specifications/tcp-connection.md
+    - specifications/hub-or-leaf.md
     - specifications/neighbour-information.md
     - specifications/framing.md
 - title: Searching
