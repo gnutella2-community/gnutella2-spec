@@ -1,6 +1,6 @@
 # Direct TCP exchange record
 
-**Status.** Blank sheet. Create one copy per controlled observation of empty pings and pongs on one TCP connection. Fill in the observed fields only after the run. The page on [ping and pong](../specifications/framing.md#the-bytes-of-an-empty-ping-and-pong) defines the forms F2 and F3.
+**Status.** Blank sheet. Create one copy per controlled observation of empty pings and pongs on one TCP connection. Fill in the observed fields only after the run. The page on [ping and pong](../specifications/framing.md#the-bytes-of-an-empty-ping-and-pong) defines the forms F2, F3 and F5.
 
 | Field | Record |
 |---|---|

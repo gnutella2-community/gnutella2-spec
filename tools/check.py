@@ -578,9 +578,10 @@ def decode(raw, level=0):
     name = raw[name_start:body_start].decode("ascii")
     check(re.fullmatch(r"[a-zA-Z0-9]{1,8}", name), "fixture name")
     body = raw[body_start:]
-    if ctrl & 4:
+    # The compound flag of a packet with no body is ignored.
+    if ctrl & 4 and body:
         children = []
-        while body or not children:
+        while body:
             end = frame_size(body)
             children.append(decode(body[:end], level + 1))
             body = body[end:]
@@ -591,7 +592,7 @@ def decode(raw, level=0):
 def examples():
     docs = (BASE / "specifications/framing.md").read_text(encoding="utf-8")
     cases = json.loads((BASE / "tests/framing.json").read_text(encoding="utf-8"))
-    expected = {f"{kind}-{name}" for name in ("PI", "PO") for kind in ("F2", "F3")} | {"F4-X-A"}
+    expected = {f"{kind}-{name}" for name in ("PI", "PO") for kind in ("F2", "F3")} | {"F5-PI", "F4-X-A"}
     check(len(cases) == len(expected) and {v["id"] for v in cases} == expected, "fixture IDs")
     trees = {}
     for v in cases:
@@ -608,12 +609,13 @@ def examples():
         else:
             kind, name = key.split("-")
             check(tree == {"name": name, "payload": ""}, key)
-            check(raw[0] >> 6 == {"F2": 0, "F3": 1}[kind], "length width")
-            check(any(line.startswith(f"| {kind} |") and f"| /{name} |" in line
-                      and v["hex"] in line for line in docs.splitlines()), "document row")
+            check((raw[0] >> 6, raw[0] & 4) == {"F2": (0, 0), "F3": (1, 0), "F5": (1, 4)}[kind], "length width or compound flag")
+            cells = {"F2": "Omitted | Clear", "F3": "One zero byte | Clear", "F5": "One zero byte | Set"}[kind]
+            check(f"| {kind} | {cells} | /{name} | `{v['hex']}` |" in docs.splitlines(), "document row")
         trees[key] = tree
     for name in ("PI", "PO"):
         check(trees["F2-" + name] == trees["F3-" + name], "equivalence")
+    check(trees["F5-PI"] == trees["F3-PI"], "equivalence")
 
 
 def synthetic_tree(v, index, key):
@@ -1496,7 +1498,7 @@ if __name__ == "__main__":
     tls_child = tls()
     word_hash_page()
     cited = citations()
-    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, programs that the wiki names, the structure of a packet with its examples, the common data types with their examples, the routes of the example, the header of a UDP datagram with its examples, the packets of a search with their examples, a first search over TCP, the request for hubs and its answer with their examples, a query hit with its names and its examples, a push, a query hash table, a /LNI and a /KHL with their examples, 5 synthetic vectors, 2 equivalent pairs, {indexed} paths in the index, {codes} vendor codes, uptime page, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
+    print(f"{len(ROOTS)} listed roots, {len(titles)} page entries, programs that the wiki names, the structure of a packet with its examples, the common data types with their examples, the routes of the example, the header of a UDP datagram with its examples, the packets of a search with their examples, a first search over TCP, the request for hubs and its answer with their examples, a query hit with its names and its examples, a push, a query hash table, a /LNI and a /KHL with their examples, 6 synthetic vectors, 3 equivalent pairs, {indexed} paths in the index, {codes} vendor codes, uptime page, names inside a ping and a pong with their examples, names inside a /KHL with their examples, the TLS child with its example, word hash vectors, {cited} source claims OK")
     for filename in sys.argv[1:]:
         compare(filename, titles)
         compare_histories(filename, hit, up, tls_child, programs, search_names, hub_names, singles, neighbour_names)
