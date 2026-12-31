@@ -27,7 +27,7 @@ The body is everything after the name: the children, the zero byte and the paylo
 | 1 | The byte-order flag (H2) |
 | 0 | Reserved |
 
-- **Compound flag.** A writer sets it when the packet holds children (H3, S1). The next point gives one more case.
+- **Compound flag.** A writer sets it when the packet holds children (H3, S1). It can also be set on a packet with no body, as in the next point and in [framing#E5](framing.md#what-the-inspected-writers-produce).
 - **Never zero.** A control byte is never zero. If no flag were set, a packet with no body, no length field and a name of one byte would have a control byte of zero. A writer can set the compound flag on that packet (H5), as the gtk-gnutella serializer does (S3).
 
 ## Children and payload
@@ -37,7 +37,7 @@ A writer puts the children before the payload. When a payload follows the childr
 ## Reading a packet
 
 1. Read the control byte. It gives the size of the length field, the size of the name and the flags.
-2. Read the length field, then the name. The body is as many bytes as the length says. Without a length field, the packet has no body.
+2. Read the length field, then the name. The body is as many bytes as the length says. Without a length field, or with a length of zero, the packet has no body. It then has no children and no payload, and the compound flag is ignored (H7).
 3. If the packet has a body and the compound flag is clear, the whole body is the payload.
 4. If the packet has a body and the compound flag is set, the body starts with a child. Read the children one after another, each from step 1. After each child, look at where the next one would start. If the body ends there, there is no payload. If there is a zero byte in the place of a control byte, what follows it is the payload (H7). A zero byte inside a child does not end the children of this packet.
 

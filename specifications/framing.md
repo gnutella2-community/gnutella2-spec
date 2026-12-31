@@ -21,18 +21,19 @@ A ping with `/PI/UDP` is for hubs only: it should never be forwarded to a leaf. 
 
 ## The bytes of an empty ping and pong
 
-[The structure of a packet](packet-structure.md) describes the control byte, the length field and the name. In the four examples below, the flags in the control byte are clear.
+[The structure of a packet](packet-structure.md) describes the control byte, the length field and the name. In the examples below, the byte-order flag is clear.
 
-For an empty body the control byte can indicate zero length bytes, although another section of the wiki page says one or more (F1). With a two-byte name, the following two forms give the same decoded packet.
+For an empty body the control byte can indicate zero length bytes, although another section of the wiki page says one or more (F1). On a packet with no body, the compound flag is ignored ([packet-structure#H7](packet-structure.md#what-the-wiki-says)). The table gives three forms of an empty ping and two of an empty pong. The forms of each name give the same decoded packet.
 
-| Claim | Length field | Name | Synthetic bytes |
-|---|---|---|---|
-| F2 | Omitted | /PI | `08 50 49` |
-| F2 | Omitted | /PO | `08 50 4F` |
-| F3 | One zero byte | /PI | `48 00 50 49` |
-| F3 | One zero byte | /PO | `48 00 50 4F` |
+| Claim | Length field | Compound flag | Name | Synthetic bytes |
+|---|---|---|---|---|
+| F2 | Omitted | Clear | /PI | `08 50 49` |
+| F2 | Omitted | Clear | /PO | `08 50 4F` |
+| F3 | One zero byte | Clear | /PI | `48 00 50 49` |
+| F3 | One zero byte | Clear | /PO | `48 00 50 4F` |
+| F5 | One zero byte | Set | /PI | `4C 00 50 49` |
 
-The two forms preserve the same name and empty body. Keep the original bytes with the decoded tree to distinguish the forms.
+The table does not list every possible form. To recognise an empty ping, compare the decoded name and body, not the bytes. Keep the original bytes with the decoded tree to distinguish the forms.
 
 ## Names inside a ping and a pong
 
@@ -66,11 +67,12 @@ Each claim applies only when the cited path is reached. A source reading does no
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| E1 | The Shareaza writers use one to three length bytes. For the empty examples they encode one zero byte, as in F3. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Packet.cpp`, `CG2Packet::ToBuffer` for a root packet and `CG2Packet::WritePacket` for a child. Writing, with the byte-order flag clear. |
+| E1 | The Shareaza writers use one to three length bytes. For the empty examples they encode one zero byte, as in F3 and F5. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Packet.cpp`, `CG2Packet::ToBuffer` for a root packet and `CG2Packet::WritePacket` for a child. Writing, with the byte-order flag clear. |
 | E2 | The gtk-gnutella serializer omits the length field for these empty examples, as in F2. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/frame.c`, `g2_frame_recursive_serialize`. Writing, with the byte-order flag clear. |
 | E3 | g2cd sets the number of length bytes to zero when the size is zero. With the byte-order flag clear this yields F2 for the examples. When the packet is marked big-endian, the control byte also carries the byte-order flag. | Source. G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041`, `G2PacketSerializer.c`, `g2_packet_serialize_prep_internal` for the number of length bytes and `create_control_byte` for the control byte. Writing. |
+| E5 | The Shareaza function that sends the first ping on a new TCP connection sets the compound flag when it creates the packet, before it adds any child. Without a child, the ping has the bytes of F5. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::SendStartups`, and `shareaza/G2Packet.cpp`, `CG2Packet::ToBuffer`. Writing. |
 
-Between them, the inspected writers produce both forms under the stated conditions. The Shareaza writers produce F3, and the gtk-gnutella and g2cd writers produce F2. F2 and F3 have different bytes and identical decoded trees for each name.
+Between them, the inspected writers produce the three forms under the stated conditions. The Shareaza writers produce F3, and F5 for the ping of E5 when it has no child. The gtk-gnutella and g2cd writers produce F2.
 
 ## What the inspected readers accept
 
@@ -117,7 +119,7 @@ The four final zeros are the child's payload. The parent has no payload.
 
 The path is `/X/A`. This notation follows FRAME. X and A are fixture names with no assigned semantics here. They are outside the [inventory of root packets](../identifiers/packets.md). The four payload bytes exercise the length field independently of the direct exchange.
 
-The [fixtures](../tests/framing.json) hold all five byte strings with their decoded trees. `tools/check.py` decodes them and checks the length field of F2 and F3 and that both forms decode to the same tree. Its result describes the fixtures only.
+The [fixtures](../tests/framing.json) hold all six byte strings with their decoded trees. `tools/check.py` decodes them and checks the length field and the compound flag of F2, F3 and F5, and that the forms of a name decode to the same tree. Its result describes the fixtures only.
 
 ## What the wiki says
 
