@@ -20,6 +20,8 @@ A GWebCache comes last. The guide says that a client must first use its own list
 
 ## The first connection
 
+This reference advises a node to bind its TCP and UDP sockets first: see [When the node does not listen](neighbour-information.md#when-the-node-does-not-listen).
+
 1. **Take a hub from the known hub cache.** The cache is sorted by the time when each hub was last seen, and hubs that were seen too long ago are removed ([neighbour-information#H8](neighbour-information.md#what-the-wiki-says)).
 2. **If the cache is empty, or about 20 of its hubs have given no connection, ask a GWebCache** ([gwebcache#H10](gwebcache.md#what-the-documents-say)). [The example](gwebcache.md#example) shows a request, its answer, and what to do with each line.
 3. **Open a TCP connection** to the hub, as in [the three blocks](tcp-connection.md#the-three-blocks). Give up after a time limit, and try the next hub.
