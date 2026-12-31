@@ -39,6 +39,10 @@
   pages:
     - specifications/user-profile.md
     - specifications/crawler.md
+- title: Between two users
+  pages:
+    - specifications/browse-host.md
+    - specifications/chat.md
 - title: Names and codes
   pages:
     - identifiers/packets.md

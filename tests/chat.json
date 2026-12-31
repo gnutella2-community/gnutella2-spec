@@ -1,0 +1,5 @@
+[
+  {"id": "V1", "origin": "synthetic", "hex": "74 1A 43 48 41 54 52 45 51 78 10 55 53 45 52 47 55 49 44 30 31 32 33 34 35 36 37 38 39 3A 3B 3C 3D 3E 3F", "tree": {"name": "CHATREQ", "payload": "", "children": [{"name": "USERGUID", "payload": "30 31 32 33 34 35 36 37 38 39 3A 3B 3C 3D 3E 3F"}]}},
+  {"id": "V2", "origin": "synthetic", "hex": "74 21 43 48 41 54 41 4E 53 78 10 55 53 45 52 47 55 49 44 30 31 32 33 34 35 36 37 38 39 3A 3B 3C 3D 3E 3F 28 41 43 43 45 50 54", "tree": {"name": "CHATANS", "payload": "", "children": [{"name": "USERGUID", "payload": "30 31 32 33 34 35 36 37 38 39 3A 3B 3C 3D 3E 3F"}, {"name": "ACCEPT", "payload": ""}]}},
+  {"id": "V3", "origin": "synthetic", "hex": "5C 0B 43 4D 53 47 58 05 42 4F 44 59 48 65 6C 6C 6F", "tree": {"name": "CMSG", "payload": "", "children": [{"name": "BODY", "payload": "48 65 6C 6C 6F"}]}}
+]

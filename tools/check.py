@@ -47,6 +47,8 @@ Without an export it checks:
   its tables of payloads and of writers hold the same paths with an empty payload,
   and each claim about the wiki names its path and cites the section and a
   catalogued revision
+- the index of root packets: it has each name of the wiki templates, and the names of the pages on
+  browsing and on chatting
 - the pages under specifications/: each claim in a column Claims has a row on the same page
 - the example of an exchange with a GWebCache: the form of the request and of each line, and that
   the first candidate is the hub in the example of a TCP connection
@@ -59,6 +61,11 @@ Without an export it checks:
   bytes of each example and compares them with the fixtures and the page, the names in the
   examples are in the tables of the page, and each claim about the wiki cites a catalogued
   revision
+- the pages on browsing and on chatting: the script builds the bytes of each example and compares
+  them with the fixtures and the page, the names in the examples are in the tables of the page,
+  the album and the folder hold the same file, the chat has the GUID of the profile on its page,
+  which is that of the query hit, and each
+  claim about the wiki cites the catalogued revision
 - the example of a download: the hash, the size and the address are those of the query hit, the
   answer has the requested range, X-Queue has the keys of the page's table, and each claim about
   the wiki cites the expected source and revision
@@ -120,6 +127,8 @@ With the 2023 export it also checks:
 - the revisions that the word hash page cites, with the multiplier in the section
   of each
 - each name and its revisions on the page of programs that the wiki names
+- that the wiki page Browse Host links to /QH2, /VF and /PF and to no other packet, and that
+  the cited revision exists
 
 A reviewer checks the definitions, the writers and the other commits against
 the client's source.
@@ -130,6 +139,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import uuid
 import xml.etree.ElementTree as ET
 import unicodedata
 import zlib
@@ -249,6 +259,82 @@ OTHER_PACKETS = {
 }
 
 
+# The pages with packets that the two wiki templates do not list: the sections with the
+# names, and the names that the inspected clients write in each packet.
+CLIENT_PACKETS = {
+    "browse-host": (["Albums and folders", "The picture of the user"],
+                    {"VF": ["MD", "VF", "FILES"], "PF": ["DN", "PF", "FILES"], "UPROAVTR": ["NAME", "BODY"], "PCH": []}, ["VF", "PF", "PCH"]),
+    "chat": (["The packets"], {"CHATREQ": ["USERGUID"], "CHATANS": ["USERGUID", "ACCEPT", "AWAY", "DENY"], "CMSG": ["ACT", "BODY"]}, ["CHATREQ", "CHATANS", "CMSG"]),
+}
+
+
+# The children in the examples, where a packet does not have all of its names there. The
+# outer /VF and /PF hold one packet of the same name, which holds no other such packet.
+EXAMPLE_CHILDREN = {"CHATANS": ["USERGUID", "ACCEPT"], "CMSG": ["BODY"]}
+
+
+def short_examples(name, page, roots):
+    # The trees of the fixtures, which give the bytes on the page.
+    cases = json.loads((BASE / f"tests/{name}.json").read_text(encoding="utf-8"))
+    check([v["tree"]["name"] for v in cases] == roots, f"{name}: packets of the examples")
+    rows = [re.fullmatch(r"\| (V\d) \| [^|]+ \| `/(\w+)` \| `([0-9A-F ]+)` \|", row) for row in table_rows(section(page, "Example"), "| ID | Step | Packet | Bytes |", f"{name} example")]
+    check(all(rows) and len(rows) == len(cases), f"{name}: example rows")
+    for index, (v, row) in enumerate(zip(cases, rows), 1):
+        tree = v["tree"]
+        check(v == {"id": f"V{index}", "origin": "synthetic", "hex": encode(tree).hex(" ").upper(), "tree": tree}, f"{name}: fixture V{index}")
+        check(row.groups() == (v["id"], tree["name"], v["hex"]), f"{name}: example V{index} differs from the page")
+    return [v["tree"] for v in cases]
+
+
+def client_packets():
+    trees = {}
+    for name, (headings, listed, roots) in CLIENT_PACKETS.items():
+        page = (BASE / f"specifications/{name}.md").read_text(encoding="utf-8")
+        paths = [path for heading in headings for path in re.findall(r"^\| /([A-Z]+/[A-Z]+) \| ", section(page, heading), re.M)]
+        check(paths == [f"{root}/{child}" for root, names in listed.items() for child in names], f"{name}: names in the tables")
+        for tree in short_examples(name, page, roots):
+            trees[tree["name"]] = tree
+            root = tree["name"]
+            used = [child["name"] for child in tree.get("children", [])]
+            if root in listed[root]:
+                check(used == [root], f"{name}: packet inside the example of /{root}")
+                inner = [child["name"] for child in tree["children"][0]["children"]]
+                check(inner == [child for child in listed[root] if child != root], f"{name}: names in the example of /{root}")
+            else:
+                check(used == EXAMPLE_CHILDREN.get(root, listed[root]), f"{name}: names in the example of /{root}")
+    # The album and the folder of the example hold the same file. The page shows the XML.
+    page = (BASE / "specifications/browse-host.md").read_text(encoding="utf-8")
+    album, folder = ({child["name"]: child["payload"] for child in trees[root]["children"][0]["children"]} for root in ("VF", "PF"))
+    check(album["FILES"] == folder["FILES"] == "01 00 00 00" and "whose `/QH2/H/ID` is 1." in page, "file in the example of an album and a folder")
+    check(f"`{bytes.fromhex(folder['DN']).decode()}`" in section(page, "Example"), "name of the folder in the example")
+    shown = re.findall(r"```xml\n(.*?)\n```", page, re.S)
+    check([text.encode().hex(" ").upper() for text in shown] == [album["MD"]], "album in the example")
+    ET.fromstring(shown[0])
+    check([claim[1:] for claim in wiki_claims(page)] == [("BROWSE", *source_revisions("BROWSE"))] * 3, "claims about browsing in the wiki")
+    rows = table_rows(section(page, "The answer"), "| Packet | What it holds | Claims |", "packets of the answer")
+    check([re.match(r"\| `/(\w+)` \| ", row)[1] for row in rows] == ["QH2", "VF", "PF", "UPROD", "UPROAVTR", "PCH"], "packets of the answer to a request to browse")
+    # The chat has the GUID of the profile, which is that of the node in the query hit, and
+    # the text of the message.
+    page = (BASE / "specifications/chat.md").read_text(encoding="utf-8")
+    text = section(page, "The GUID of the user")
+    profile = ET.fromstring(re.findall(r"```xml\n(.*?)\n```", text, re.S)[0])
+    guid = uuid.UUID(profile.find("{*}gnutella").get("guid")).bytes_le.hex(" ").upper()
+    check(re.findall(r"```text\n(.*?)\n```", text, re.S) == [guid], "bytes of the GUID in the profile")
+    page = section(page, "Example")
+    hit = json.loads((BASE / "tests/query-hit.json").read_text(encoding="utf-8"))[0]["tree"]
+    node = [child["payload"] for child in hit["children"] if child["name"] == "GU"]
+    named = [child["payload"] for root in ("CHATREQ", "CHATANS") for child in trees[root]["children"] if child["name"] == "USERGUID"]
+    check(node == [guid] and named == [guid] * 2, "GUID in the example of a chat")
+    check(f"`{bytes.fromhex(trees['CMSG']['children'][0]['payload']).decode()}`" in page, "message in the example of a chat")
+
+
+def compare_browsing(found):
+    texts = {(str(number), stamp[:10]): text for stamp, number, text in found["Browse Host"]}
+    for revision in source_revisions("BROWSE").items():
+        check(set(re.findall(r"\[\[(\w+)\]\]", texts.get(revision, ""))) == {"QH2", "VF", "PF"}, "packets that the wiki page Browse Host names")
+    print("Browse Host: the wiki page names /QH2, /VF and /PF")
+
+
 def other_packets():
     for name, (headings, keys, listed) in OTHER_PACKETS.items():
         page = (BASE / f"specifications/{name}.md").read_text(encoding="utf-8")
@@ -256,14 +342,7 @@ def other_packets():
         inner = re.findall(r"^\| ([A-Z]+) \| ", section(page, headings[-1]), re.M)
         paths += [f"CRAWLA/{node}/{child}" for node in ("SELF", "NH", "NL") for child in inner]
         check(paths == [f"{root}/{path}" for root, names in listed.items() for path in names], f"{name}: names in the tables")
-        cases = json.loads((BASE / f"tests/{name}.json").read_text(encoding="utf-8"))
-        check([v["tree"]["name"] for v in cases] == list(listed), f"{name}: packets of the examples")
-        rows = [re.fullmatch(r"\| (V\d) \| [^|]+ \| `/(\w+)` \| `([0-9A-F ]+)` \|", row) for row in table_rows(section(page, "Example"), "| ID | Step | Packet | Bytes |", f"{name} example")]
-        check(all(rows) and len(rows) == len(cases), f"{name}: example rows")
-        for index, (v, row) in enumerate(zip(cases, rows), 1):
-            tree = v["tree"]
-            check(v == {"id": f"V{index}", "origin": "synthetic", "hex": encode(tree).hex(" ").upper(), "tree": tree}, f"{name}: fixture V{index}")
-            check(row.groups() == (v["id"], tree["name"], v["hex"]), f"{name}: example V{index} differs from the page")
+        for index, tree in enumerate(short_examples(name, page, list(listed)), 1):
             children = tree.get("children", [])
             used = {child["name"] for child in children} | {f"{child['name']}/{below['name']}" for child in children for below in child.get("children", [])}
             check(used <= set(listed[tree["name"]]), f"{name}: names in example V{index}")
@@ -326,6 +405,9 @@ def described_roots():
             check(re.search(rf"(?<![\w/])/{name}\b", described), f"/{name} is not on the page {link}")
     stated = re.findall(r"describes all (\d+) root packets that the wiki lists", (BASE / "README.md").read_text(encoding="utf-8"))
     check(set(named) == ROOTS and stated == [str(len(ROOTS))], "count of root packets in README.md")
+    rows = table_rows(section(page, "Root packets for browsing and chat"), "| Packet | What it is for | Page |", "root packets for browsing and chat")
+    found = [(name, *re.findall(r"\]\(\.\./specifications/([a-z-]+)\.md\)", row)) for row in rows for name in re.findall(r"`/(\w+)`", row.split(" | ")[0])]
+    check(found == [(root, name) for name, (_, listed, _) in CLIENT_PACKETS.items() for root in listed], "root packets for browsing and chat")
 
 
 def inventory():
@@ -1366,7 +1448,7 @@ def citations():
     # names the claims whose commits it uses.
     pins = client_pins()
     count = 0
-    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/node-uptime.md", BASE / "identifiers/khl.md", BASE / "identifiers/tls.md"]:
+    for page in [*sorted((BASE / "specifications").rglob("*.md")), BASE / "identifiers/node-uptime.md", BASE / "identifiers/khl.md", BASE / "identifiers/tls.md", BASE / "identifiers/packets.md"]:
         for line in page.read_text(encoding="utf-8").splitlines():
             for token in re.findall(r"`([0-9a-fA-F]{7,})`", line) + re.findall(r"\bcommit\s+([^\s,.;]+)", line):
                 check(re.fullmatch(r"`?[0-9a-f]{40}`?", token), "abbreviated or uppercase commit")
@@ -1376,7 +1458,7 @@ def citations():
             check(len(paired) == len(cited), "commit without its client key")
             check(all(commit == pins.get(key) for key, commit in paired), "commit not pinned for its client")
             cells = line.split(" | ")
-            if line.startswith("| ") and len(cells) >= 3 and cells[-1].startswith("Source") and line != WRITERS_HEADER:
+            if line.startswith("| ") and len(cells) >= 3 and cells[-1].startswith("Source") and cells[-1] != "Source |" and line != WRITERS_HEADER:
                 count += 1
                 check(any(re.search(rf"\b{key}\b", line) for key in pins), "source row without a client key")
                 check(cited or "at the commits of" in line, "source row without a commit")
@@ -1424,7 +1506,7 @@ def compare_first(ordered, names):
 
 
 def compare_histories(path, hit, up, tls_child, programs, search_names, hub_names, singles, neighbour_names):
-    found = histories(path, ("CRAWLA", "CRAWLR", "HAW", "UPROC", "UPROD", "User Profile Challenge and Delivery", "KHL", "KHLA", "Known Hub Cache and Hub Cluster Cache", "LNI", "Node Route Cache and Addressed Packet Forwarding", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QHT", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
+    found = histories(path, ("Browse Host", "CRAWLA", "CRAWLR", "HAW", "UPROC", "UPROD", "User Profile Challenge and Delivery", "KHL", "KHLA", "Known Hub Cache and Hub Cluster Cache", "LNI", "Node Route Cache and Addressed Packet Forwarding", "PI", "PO", "PUSH", "Q2", "QA", "QH2", "QHT", "QKA", "QKR", "Query Hash Tables", "Gnutella2-powered software"))
     if found is None:
         print("first revisions not compared: this is not the 2023 export")
         return
@@ -1445,6 +1527,7 @@ def compare_histories(path, hit, up, tls_child, programs, search_names, hub_name
     compare_search(found, search_names)
     compare_hub_list(found["KHLA"], hub_names)
     compare_other_packets(found)
+    compare_browsing(found)
     for root, (paths, cited) in singles.items():
         compare_single(found, root, paths, cited)
     dated = {(str(number), stamp[:10]) for stamp, number, _ in found["LNI"]}
@@ -1479,6 +1562,7 @@ if __name__ == "__main__":
     first_search()
     hub_names = hub_list_request()
     other_packets()
+    client_packets()
     indexed = name_index(hub_names)
     described_roots()
     query_hash_table()
