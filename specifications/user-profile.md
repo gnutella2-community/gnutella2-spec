@@ -13,7 +13,7 @@ A user profile is a small XML document in which a user can present themselves to
 |---|---|---|---|
 | /UPROD/XML | The profile | A string of XML | H2 |
 
-The wiki pages about the two packets do not say how they travel. Shareaza sends `/UPROC` on a TCP connection to a neighbour (W1), and Quazaa answers one on a chat connection (W3).
+The wiki pages about the two packets do not say how they travel. Shareaza sends `/UPROC` on a TCP connection to a neighbour (W1), and Quazaa answers one on a chat connection (W3). In a [chat](chat.md), the profile gives the GUID that the next packet needs. `/UPROD` is also part of the answer to a request to [browse a node](browse-host.md).
 
 The name *challenge* comes from a plan. The wiki says that the first packet can bring a random token, which the other node signs to prove its identity, and that this is under development (H3). The page about `/UPROC` defines no payload for a token (H1).
 

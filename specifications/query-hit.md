@@ -51,9 +51,9 @@ These children of `/QH2` say who sends the results and how to reach that node:
 |---|---|---|---|
 | /QH2/HG | A hit group: results that share the state of their uploads | The number of the group, one byte | H14 |
 | /QH2/HG/SS | The state of the uploads of the group | Seven bytes: the length of the queue in 16 bits, the most uploads at the same time in 8 bits, and the speed in kilobits per second in 32 bits | H14 |
-| /QH2/BH | Another node can browse the files of the node | None | H15 |
+| /QH2/BH | Another node can [browse the files](browse-host.md) of the node | None | H15 |
 | /QH2/BUP | Another node can browse the profile of the user | None | H15 |
-| /QH2/PCH | The user takes private chats | None | H15 |
+| /QH2/PCH | The user takes [private chats](chat.md) | None | H15 |
 | /QH2/UPRO | The profile of the user | None | H15 |
 | /QH2/UPRO/NICK | The nickname of the user | A string | H15 |
 
@@ -86,7 +86,7 @@ All of them are optional. `HG` can occur more than once. The child `G` of a resu
 - A node can describe a file that it does not have. If the query asked for `URL` and the result has none, the node may not have the file (H7).
 - A file that the node has itself can be requested over HTTP by its URN (H7).
 - In `/QH2/MD`, the attribute `index` gives the number of the result, and the first `/QH2/H` has number 0 (H9).
-- `ID` is for the answer to a request to browse a node. A search result does not normally have it (H12).
+- `ID` is for the answer to a request to [browse a node](browse-host.md). A search result does not normally have it (H12).
 
 Integers are little-endian, unless the outermost packet says otherwise ([data-types#H1](data-types.md#what-the-wiki-says)). An integer of variable length [leaves out its most significant zero bytes](data-types.md#integers-and-times): this is how gtk-gnutella writes `CT` and `UP` (W6, W11).
 

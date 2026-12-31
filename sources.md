@@ -39,6 +39,7 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 |---|---|---|
 | ROOTS | `Template:Root packet list` and `Template:Packets`. Each lists the same 18 names. | 2918 of 2009-01-29 and 2935 of 2009-02-07 |
 | FRAME | [Packet Structure](https://g2.doxu.org/wiki/Packet_Structure), in particular its sections on the namespace and on framing | 1636 of 2005-05-01 |
+| BROWSE | [Browse Host](https://g2.doxu.org/wiki/Browse_Host) | 2942 of 2010-05-23 |
 | CRAWLA | [CRAWLA](https://g2.doxu.org/wiki/CRAWLA) | 2923 of 2009-01-11 |
 | CRAWLR | [CRAWLR](https://g2.doxu.org/wiki/CRAWLR) | 2924 of 2009-01-01 |
 | DATATYPES | [Datatypes](https://g2.doxu.org/wiki/Datatypes) | 85128 of 2014-01-18 |

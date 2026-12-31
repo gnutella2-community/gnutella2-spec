@@ -55,6 +55,11 @@ Compression is optional in each direction of a connection. To read the bytes of 
 - [Asking for a user profile](specifications/user-profile.md): the packets `/UPROC` and `/UPROD`, and the XML of a profile, with an example.
 - [Mapping the network with a crawler](specifications/crawler.md): the request `/CRAWLR`, and the answer `/CRAWLA`, in which a node describes itself and its neighbours, with an example.
 
+### Between two users
+
+- [Browsing the files of a node](specifications/browse-host.md): the HTTP request for the list of the files that a node shares, and the packets of the answer, with an example.
+- [Chatting with a user](specifications/chat.md): the three blocks that open a chat, the packets `/CHATREQ`, `/CHATANS` and `/CMSG`, and what two clients write, with an example.
+
 ### Names and codes
 
 - [Root packets and names](identifiers/packets.md): an index from the name of a packet or a child to its page, and the root packets that the wiki lists.
@@ -86,6 +91,8 @@ The fixtures hold the bytes of the examples in JSON, with the names and the payl
 | Asking a hub for other hubs | [hub-list-request.json](tests/hub-list-request.json) |
 | Asking for a user profile | [user-profile.json](tests/user-profile.json) |
 | Mapping the network with a crawler | [crawler.json](tests/crawler.json) |
+| Browsing the files of a node | [browse-host.json](tests/browse-host.json) |
+| Chatting with a user | [chat.json](tests/chat.json) |
 | Names inside a /KHL | [khl.json](tests/khl.json) |
 | The TLS child | [tls.json](tests/tls.json) |
 

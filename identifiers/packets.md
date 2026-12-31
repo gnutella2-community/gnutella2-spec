@@ -19,6 +19,29 @@ This page is an index. It leads from the name of a packet, or of a child inside 
 | `/UPROC`, `/UPROD` | A request for a user profile and its answer | [Asking for a user profile](../specifications/user-profile.md) |
 | `/CRAWLR`, `/CRAWLA` | A crawler's request and its answer | [Mapping the network with a crawler](../specifications/crawler.md) |
 
+## Root packets for browsing and chat
+
+The two wiki templates do not list these names. The wiki page about browsing names `/VF` and `/PF` ([browse-host#H3](../specifications/browse-host.md#what-the-wiki-says)). The others come from the source code of clients, which the pages cite.
+
+| Packet | What it is for | Page |
+|---|---|---|
+| `/VF`, `/PF` | The shared files arranged in albums and in folders | [Browsing the files of a node](../specifications/browse-host.md) |
+| `/UPROAVTR` | The picture of a user | [Browsing the files of a node](../specifications/browse-host.md) |
+| `/PCH` | The user takes private chats | [Browsing the files of a node](../specifications/browse-host.md) |
+| `/CHATREQ`, `/CHATANS` | A request for a private chat and its answer | [Chatting with a user](../specifications/chat.md) |
+| `/CMSG` | A message in a chat | [Chatting with a user](../specifications/chat.md) |
+
+## Wrapped Gnutella packets
+
+Two names in the source code of Shareaza are for packets of Gnutella, the older network. `/QH1` wraps a query hit, and `/Q1` is an obsolete name for a wrapped query.
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| W1 | Shareaza names `/QH1` the wrapped query hit. A packet that wraps a Gnutella packet has no children. Its payload is the header of the Gnutella packet, 23 bytes, and then its body. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Packet.h`, `G2_PACKET_HIT_WRAP`; `shareaza/G2Packet.cpp`, `CG2Packet::New` for a Gnutella packet; `shareaza/G1Packet.h`, `GNUTELLAPACKET`. Writing. |
+| R1 | Shareaza ignores a `/Q1` from a neighbour, and marks the name as obsolete. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::OnPacket`; `shareaza/G2Packet.h`, `G2_PACKET_QUERY_WRAP`. Reading. |
+
+## Children with pages of their own
+
 The [uptime of a node](node-uptime.md), the [TLS child](tls.md) and [vendor codes](vendors.md) occur in more than one packet and have pages of their own.
 
 ## Names inside the packets
@@ -27,8 +50,12 @@ The table holds the names in the tables of these pages, sorted by the last part 
 
 | Path ends in | Paths |
 |---|---|
+| /ACCEPT | [/CHATANS/ACCEPT](../specifications/chat.md#the-packets) |
+| /ACT | [/CMSG/ACT](../specifications/chat.md#the-packets) |
 | /ALT | [/QH2/H/ALT](../specifications/query-hit.md#the-results) |
+| /AWAY | [/CHATANS/AWAY](../specifications/chat.md#the-packets) |
 | /BH | [/QH2/BH](../specifications/query-hit.md#what-the-node-offers) |
+| /BODY | [/CMSG/BODY](../specifications/chat.md#the-packets), [/UPROAVTR/BODY](../specifications/browse-host.md#the-picture-of-the-user) |
 | /BOGUS | [/QH2/H/BOGUS](../specifications/query-hit.md#names-that-clients-add) |
 | /BUP | [/QH2/BUP](../specifications/query-hit.md#what-the-node-offers) |
 | /CA | [/PO/CA](../specifications/framing.md#names-inside-a-ping-and-a-pong) |
@@ -40,7 +67,9 @@ The table holds the names in the tables of these pages, sorted by the last part 
 | /CSC | [/QH2/H/CSC](../specifications/query-hit.md#the-results) |
 | /CT | [/QH2/H/CT](../specifications/query-hit.md#the-results) |
 | /D | [/QA/D](../specifications/search.md#the-acknowledgement-qa) |
-| /DN | [/Q2/DN](../specifications/search.md#the-query-q2), [/QH2/H/DN](../specifications/query-hit.md#the-results) |
+| /DENY | [/CHATANS/DENY](../specifications/chat.md#the-packets) |
+| /DN | [/PF/DN](../specifications/browse-host.md#albums-and-folders), [/Q2/DN](../specifications/search.md#the-query-q2), [/QH2/H/DN](../specifications/query-hit.md#the-results) |
+| /FILES | [/PF/FILES](../specifications/browse-host.md#albums-and-folders), [/VF/FILES](../specifications/browse-host.md#albums-and-folders) |
 | /FR | [/QA/FR](../specifications/search.md#the-acknowledgement-qa) |
 | /FW | [/LNI/FW](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/FW](../specifications/query-hit.md#the-node-that-sends-the-results) |
 | /G | [/QH2/H/G](../specifications/query-hit.md#the-results) |
@@ -59,10 +88,10 @@ The table holds the names in the tables of these pages, sorted by the last part 
 | /IDENT | [/PI/IDENT](../specifications/framing.md#names-inside-a-ping-and-a-pong) |
 | /LEAF | [/CRAWLA/SELF/LEAF](../specifications/crawler.md#the-answer-crawla) |
 | /LS | [/KHL/CH/LS](khl.md#names), [/KHL/NH/LS](khl.md#names), [/KHLA/CH/LS](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/LS](../specifications/hub-list-request.md#the-answer-khla), [/LNI/LS](../specifications/neighbour-information.md#the-sender-itself-lni) |
-| /MD | [/Q2/MD](../specifications/search.md#the-query-q2), [/QH2/H/MD](../specifications/query-hit.md#the-results), [/QH2/MD](../specifications/query-hit.md#the-results) |
+| /MD | [/Q2/MD](../specifications/search.md#the-query-q2), [/QH2/H/MD](../specifications/query-hit.md#the-results), [/QH2/MD](../specifications/query-hit.md#the-results), [/VF/MD](../specifications/browse-host.md#albums-and-folders) |
 | /MT | [/QH2/H/PART/MT](../specifications/query-hit.md#the-results) |
 | /NA | [/CRAWLA/NH/NA](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/NL/NA](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/SELF/NA](../specifications/crawler.md#the-answer-crawla), [/HAW/NA](../specifications/hub-advertisement.md#the-packet-haw), [/LNI/NA](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/NA](../specifications/query-hit.md#the-node-that-sends-the-results) |
-| /NAME | [/CRAWLA/NH/NAME](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/NL/NAME](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/SELF/NAME](../specifications/crawler.md#the-answer-crawla) |
+| /NAME | [/CRAWLA/NH/NAME](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/NL/NAME](../specifications/crawler.md#the-answer-crawla), [/CRAWLA/SELF/NAME](../specifications/crawler.md#the-answer-crawla), [/UPROAVTR/NAME](../specifications/browse-host.md#the-picture-of-the-user) |
 | /NAT | [/Q2/NAT](../specifications/search.md#the-query-q2) |
 | /NH | [/CRAWLA/NH](../specifications/crawler.md#the-answer-crawla), [/KHL/NH](../specifications/neighbour-information.md#other-hubs-khl), [/KHLA/NH](../specifications/hub-list-request.md#the-answer-khla), [/QH2/NH](../specifications/query-hit.md#the-node-that-sends-the-results) |
 | /NICK | [/QH2/UPRO/NICK](../specifications/query-hit.md#what-the-node-offers) |
@@ -70,6 +99,7 @@ The table holds the names in the tables of these pages, sorted by the last part 
 | /P | [/QH2/H/DN/P](../specifications/query-hit.md#names-that-clients-add) |
 | /PART | [/QH2/H/PART](../specifications/query-hit.md#the-results) |
 | /PCH | [/QH2/PCH](../specifications/query-hit.md#what-the-node-offers) |
+| /PF | [/PF/PF](../specifications/browse-host.md#albums-and-folders) |
 | /PVU | [/QH2/H/PVU](../specifications/query-hit.md#the-results) |
 | /QK | [/LNI/QK](../specifications/neighbour-information.md#the-sender-itself-lni), [/QKA/QK](../specifications/search.md#the-answer-with-a-key-qka) |
 | /QNA | [/QKA/QNA](../specifications/search.md#the-answer-with-a-key-qka), [/QKR/QNA](../specifications/search.md#the-request-for-a-key-qkr) |
@@ -99,7 +129,9 @@ The table holds the names in the tables of these pages, sorted by the last part 
 | /UPRO | [/QH2/UPRO](../specifications/query-hit.md#what-the-node-offers) |
 | /URL | [/KHLA/URL](../specifications/hub-list-request.md#the-answer-khla), [/QH2/H/URL](../specifications/query-hit.md#the-results) |
 | /URN | [/Q2/URN](../specifications/search.md#the-query-q2), [/QH2/H/URN](../specifications/query-hit.md#the-results) |
+| /USERGUID | [/CHATANS/USERGUID](../specifications/chat.md#the-packets), [/CHATREQ/USERGUID](../specifications/chat.md#the-packets) |
 | /V | [/HAW/V](../specifications/hub-advertisement.md#the-packet-haw), [/KHL/CH/V](khl.md#names), [/KHL/NH/V](khl.md#names), [/KHLA/CH/V](../specifications/hub-list-request.md#the-answer-khla), [/KHLA/NH/V](../specifications/hub-list-request.md#the-answer-khla), [/LNI/V](../specifications/neighbour-information.md#the-sender-itself-lni), [/QH2/G1/V](../specifications/query-hit.md#the-node-that-sends-the-results), [/QH2/V](../specifications/query-hit.md#the-node-that-sends-the-results) |
+| /VF | [/VF/VF](../specifications/browse-host.md#albums-and-folders) |
 | /XML | [/UPROD/XML](../specifications/user-profile.md#the-exchange) |
 | /YOURIP | [/KHLA/YOURIP](../specifications/hub-list-request.md#the-answer-khla) |
 
