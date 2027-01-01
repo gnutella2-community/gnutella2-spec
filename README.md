@@ -48,7 +48,8 @@ Compression is optional in each direction of a connection. To read the bytes of 
 ### Getting a file
 
 - [Asking a node to connect back](specifications/push.md): the packet `/PUSH`, how it reaches a firewalled node through a hub, and the push handshake.
-- [Downloading a file](specifications/download.md): the HTTP request and its answer, the wait in a queue, files that a node has only in part, and the check of the bytes, with an example.
+- [Downloading a file](specifications/download.md): the HTTP request and its answer, the wait in a queue, files that a node has only in part, the headers that name other sources, and the check of the bytes, with an example.
+- [Checking a file with a tree hash](specifications/tree-hash.md): how a TigerTree is built, how two nodes exchange one, and how to find the bad pieces of a file, with an example that has real hashes.
 
 ### Other packets
 
@@ -88,6 +89,7 @@ The fixtures hold the bytes of the examples in JSON, with the names and the payl
 | Answering a search | [query-hit.json](tests/query-hit.json), [urn-in-hits.json](tests/urn-in-hits.json) for the hashes |
 | Metadata in searches and results | [metadata.json](tests/metadata.json) |
 | Asking a node to connect back | [push.json](tests/push.json) |
+| Checking a file with a tree hash | [tree-hash.json](tests/tree-hash.json) |
 | Asking a hub for other hubs | [hub-list-request.json](tests/hub-list-request.json) |
 | Asking for a user profile | [user-profile.json](tests/user-profile.json) |
 | Mapping the network with a crawler | [crawler.json](tests/crawler.json) |

@@ -66,9 +66,13 @@ Without an export it checks:
   the album and the folder hold the same file, the chat has the GUID of the profile on its page,
   which is that of the query hit, and each
   claim about the wiki cites the catalogued revision
+- the headers for other sources on the page on downloads: each example has the form of its row
 - the example of a download: the hash, the size and the address are those of the query hit, the
   answer has the requested range, X-Queue has the keys of the page's table, and each claim about
   the wiki cites the expected source and revision
+- the page on tree hashes: the script computes the test values and the tree of the example with
+  Tiger, reads the two records of the fixture, and compares the hashes, the document, the headers
+  and the sizes with the page
 - the hash in /QH2/H/URN: the table holds the strings and hash sizes that the
   script expects, and the two fixtures decode to their trees, start with their
   string, have the length that the hash sizes give and match the page
@@ -135,9 +139,11 @@ the client's source.
 """
 from datetime import datetime, timezone
 import base64
+import hashlib
 import json
 from pathlib import Path
 import re
+import struct
 import sys
 import uuid
 import xml.etree.ElementTree as ET
@@ -775,6 +781,165 @@ def compression():
     check([len(v["compressed"]) > len(v["hex"]) for v in cases] == [True, True, False], "sizes in the compression example")
 
 
+ADDRESS = r"(?:192\.0\.2|198\.51\.100)\.\d{1,3}"
+ADDRESS_PORT = ADDRESS + r":\d{1,5}"
+
+
+# Tiger, for the page on tree hashes. Python has no Tiger of its own. The generator of the
+# designers fills the four tables, so the script holds no table.
+TIGER_START = (0x0123456789ABCDEF, 0xFEDCBA9876543210, 0xF096A5B4C3B2E187)
+TIGER_MASK = (1 << 64) - 1
+
+
+def tiger_compress(t, block, state):
+    a, b, c = state
+    x = list(struct.unpack("<8Q", block))
+    for turn, factor in enumerate((5, 7, 9)):
+        if turn:
+            x[0] = x[0] - (x[7] ^ 0xA5A5A5A5A5A5A5A5) & TIGER_MASK
+            x[1] ^= x[0]
+            x[2] = x[2] + x[1] & TIGER_MASK
+            x[3] = x[3] - (x[2] ^ (~x[1] & TIGER_MASK) << 19 & TIGER_MASK) & TIGER_MASK
+            x[4] ^= x[3]
+            x[5] = x[5] + x[4] & TIGER_MASK
+            x[6] = x[6] - (x[5] ^ (~x[4] & TIGER_MASK) >> 23) & TIGER_MASK
+            x[7] ^= x[6]
+            x[0] = x[0] + x[7] & TIGER_MASK
+            x[1] = x[1] - (x[0] ^ (~x[7] & TIGER_MASK) << 19 & TIGER_MASK) & TIGER_MASK
+            x[2] ^= x[1]
+            x[3] = x[3] + x[2] & TIGER_MASK
+            x[4] = x[4] - (x[3] ^ (~x[2] & TIGER_MASK) >> 23) & TIGER_MASK
+            x[5] ^= x[4]
+            x[6] = x[6] + x[5] & TIGER_MASK
+            x[7] = x[7] - (x[6] ^ 0x0123456789ABCDEF) & TIGER_MASK
+        for word in x:
+            c ^= word
+            o = c.to_bytes(8, "little")
+            a = a - (t[0][o[0]] ^ t[1][o[2]] ^ t[2][o[4]] ^ t[3][o[6]]) & TIGER_MASK
+            b = (b + (t[3][o[1]] ^ t[2][o[3]] ^ t[1][o[5]] ^ t[0][o[7]])) * factor & TIGER_MASK
+            a, b, c = b, c, a
+    return a ^ state[0], b - state[1] & TIGER_MASK, c + state[2] & TIGER_MASK
+
+
+def tiger_tables():
+    text = b"Tiger - A Fast New Hash Function, by Ross Anderson and Eli Biham"
+    t = [[i * 0x0101010101010101 for i in range(256)] for _ in range(4)]
+    state, turn = TIGER_START, 2
+    for _ in range(5):
+        for i in range(256):
+            for box in t:
+                turn += 1
+                if turn == 3:
+                    turn, state = 0, tiger_compress(t, text, state)
+                for col, other in enumerate(state[turn].to_bytes(8, "little")):
+                    mask = 255 << 8 * col
+                    one, two = box[i], box[other]
+                    box[i] = one & ~mask | two & mask
+                    box[other] = box[other] & ~mask | one & mask
+    return t
+
+
+TIGER_TABLES = tiger_tables()
+
+
+def tiger(data):
+    state = TIGER_START
+    full = data + b"\x01"
+    full += bytes(-(len(full) + 8) % 64) + struct.pack("<Q", 8 * len(data))
+    for i in range(0, len(full), 64):
+        state = tiger_compress(TIGER_TABLES, full[i:i + 64], state)
+    return struct.pack("<3Q", *state)
+
+
+def tree_levels(data):
+    row = [tiger(b"\x00" + data[i:i + 1024]) for i in range(0, len(data) or 1, 1024)]
+    out = [row]
+    while len(row) > 1:
+        row = [tiger(b"\x01" + row[i] + row[i + 1]) if i + 1 < len(row) else row[i] for i in range(0, len(row), 2)]
+        out.insert(0, row)
+    return out
+
+
+def dime_records(message):
+    # Each record: the first byte without the version, the kind of the type, the identifier, the type, the data.
+    records, at = [], 0
+    while at < len(message):
+        head = message[at:at + 12]
+        check(len(head) == 12 and head[0] >> 3 == 1 and not head[1] & 15, "header of a DIME record")
+        at += 12
+        fields = []
+        for size in (int.from_bytes(head[i:j], "big") for i, j in ((2, 4), (4, 6), (6, 8), (8, 12))):
+            end = at + size + -size % 4
+            check(end <= len(message) and not any(message[at + size:end]), "padding of a DIME record")
+            fields.append(message[at:at + size])
+            at = end
+        check(not fields[0], "options of a DIME record")
+        records.append((head[0] & 7, head[1] >> 4, *fields[1:]))
+    return records
+
+
+def tree_hash():
+    # The script computes the test values and the tree of the example, and reads the records of
+    # the fixture. The page has the same hashes, headers, document, sizes and root.
+    page = (BASE / "specifications/tree-hash.md").read_text(encoding="utf-8")
+    base32 = lambda digest: base64.b32encode(digest).decode().rstrip("=")
+    files = {"Empty": b"", "One byte `00`": b"\0", "1024 times the letter `A`": b"A" * 1024, "1025 times the letter `A`": b"A" * 1025}
+    check(table_rows(section(page, "Test values"), "| File | Root |", "test values") == [f"| {name} | `{base32(tree_levels(data)[0][0])}` |" for name, data in files.items()], "test values of the tree hash")
+    fixture, = json.loads((BASE / "tests/tree-hash.json").read_text(encoding="utf-8"))
+    data = b"".join(letter.encode() * times for letter, times in fixture["file"])
+    levels = tree_levels(data)
+    hashes = [digest for level in levels for digest in level]
+    root = base32(hashes[0])
+    check({key: fixture[key] for key in ("id", "origin", "root", "hashes")} == {"id": "V1", "origin": "synthetic", "root": root, "hashes": [digest.hex(" ").upper() for digest in hashes]}, "hashes of the tree fixture")
+    example = section(page, "Example")
+    rows, number = [], 0
+    for depth, level in enumerate(levels, 1):
+        step = 1024 << len(levels) - depth
+        for index, digest in enumerate(level):
+            number += 1
+            covers = "The whole file" if depth == 1 else f"Bytes {index * step} to {min(len(data), (index + 1) * step) - 1}"
+            rows.append(f"| {depth} | {number} | {covers} | `{digest.hex(' ').upper()}` |")
+    check(table_rows(example, "| Level | Hash | Covers | Bytes |", "tree") == rows, "table of the tree")
+    message = bytes.fromhex(fixture["hex"])
+    description, serialized = dime_records(message)
+    breadth = b"http://open-content.net/spec/thex/breadthfirst"
+    check(description[:4] == (4, 1, b"", b"text/xml") and serialized[:2] == (2, 2) and serialized[3] == breadth, "records of the tree")
+    check(serialized[4] == b"".join(hashes), "hashes in the second record")
+    document = ET.fromstring(description[4])
+    values = {(element.tag, name): value for element in document for name, value in element.attrib.items()}
+    check(values == {("file", "size"): str(len(data)), ("file", "segmentsize"): "1024", ("digest", "algorithm"): "http://open-content.net/spec/digest/tiger", ("digest", "outputsize"): "24", ("serializedtree", "depth"): str(len(levels)), ("serializedtree", "type"): breadth.decode(), ("serializedtree", "uri"): serialized[2].decode()}, "description of the tree")
+    records = section(page, "The two records")
+    listed = re.findall(r"^\| `(\w+)` \| `(\w+)` \| (.*) \|$", records, re.M)
+    check([row[:2] for row in listed] == list(values), "attributes of the description on the page")
+    fixed = {("file", "segmentsize"), ("digest", "algorithm"), ("digest", "outputsize"), ("serializedtree", "type")}
+    check(all((text.strip("`") == values[element, name]) == ((element, name) in fixed) for element, name, text in listed), "values of the description on the page")
+    xml = re.findall(r"```xml\n(.*?)```", example, re.S)
+    check([block.replace("\n", "\r\n").encode() for block in xml] == [description[4]], "document on the page")
+    blocks = re.findall(r"```text\n(.*?)```", page, re.S)
+    first = 12 + len(b"text/xml") + len(description[4]) + -len(description[4]) % 4
+    check(len(blocks) == 5 and [block.strip() for block in blocks[3:]] == [message[at:at + 12].hex(" ").upper() for at in (0, first)], "headers of the records on the page")
+    sizes = f"takes {first} bytes: a header, the type and {len(description[4])} bytes of XML", f"takes {len(message) - first} bytes: a header, the identifier of {len(serialized[2])} bytes, the type of {len(breadth)} bytes, and the six hashes in the order of the table, {len(serialized[4])} bytes"
+    check(all(size in example for size in sizes) and f"The file has {len(data)} bytes" in example and len(hashes) == 6, "sizes in the example of the tree")
+    path = "/uri-res/N2X?urn:sha1:" + base64.b32encode(hashlib.sha1(data).digest()).decode()
+    check(blocks[0] == f"X-Thex-URI: {path};{root}\n" and blocks[1].startswith(f"GET {path} HTTP/1.1\n"), "path of the tree")
+    recipe = f"{fixture['file'][0][1]} times the letter `{fixture['file'][0][0]}`, " + " and ".join(f"{times} times `{letter}`" for letter, times in fixture["file"][1:])
+    check(recipe in example, "content of the file in the example of the tree")
+    host = blocks[1].splitlines()[1]
+    check(f"uploader at {host.removeprefix('Host: ').split(':')[0]} for it" in example, "host in the request for the tree")
+    check("\nAccept: application/dime\n" in blocks[1] and "\nContent-Type: application/dime\n" in blocks[2] and blocks[2].startswith("HTTP/1.1 200 "), "format of the tree in the request and in the answer")
+    check(f"\nContent-Length: {len(message)}\n" in blocks[2] and all(block.endswith("\n\n") for block in blocks[1:3]), "answer with the tree")
+    check(wiki_claims(page) == [("H1", "TIGERTREE", "2862"), *((f"H{number}", "PARTIALFILE", "2868") for number in (2, 3, 4))], "claims about the wiki on the page about tree hashes")
+
+
+def other_sources(page):
+    # Each example in the table of headers has the form that its row states.
+    forms = {"X-Alt": ADDRESS_PORT, "Alt-Location": rf"http://{ADDRESS_PORT}/uri-res/N2R\?urn:sha1:[A-Z2-7]{{32}} \d{{4}}-\d\d-\d\dT\d\d:\d\dZ", "X-NAlt": ADDRESS_PORT, "X-Falt": rf"[0-9a-f]{{32}};\d+:{ADDRESS};{ADDRESS_PORT}"}
+    rows = table_rows(section(page, "Other nodes with the same file"), "| Header | What an entry holds | Example of an entry |", "headers for other sources")
+    found = [re.fullmatch(r"\| `([\w-]+)` \| .* \| `([^`]+)` \|", row) for row in rows]
+    check(all(found) and [row[1] for row in found] == list(forms) and all(re.fullmatch(forms[row[1]], row[2]) for row in found), "example of a header for other sources")
+    return dict(row.groups() for row in found)
+
+
 def download():
     # The requests and answers of the example fit together: the hash and the size are those of the
     # query hit, the range is the one requested, and the time of the wait is that of the header.
@@ -789,6 +954,7 @@ def download():
     address = bytes.fromhex(next(child["payload"] for child in hit if child["name"] == "NA"))
     path = "/uri-res/N2R?urn:sha1:" + base64.b32encode(result["URN"][5:]).decode()
     check(lines[0][0] == f"GET {path} HTTP/1.1" and f"\n{path}\n" in section(page, "The request"), "path of the download example")
+    check(other_sources(page)["Alt-Location"].split()[0].endswith(path), "hash in the example of Alt-Location")
     check(asked["Host"] == ".".join(map(str, address[:4])) + f":{int.from_bytes(address[4:], 'little')}", "host of the download example")
     size = int.from_bytes(result["DN"][:4], "little")
     first, last = map(int, re.fullmatch(r"bytes=(\d+)-(\d+)", asked["Range"]).groups())
@@ -1554,6 +1720,7 @@ if __name__ == "__main__":
     gwebcache()
     compression()
     download()
+    tree_hash()
     metadata()
     routing()
     hub_or_leaf()

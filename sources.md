@@ -77,6 +77,15 @@ The Gnutella2 wiki was published at `gnutella2.com`, and later at `g2.trillinux.
 | WORDHASH | [Query Hash Tables](https://g2.doxu.org/wiki/Query_Hash_Tables) | 6 of 2005-03-20, 85162 of 2022-10-18 |
 | XQUEUE | [X-Queue](https://g2.doxu.org/wiki/X-Queue) | 1666 of 2005-03-20 |
 
+## Drafts on tree hashes
+
+This repository holds no copy of these documents.
+
+| Key | Document | Version |
+|---|---|---|
+| THEX | [Tree Hash EXchange format](https://adc.sourceforge.io/draft-jchapweske-thex-02.html), Justin Chapweske and Gordon Mohr | Draft 02 of 2003-03-04 |
+| DIME | [Direct Internet Message Encapsulation](https://datatracker.ietf.org/doc/html/draft-nielsen-dime-02), Henrik Nielsen and others | Draft 02 of June 2002 |
+
 ## Specification draft of 2003
 
 This repository holds no copy of this document. The [wiki catalogue](archive/wiki.md) measures how far the main-space pages of the wiki overlap with this draft.
