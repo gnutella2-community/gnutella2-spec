@@ -1,10 +1,10 @@
 # Downloading a file
 
-A query hit says which node has a file and how the file is identified. The file itself does not travel through the hubs. The node that wants it opens a TCP connection to the node that has it, and asks for it with HTTP, as in Gnutella (H1). This page covers the request, the answer, the wait in a queue, files that a node has only in part, and the check of the bytes at the end.
+A query hit says which node has a file and how the file is identified. The file itself does not travel through the hubs. The node that wants it opens a TCP connection to the node that has it, and asks for it with HTTP, as in Gnutella (H1). This page covers the request, the answer, the wait in a queue, files that a node has only in part, downloading from several nodes at once, and the check of the bytes at the end.
 
 On this page, the downloader is the node that wants the file, and the uploader is the node that has it.
 
-**Status.** Working description. The examples are synthetic. The source claims come from reading five clients on 30 December 2026, and W10 to W12 from reading three of them again on 1 January 2027, each at a pinned commit. No run is recorded.
+**Status.** Working description. The examples are synthetic. The source claims come from reading five clients on 30 December 2026, and W10 to W16 from reading four of them again on 1 January 2027, each at a pinned commit. No run is recorded.
 
 ## The steps
 
@@ -91,9 +91,11 @@ X-Available-Ranges: bytes 0-499,800-999
 
 The numbers are positions in the whole file, and both ends are included. In the wiki, an answer 200, 206 or 503 without this header means that the uploader has the whole file. An uploader with a part answers only requests with `Range`. If it can give nothing of the range, it answers 503 (H10).
 
+A comma separates two ranges, sometimes followed by a space (W13 to W15). The list can be incomplete. When it does not fit, gtk-gnutella names some of its ranges, and gives the number of bytes that it has in another header, `X-Available: bytes 1000`. In a busy answer it writes only that header (W14). Read `X-Available` as the sign of a file in part. In an answer with bytes, gtk-gnutella writes neither header if it closes the connection afterwards, so such an answer does not prove that it has the whole file. When it does not have the first byte of the range, it answers 416 (W14). Begin each request inside a range that the source has named.
+
 ## Other nodes with the same file
 
-The two nodes can tell each other about more sources of the file, in headers of the request and of the answer. A downloader with more sources can fetch different parts of the file from each. The headers have several names and forms (H11, W1, W10 to W12):
+The two nodes can tell each other about more sources of the file, in headers of the request and of the answer. A downloader with more sources can [fetch a part from each](#downloading-from-several-nodes-at-once). The headers have several names and forms (H11, W1, W10 to W12):
 
 | Header | What an entry holds | Example of an entry |
 |---|---|---|
@@ -109,6 +111,34 @@ When you write, use `Alt-Location` for a node that you know to support Gnutella2
 When you read, accept both. The same header can occur more than once, so read all of them (W10). A line that starts with a space or a tab continues the header before it: gtk-gnutella divides a long header in this way (W11). Skip an entry that you cannot parse, such as the `tls=8` that gtk-gnutella can put before the addresses (W11). `X-Alt` has no hash in it, so ask the new source for the hash of the same file. An entry is only a hint. The node may be gone, and the bytes that it sends need [the same check](#checking-the-file) as those of any other source.
 
 The wiki also keeps a proposal of 2003 for exchanging such sources with a time limit. It says that no client had implemented it (H14).
+
+## Downloading from several nodes at once
+
+Use a separate connection for each source, and ask each of them for a different part of the file with `Range`. The wiki pages that this page cites give no rule for dividing a file. These steps are advice, and W13 to W16 say what four clients do:
+
+1. **Take only sources of the same file.** The hash and the size must be the same. The name can differ.
+2. **Open one connection to each source,** and do not download more than one file at a time from it (H7). Set a limit for the number of sources that send at the same time.
+3. **Keep a list of the bytes:** those that you have, with the source of each, those that you asked for, and those that are free. Give each source a free part. When its answer ends, the bytes that did not arrive are free again, unless you asked another source for them too.
+4. **Ask for parts of a moderate size,** such as 512 KiB. If you have [a tree hash](tree-hash.md#checking-the-tree-and-the-file), let the parts fit its pieces: a part holds whole pieces, or whole parts make up one large piece.
+5. **Look at the ranges in each answer.** A source that is still downloading can have more to give each time. A small first request brings its list early (H15). Ask it first for parts that few other sources have. Otherwise take the free parts in random order, so that nodes with a part of the file have different parts to give each other.
+6. **Go on with the other sources while one lets you wait.** Keep [your place in its queue](#waiting-in-a-queue). Each request that you repeat can be the one that gets the bytes, so choose its range anew each time. Take a free part, or the end of a part that another source is still sending if none is free.
+7. **Give the rest of a part to another source** when its source stops or is much slower than the others. HTTP cannot shorten an answer that has begun. If the first source is still sending, close its connection when it reaches the bytes that another one brings.
+8. **Check each piece** when it is complete, if you have the tree. Fetch a bad piece again, from another source if there is one. At the end, [check the whole file](#checking-the-file).
+
+### Example with three sources
+
+The example is synthetic. The file has 2097152 bytes, and the downloader asks for parts of 524288 bytes. The node at 192.0.2.7 has the whole file, and so has the one at 203.0.113.5, which is busy. The node at 198.51.100.4 is still downloading the file, and its answers have `X-Available-Ranges: bytes 0-1048575`.
+
+| Step | Source | `Range` of the request | Answer | Bytes that arrive |
+|---|---|---|---|---|
+| 1 | 192.0.2.7 | `bytes=1048576-1572863` | 206 | 1048576 to 1572863 |
+| 2 | 198.51.100.4 | `bytes=0-524287` | 206 | 0 to 524287 |
+| 3 | 203.0.113.5 | `bytes=1572864-2097151` | 503, with a place in the queue | None |
+| 4 | 198.51.100.4 | `bytes=524288-1048575` | 206 | 524288 to 1048575 |
+| 5 | 192.0.2.7 | `bytes=1572864-2097151` | 206 | 1572864 to 1772863, then the connection closes |
+| 6 | 203.0.113.5 | `bytes=1772864-2097151` | 206 | 1772864 to 2097151 |
+
+Steps 1 to 3 start together. The answer in step 2 is the first to bring the ranges of 198.51.100.4. In step 5 the last part is free again, because 203.0.113.5 has sent none of it. Step 6 is the next request on the connection of step 3, between `pollMin` and `pollMax`. This time 203.0.113.5 has a free place, and the downloader asks it for the bytes that are still missing. It then has each byte once.
 
 ## Checking the file
 
@@ -175,6 +205,10 @@ Each row says what the cited code writes at the cited commit. It does not say th
 | W10 | Shareaza writes an entry of `Alt-Location` as a URL, a space and a time like `2027-01-01T12:00Z`, and puts a comma and a space between two entries. In `X-Alt` and `X-NAlt` it writes an address, a colon and a port, with a comma alone between two entries. It writes these headers as a downloader, and as an uploader of a file that it is still downloading. In a request it can write the same header twice. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/DownloadWithSources.cpp`, `CDownloadWithSources::GetSourceURLs`, `CDownloadWithSources::GetTopFailedSources`; `shareaza/ShareazaFile.cpp`, `CShareazaFile::GetURL`; `shareaza/Shareaza.cpp`, `TimeToString`; `shareaza/DownloadTransferHTTP.cpp`, `CDownloadTransferHTTP::SendRequest`; `shareaza/UploadTransferHTTP.cpp`, `CUploadTransferHTTP::RequestPartialFile`, `CUploadTransferHTTP::SendFileHeaders`. Writing. |
 | W11 | gtk-gnutella writes `X-Alt` and `X-Nalt`, with a comma and a space between two entries. In `X-Alt` it writes an address, and the port if it is not 6346. It can divide a header over several lines, each further line with a tab at its start: in a request to gtk-gnutella, and in an answer to any client but BearShare. The first entry can be `tls=8`. To a node that stated the feature `fwalt`, it can write `X-Falt` with a GUID in 32 hexadecimal digits, and then a port and an address, and the addresses of push proxies, if it knows them. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/dmesh.c`, `dmesh_alternate_location`, `dmesh_entry_compact`, `dmesh_fwalt_string`; `src/lib/header.c`, `header_fmt_append_full`; `src/core/downloads.c`, `download_send_request`; `src/core/uploads.c`, `upload_http_content_urn_add`. Writing. |
 | W12 | GnucDNA writes `X-Alt` and `X-NAlt`, with an address, a colon and a port in each entry, and a comma and a space between two entries. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `GnuDownloadShell.cpp`, `CGnuDownloadShell::GetAltLocHeader`, `CGnuDownloadShell::GetNaltLocHeader`; `Common.cpp`, `IPv4toStr`. Writing. |
+| W13 | As a downloader, Shareaza writes a range of at most 128 KiB until the connection has brought some bytes of the file, and then of at most 512 KiB, or of one and a half times the size of a piece of the tree if that is more. It does not apply these limits to a source that did not keep its connection open before. The sizes are its defaults. By default it also opens no further connection for a file while 10 connections bring bytes of it. Its setting for the speed of the connection can change this number. When every missing part that the source has is already requested, it can ask for a share of one of them, by the speeds of the two sources. As an uploader of a file that it is still downloading, it writes `X-Available-Ranges: bytes`, a space and the ranges, with a comma alone between two of them. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/DownloadTransferHTTP.cpp`, `CDownloadTransferHTTP::StartNextFragment`, `CDownloadTransferHTTP::SendRequest`; `shareaza/DownloadTransfer.cpp`, `CDownloadTransfer::ChunkifyRequest`; `shareaza/DownloadWithTiger.cpp`, `CDownloadWithTiger::GetPossibleFragments`, `CDownloadWithTiger::GetFragment`; `shareaza/DownloadWithTransfers.cpp`, `CDownloadWithTransfers::StartTransfersIfNeeded`; `shareaza/DownloadWithFile.cpp`, `CDownloadWithFile::GetAvailableRanges`; `shareaza/UploadTransferHTTP.cpp`, `CUploadTransferHTTP::RequestPartialFile`, `CUploadTransferHTTP::SendFileHeaders`; defaults in `shareaza/Settings.cpp`, `CSettings::Load`, `CSettings::OnChangeConnectionSpeed`. Writing. |
+| W14 | As a downloader, gtk-gnutella usually divides the missing bytes by the number of sources that are sending or have it in a queue, and chooses a part of that size, but by default of at least 512 KiB and at most 1 MiB. The part is smaller when fewer bytes are free there, and the range can start a little before it. When no part is free, it can ask for the second half of a part that a slower source is sending. As an uploader of a partial file, it writes `X-Available-Ranges: bytes`, a space and the ranges, with a comma and a space between two of them. It does so when it keeps the connection open, in an answer with bytes and in an answer 416, which it gives when it cannot send the start of the range. When the ranges do not all fit, it writes some of them, and the number of bytes that it has in `X-Available: bytes`. In a busy answer it writes `X-Available` alone. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/fileinfo.h`, `fi_alive_count`; `src/core/fileinfo.c`, `fi_chunksize`, `file_info_find_hole`, `file_info_find_available_hole`, `fi_find_aggressive_candidate`, `file_info_available_ranges`, `file_info_available`; `src/core/downloads.c`, `download_pick_chunk`, `download_pick_available`, `download_send_request`; `src/core/uploads.c`, `upload_http_content_urn_add`, `upload_request_for_shared_file`, `upload_send_error`; `src/core/http.c`, `http_send_status`; defaults in `src/if/gnet_props.ag`, `dl_minchunksize`, `dl_pipeline_maxchunksize`. Writing. |
+| W15 | As a downloader, GnucDNA divides a file into parts of 512 KiB and asks each source for the rest of one part. When no part that the source has is free, it can close the connection to the slowest source, if the new one is faster, and ask the new one for the rest of that part. As an uploader of a partial file, it writes `X-Available-Ranges: bytes`, a space and the ranges, with a comma alone between two of them. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `GnuDownload.cpp`, `CGnuDownload::GetStartPos`, `CGnuDownload::SendRequest`; `GnuDownloadShell.h`, `DOWNLOAD_CHUNK_SIZE`; `GnuDownloadShell.cpp`, `CGnuDownloadShell::CreatePartList`, `CGnuDownloadShell::AvailableRangesCommaSeparated`; `GnuUpload.cpp`, `CGnuUpload::Send_HttpOK`, `CGnuUpload::Send_HttpBusy`. Writing. |
+| W16 | As a downloader, Sharelin asks each source for at most 128 KiB at a time. It leaves out the bytes that it is fetching from another source. | Source. SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/download/range_destribute.cpp`, `RangeDestribute::select_range`, `RangeDestribute::find_range`, `RangeDestribute::find_random_range`, `RangeDestribute::rebuild_cache`; `src/download/fetcher.cpp`, `Fetcher::assign_task`; `src/download/downloader.cpp`, `Downloader::fetch`. Writing. |
 
 ## What the wiki says
 
@@ -196,6 +230,7 @@ The wiki calls the transfer of files no core part of Gnutella2, and quotes texts
 | H12 | A tree hash covers small pieces of a file, so that a wrong piece can be found and repaired. The root is one hash for the whole tree. | History. TIGERTREE, revision 2862, section *Tiger-Tree Hashing*. |
 | H13 | The header `X-Thex-URI` gives the URI of the tree, a semicolon and the root in Base32. The tree has the format of THEX. | History. PARTIALFILE, revision 2868, section *Tree Hashes*. |
 | H14 | A proposal of June 2003 gives each exchanged source a time limit. The page says that no client implements it. | History. SOURCEEXCHANGE, revision 1678, sections *Status* and *What's different?*. |
+| H15 | The page suggests that a downloader begins with a short range, because the answer then tells it which ranges the uploader has. | History. PARTIALFILE, revision 2868, section *Sample negotiation*. |
 
 ## Related pages
 

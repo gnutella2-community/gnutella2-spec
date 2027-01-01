@@ -48,7 +48,7 @@ Compression is optional in each direction of a connection. To read the bytes of 
 ### Getting a file
 
 - [Asking a node to connect back](specifications/push.md): the packet `/PUSH`, how it reaches a firewalled node through a hub, and the push handshake.
-- [Downloading a file](specifications/download.md): the HTTP request and its answer, the wait in a queue, files that a node has only in part, the headers that name other sources, and the check of the bytes, with an example.
+- [Downloading a file](specifications/download.md): the HTTP request and its answer, the wait in a queue, files that a node has only in part, the headers that name other sources, downloading from several of them at once, and the check of the bytes, with an example.
 - [Checking a file with a tree hash](specifications/tree-hash.md): how a TigerTree is built, how two nodes exchange one, and how to find the bad pieces of a file, with an example that has real hashes.
 
 ### Other packets
