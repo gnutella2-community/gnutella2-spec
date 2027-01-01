@@ -35,6 +35,7 @@
   pages:
     - specifications/push.md
     - specifications/download.md
+    - specifications/tree-hash.md
 - title: Other packets
   pages:
     - specifications/user-profile.md

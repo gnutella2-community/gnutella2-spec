@@ -4,7 +4,7 @@ A query hit says which node has a file and how the file is identified. The file 
 
 On this page, the downloader is the node that wants the file, and the uploader is the node that has it.
 
-**Status.** Working description. The examples are synthetic. The source claims come from reading five clients on 30 December 2026, each at a pinned commit. No run is recorded.
+**Status.** Working description. The examples are synthetic. The source claims come from reading five clients on 30 December 2026, and W10 to W12 from reading three of them again on 1 January 2027, each at a pinned commit. No run is recorded.
 
 ## The steps
 
@@ -93,7 +93,20 @@ The numbers are positions in the whole file, and both ends are included. In the 
 
 ## Other nodes with the same file
 
-The two nodes can tell each other about more sources of the file in a header. Its name is `X-Gnutella-Alternate-Location` or `X-Alt` in the wiki (H11). In the wiki's example, `X-Alt` holds addresses, some with a port. Shareaza also writes the name `Alt-Location`, with whole URLs (W1).
+The two nodes can tell each other about more sources of the file, in headers of the request and of the answer. A downloader with more sources can fetch different parts of the file from each. The headers have several names and forms (H11, W1, W10 to W12):
+
+| Header | What an entry holds | Example of an entry |
+|---|---|---|
+| `X-Alt` | The address and the port of a source. Without a port, it is 6346 | `192.0.2.9:6346` |
+| `Alt-Location` | A whole URL, a space and a time in UTC. The URL usually has the hash in it | `http://192.0.2.9:6346/uri-res/N2R?urn:sha1:IBAUEQ2EIVDEOSCJJJFUYTKOJ5IFCUST 2027-01-01T12:00Z` |
+| `X-NAlt` | The address and the port of a node that the sender reports as not working | `192.0.2.44:6346` |
+| `X-Falt` | The GUID of a firewalled source in hexadecimal. Its port and address, in this order, and the addresses of its push proxies can follow, each after a semicolon | `101112131415161718191a1b1c1d1e1f;6346:192.0.2.9;198.51.100.4:6346` |
+
+A comma separates two entries, sometimes followed by a space. Shareaza writes a comma inside a URL as `%2C` (W10). The wiki also has the name `X-Gnutella-Alternate-Location`. The names of HTTP headers are the same in upper and lower case: gtk-gnutella writes `X-Nalt`.
+
+When you write, use `Alt-Location` for a node that you know to support Gnutella2, as Shareaza does, and `X-Alt` for others (W1). Write the port in each entry.
+
+When you read, accept both. The same header can occur more than once, so read all of them (W10). A line that starts with a space or a tab continues the header before it: gtk-gnutella divides a long header in this way (W11). Skip an entry that you cannot parse, such as the `tls=8` that gtk-gnutella can put before the addresses (W11). `X-Alt` has no hash in it, so ask the new source for the hash of the same file. An entry is only a hint. The node may be gone, and the bytes that it sends need [the same check](#checking-the-file) as those of any other source.
 
 The wiki also keeps a proposal of 2003 for exchanging such sources with a time limit. It says that no client had implemented it (H14).
 
@@ -101,7 +114,7 @@ The wiki also keeps a proposal of 2003 for exchanging such sources with a time l
 
 Compute the SHA-1 of the complete file and compare it with the one from the hit. A hash of the whole file does not say which part is wrong. A tree hash can: it covers small pieces of the file, and its root covers them all (H12). To find a wrong piece, get the tree, check it against the root from the hit, and compare the hashes of the pieces.
 
-The uploader can say where its tree is, with the header `X-Thex-URI`. It holds the URI of the tree, a semicolon and the root of the tree in Base32 (H13). The hit has the root when one of its `URN` children holds a TigerTree root ([the hashes of a file](query-hit.md#the-hashes-of-a-file)). The format of the tree is that of [THEX](https://adc.sourceforge.io/draft-jchapweske-thex-02.html), which this reference does not describe.
+The uploader can say where its tree is, with the header `X-Thex-URI` (H13). [Checking a file with a tree hash](tree-hash.md) describes the tree, the request for it and the check, with an example.
 
 ## Example
 
@@ -159,6 +172,9 @@ Each row says what the cited code writes at the cited commit. It does not say th
 | W7 | As a downloader, Sharelin writes the path that it stored for the source, or asks by SHA-1. It writes HTTP/1.1 with `Range`, `Host`, `Connection: Keep-Alive`, `X-Features: g2/1.0`, `User-Agent`, `Listen-IP`, `X-Queue: 0.1` and `X-Nick`. | Source. SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/download/fetcher.cpp`, `Fetcher::assign_task`; `src/download/downloader.cpp`, `Downloader::fetch`, `Downloader::compose_common_headers`. Writing. |
 | W8 | As an uploader, Sharelin writes `200 OK`, or `206 Partial content` with `Content-Range: bytes=`, the first byte, the last byte and the size. When it queues a request, it writes `503 Busy queued` and `X-Queue` with `position`, `length`, `limit`, `pollMin`, `pollMax` and `id`. | Source. SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/upload/uploader_state_file.cpp`, `UploaderStateFile::process_transfer`; `src/upload/uploader.cpp`, `Uploader::process_queued`; `src/g2queueinfo.cpp`, `QueueInfo::Header`. Writing. |
 | W9 | When Quazaa builds the URL of a file from a hit, it writes `/uri-res/N2R?` and the first hash of the hit. A search for `GET` in its source finds no code that writes a request. | Source. QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/NetworkCore/queryhit.cpp`, `CQueryHit::resolveURLs`. Writing. |
+| W10 | Shareaza writes an entry of `Alt-Location` as a URL, a space and a time like `2027-01-01T12:00Z`, and puts a comma and a space between two entries. In `X-Alt` and `X-NAlt` it writes an address, a colon and a port, with a comma alone between two entries. It writes these headers as a downloader, and as an uploader of a file that it is still downloading. In a request it can write the same header twice. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/DownloadWithSources.cpp`, `CDownloadWithSources::GetSourceURLs`, `CDownloadWithSources::GetTopFailedSources`; `shareaza/ShareazaFile.cpp`, `CShareazaFile::GetURL`; `shareaza/Shareaza.cpp`, `TimeToString`; `shareaza/DownloadTransferHTTP.cpp`, `CDownloadTransferHTTP::SendRequest`; `shareaza/UploadTransferHTTP.cpp`, `CUploadTransferHTTP::RequestPartialFile`, `CUploadTransferHTTP::SendFileHeaders`. Writing. |
+| W11 | gtk-gnutella writes `X-Alt` and `X-Nalt`, with a comma and a space between two entries. In `X-Alt` it writes an address, and the port if it is not 6346. It can divide a header over several lines, each further line with a tab at its start: in a request to gtk-gnutella, and in an answer to any client but BearShare. The first entry can be `tls=8`. To a node that stated the feature `fwalt`, it can write `X-Falt` with a GUID in 32 hexadecimal digits, and then a port and an address, and the addresses of push proxies, if it knows them. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/dmesh.c`, `dmesh_alternate_location`, `dmesh_entry_compact`, `dmesh_fwalt_string`; `src/lib/header.c`, `header_fmt_append_full`; `src/core/downloads.c`, `download_send_request`; `src/core/uploads.c`, `upload_http_content_urn_add`. Writing. |
+| W12 | GnucDNA writes `X-Alt` and `X-NAlt`, with an address, a colon and a port in each entry, and a comma and a space between two entries. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `GnuDownloadShell.cpp`, `CGnuDownloadShell::GetAltLocHeader`, `CGnuDownloadShell::GetNaltLocHeader`; `Common.cpp`, `IPv4toStr`. Writing. |
 
 ## What the wiki says
 
