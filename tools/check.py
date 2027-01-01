@@ -67,6 +67,8 @@ Without an export it checks:
   which is that of the query hit, and each
   claim about the wiki cites the catalogued revision
 - the headers for other sources on the page on downloads: each example has the form of its row
+- the example with three sources on the same page: the requests stay inside the ranges of each source, and
+  the bytes that arrive are the whole file, each of them once
 - the example of a download: the hash, the size and the address are those of the query hit, the
   answer has the requested range, X-Queue has the keys of the page's table, and each claim about
   the wiki cites the expected source and revision
@@ -940,6 +942,34 @@ def other_sources(page):
     return dict(row.groups() for row in found)
 
 
+def several_sources(page):
+    # The requests of the example: the three sources are those of the text, no request overlaps bytes that
+    # have arrived or that another of the first three requests names, the node with a part of the file is
+    # asked only for what it has, and the bytes that arrive are the whole file, each of them once.
+    text = section(page, "Downloading from several nodes at once")
+    rows = table_rows(text, "| Step | Source | `Range` of the request | Answer | Bytes that arrive |", "example with three sources")
+    size, part = map(int, re.search(r"The file has (\d+) bytes, and the downloader asks for parts of (\d+) bytes", text).groups())
+    partial, first, last = re.search(r"The node at ([\d.]+) is still downloading the file, and its answers have `X-Available-Ranges: bytes (\d+)-(\d+)`", text).groups()
+    whole, busy = re.search(r"The node at ([\d.]+) has the whole file, and so has the one at ([\d.]+), which is busy", text).groups()
+    asked, have = [], []
+    for number, row in enumerate(rows, 1):
+        step, source, start, end, status, bytes_ = re.fullmatch(r"\| (\d+) \| ([\d.]+) \| `bytes=(\d+)-(\d+)` \| (\d+).*? \| (.*) \|", row).groups()
+        start, end = int(start), int(end)
+        check(int(step) == number and start <= end < size and end - start < part, "range in the example with three sources")
+        check(source != partial or int(first) <= start and end <= int(last), "range of the node with a part in the example with three sources")
+        asked.append((source, start, end))
+        check(all(end < a or b < start for a, b in have + [other[1:] for other in asked[:-1] if number <= 3]), "bytes asked for twice in the example with three sources")
+        if status == "206":
+            a, b = map(int, re.fullmatch(r"(\d+) to (\d+)(?:, then the connection closes)?", bytes_).groups())
+            check(a == start and a <= b <= end and bytes_.endswith("closes") == (b < end), "bytes that arrive in the example with three sources")
+            have.append((a, b))
+        else:
+            check(status == "503" and source == busy and bytes_ == "None", "busy answer in the example with three sources")
+    check({source for source, _, _ in asked} == {whole, partial, busy} == {source for source, _, _ in asked[:3]}, "sources in the example with three sources")
+    have.sort()
+    check(have[0][0] == 0 and have[-1][1] == size - 1 and all(b + 1 == a for (_, b), (a, _) in zip(have, have[1:])), "whole file in the example with three sources")
+
+
 def download():
     # The requests and answers of the example fit together: the hash and the size are those of the
     # query hit, the range is the one requested, and the time of the wait is that of the header.
@@ -955,6 +985,7 @@ def download():
     path = "/uri-res/N2R?urn:sha1:" + base64.b32encode(result["URN"][5:]).decode()
     check(lines[0][0] == f"GET {path} HTTP/1.1" and f"\n{path}\n" in section(page, "The request"), "path of the download example")
     check(other_sources(page)["Alt-Location"].split()[0].endswith(path), "hash in the example of Alt-Location")
+    several_sources(page)
     check(asked["Host"] == ".".join(map(str, address[:4])) + f":{int.from_bytes(address[4:], 'little')}", "host of the download example")
     size = int.from_bytes(result["DN"][:4], "little")
     first, last = map(int, re.fullmatch(r"bytes=(\d+)-(\d+)", asked["Range"]).groups())
@@ -965,7 +996,7 @@ def download():
     check(list(queue) == re.findall(r"^\| `(\w+)` \|", section(page, "Waiting in a queue"), re.M), "keys of X-Queue in the download example")
     check(f"After {queue['pollMin']} seconds, and before {queue['pollMax']} have passed" in example, "wait of the download example")
     cited = {"DOWNLOAD": "1662", "PARTIALFILE": "2868", "URN": "2864", "XQUEUE": "1666", "TIGERTREE": "2862", "SOURCEEXCHANGE": "1678"}
-    keys = "DOWNLOAD DOWNLOAD PARTIALFILE URN DOWNLOAD DOWNLOAD DOWNLOAD XQUEUE XQUEUE PARTIALFILE PARTIALFILE TIGERTREE PARTIALFILE SOURCEEXCHANGE".split()
+    keys = "DOWNLOAD DOWNLOAD PARTIALFILE URN DOWNLOAD DOWNLOAD DOWNLOAD XQUEUE XQUEUE PARTIALFILE PARTIALFILE TIGERTREE PARTIALFILE SOURCEEXCHANGE PARTIALFILE".split()
     check(wiki_claims(page) == [(f"H{number}", key, cited[key]) for number, key in enumerate(keys, 1)], "claims about the wiki on the page about a download")
 
 
