@@ -29,6 +29,7 @@ The body is everything after the name: the children, the zero byte and the paylo
 
 - **Compound flag.** A writer sets it when the packet holds children (H3, S1). It can also be set on a packet with no body, as in the next point and in [framing#E5](framing.md#what-the-inspected-writers-produce).
 - **Never zero.** A control byte is never zero. If no flag were set, a packet with no body, no length field and a name of one byte would have a control byte of zero. A writer can set the compound flag on that packet (H5), as the gtk-gnutella serializer does (S3).
+- **Byte-order flag.** Leave it clear, and write the integers little-endian, apart from [a few numbers with an order of their own](data-types.md#integers-and-times). The wiki allows both orders (H2), but two inspected clients, gtk-gnutella and GnucDNA, do not take a packet with the flag set (R1, R2).
 
 ## Children and payload
 
@@ -88,6 +89,18 @@ The [fixtures](../tests/packet-structure.json) hold the same bytes with the name
 
 Each row says what the cited code writes at the catalogued commit. It does not say that a release sent such a packet or that the network carries it. The claims [framing#E1 to E3](framing.md#what-the-inspected-writers-produce) describe the length field that the inspected writers of three clients write.
 
+## What four clients do with the byte-order flag
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| R1 | gtk-gnutella does not take a packet with the byte-order flag set. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/frame.c`, `g2_frame_recursive_deserialize`, `g2_frame_whole_length`. Reading. |
+| R2 | GnucDNA does not take a packet with the byte-order flag set. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Protocol.cpp`, `CG2Protocol::ReadNextPacket`. Reading. |
+| R3 | When Shareaza receives a packet, it takes the byte order from the flag, and reads the length and the integers of 16 and 32 bits in that order. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Packet.cpp`, `CG2Packet::New`; `shareaza/Packet.h`, `CPacket::ReadShortBE`, `CPacket::ReadLongBE`. Reading. |
+| W1 | Shareaza creates a new packet with the flag clear. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Packet.cpp`, `CG2Packet::CG2Packet`, `CG2Packet::Reset`. Writing. |
+| W2 | g2cd creates `/LNI` in the byte order of the machine. On a big-endian machine it sets the flag. | Source. G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041`, `G2Packet.c`, `g2_packet_add_LNI`; `G2PacketSerializer.c`, `create_control_byte`. Writing. |
+
+Each row says what the cited code does at the catalogued commit. It does not say that a release did so or that the network carries such a packet.
+
 ## What the wiki says
 
 | ID | Claim | Kind and evidence |
@@ -104,4 +117,4 @@ Each row says what the cited code writes at the catalogued commit. It does not s
 
 ## Related pages
 
-[Common data types](data-types.md) gives the bytes of the values in a payload. [Ping and pong](framing.md) gives the bytes of two small packets and what clients do with them. The page [root packets and names](../identifiers/packets.md) lists the root names that the wiki lists. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) identifies the wiki pages and the client.
+[Common data types](data-types.md) gives the bytes of the values in a payload. [Ping and pong](framing.md) gives the bytes of two small packets and what clients do with them. The page [root packets and names](../identifiers/packets.md) lists the root names that the wiki lists. [Claims and evidence](../evidence.md) defines the kinds of evidence. The [source catalogue](../sources.md) identifies the wiki pages and the clients.

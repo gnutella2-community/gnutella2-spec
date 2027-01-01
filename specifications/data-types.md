@@ -16,7 +16,15 @@ Many packets hold the same kinds of value: an integer, a time, a node address, a
 
 ## Integers and times
 
-An integer has the byte order of the outermost packet. The order is little-endian, unless the [byte-order flag](packet-structure.md#the-control-byte) of that packet is set (H1).
+An integer has the byte order of the outermost packet. The order is little-endian, unless the [byte-order flag](packet-structure.md#the-control-byte) of that packet is set (H1). Write little-endian and leave the flag clear: [two inspected clients do not take a packet with the flag set](packet-structure.md#what-four-clients-do-with-the-byte-order-flag).
+
+These numbers are big-endian, also when the flag is clear:
+
+- the number that marks the missing parts in [the extended acknowledgement](udp-header.md#the-extended-acknowledgement) of a datagram, which is not in a packet
+- the release date and the build number in [`/QH2/gtkgV`](query-hit.md#names-that-clients-add)
+- the numbers in the DIME records of [a tree hash](tree-hash.md#the-two-records), which travel over HTTP
+
+Some tables say that GnucDNA copies a value as it is in memory. For an integer or a port, that is little-endian on x86. The bytes of an IPv4 address and of a GUID keep their order.
 
 An integer of variable length leaves out the zero bytes at its most significant end. A value below 256 then takes one byte, and a value up to 65535 two (H2 gives the limit as 65536). Two examples are the uptime in `/LNI/UP` ([neighbour-information#H2](neighbour-information.md#what-the-wiki-says)) and the time in `/QH2/H/CT` ([query-hit#H12](query-hit.md#what-the-wiki-says)).
 
