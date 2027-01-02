@@ -50,6 +50,8 @@ Without an export it checks:
 - the index of root packets: it has each name of the wiki templates, and the names of the pages on
   browsing and on chatting
 - the pages under specifications/: each claim in a column Claims has a row on the same page
+- the page on connections: the fixture of /CLOSE decodes to its tree, has no children and matches
+  the page, and its payload is the reason that the page gives
 - the example of an exchange with a GWebCache: the form of the request and of each line, and that
   the first candidate is the hub in the example of a TCP connection
 - the example of a compressed connection: one decompressor gives the three packets of the
@@ -748,6 +750,18 @@ def wiki_claims(page):
         claims.append(match.groups())
     check(all(number in source_revisions(key) for _, key, number in claims), "revision of a claim about the wiki")
     return claims
+
+
+def connections():
+    # The example of /CLOSE, whose reason the page gives as text.
+    page = section((BASE / "specifications/connections.md").read_text(encoding="utf-8"), "Saying why a connection closes")
+    cases = json.loads((BASE / "tests/connections.json").read_text(encoding="utf-8"))
+    check(len(cases) == 1, "example of /CLOSE")
+    tree = synthetic_tree(cases[0], 1, "example of /CLOSE")
+    reason = re.findall(r"The reason is `([ -~]+)`", page)
+    check(tree["name"] == "CLOSE" and "children" not in tree and reason == [bytes.fromhex(tree["payload"]).decode("ascii")], "reason in the example of /CLOSE")
+    rows = table_rows(page, "| ID | Packet | Bytes |", "example of /CLOSE")
+    check(rows == [f"| V1 | `/CLOSE` with a reason and no children | `{cases[0]['hex']}` |"], "example of /CLOSE differs from the page")
 
 
 def gwebcache():
@@ -1752,6 +1766,7 @@ if __name__ == "__main__":
     programs = software()
     packet_structure()
     data_types()
+    connections()
     gwebcache()
     compression()
     download()

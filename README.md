@@ -25,7 +25,7 @@ Compression is optional in each direction of a connection. To read the bytes of 
 
 ### Finding hubs and connecting
 
-- [Finding hubs and keeping connections](specifications/connections.md): where a node gets the addresses of hubs, the first connection, and when to ping or to give up.
+- [Finding hubs and keeping connections](specifications/connections.md): where a node gets the addresses of hubs, the first connection, when to ping or to give up, and the packet `/CLOSE`, which says why a connection closes, with an example.
 - [Finding hubs through a GWebCache](specifications/gwebcache.md): when to ask a cache, the request, the lines of the answer, and where the G2 handshake begins, with an example.
 - [Opening a TCP connection](specifications/tcp-connection.md): the three blocks of headers, how two nodes agree on the protocol, the roles and compression, and what six clients write.
 - [Compressing a TCP connection](specifications/compression.md): one compressed stream for each direction, when to flush it, how to read packets from it, and what five clients write, with an example.
@@ -80,6 +80,7 @@ The fixtures hold the bytes of the examples in JSON, with the names and the payl
 | The header of a UDP datagram | [udp-header.json](tests/udp-header.json) |
 | Compressing a TCP connection | [compression.json](tests/compression.json) |
 | Keeping neighbours informed | [neighbour-information.json](tests/neighbour-information.json) |
+| Finding hubs and keeping connections | [connections.json](tests/connections.json) |
 | Advertising a hub | [hub-advertisement.json](tests/hub-advertisement.json) |
 | Ping and pong | [framing.json](tests/framing.json) for the empty forms and the compound packet, [ping-pong.json](tests/ping-pong.json) for the names |
 | Telling a hub what a node shares | [query-hash-tables.json](tests/query-hash-tables.json) |
