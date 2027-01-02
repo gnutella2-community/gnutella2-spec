@@ -1,8 +1,8 @@
 # Finding hubs and keeping connections
 
-A node needs the address of one hub to enter the network, and then a few connections that stay open. This page says where a node gets the addresses of hubs, which one to try first, and how to tell whether a connection is still alive. The wiki and a guide for GWebCache clients give the rules. The times come from the source of five clients (R1 to R6).
+A node needs the address of one hub to enter the network, and then a few connections that stay open. This page says where a node gets the addresses of hubs, which one to try first, how to tell whether a connection is still alive, and how a node can say why it closes one. The wiki and a guide for GWebCache clients give the rules for finding hubs and keeping connections. The times come from the source of five clients (R1 to R6), and the form of `/CLOSE` from that of GnucDNA (W1).
 
-**Status.** Working description. The source claims come from reading five clients on 30 December 2026, each at a pinned commit. No run is recorded.
+**Status.** Working description. The source claims come from reading five clients on 30 December 2026, and W1 and R7 to R9 from reading five clients on 2 January 2027, each at a pinned commit. The byte example is synthetic. No run is recorded.
 
 ## Where to get the addresses of hubs
 
@@ -57,6 +57,27 @@ If no pong arrives in time, the node can close the connection and look for anoth
 
 These values are those of the clients, not of the protocol. *Data* in the table means any bytes, also those of an incomplete packet.
 
+## Saying why a connection closes
+
+The packet `/CLOSE` says why a node closes a connection. The two exports of the wiki do not describe it. Its form here is the one that GnucDNA writes (W1):
+
+- The payload is the reason as text, without a zero byte at the end.
+- The packet can have children. The payload then follows them.
+
+The example is synthetic: it is not the output of a client. The reason is `Shutting down`.
+
+| ID | Packet | Bytes |
+|---|---|---|
+| V1 | `/CLOSE` with a reason and no children | `60 0D 43 4C 4F 53 45 53 68 75 74 74 69 6E 67 20 64 6F 77 6E` |
+
+[The structure of a packet](packet-structure.md) explains the control byte and the length. The [fixture](../tests/connections.json) holds the same bytes.
+
+This is advice, not a rule of the wiki:
+
+- **When you close an established G2 connection,** you can send `/CLOSE` first, with a short reason in ASCII. Do not wait for an answer.
+- **When you receive a `/CLOSE`,** skip all its children. The reason is text from another node: if you show it, show only the printable characters, on one line and up to a length that you choose. Do not answer with a `/CLOSE` of your own.
+- **Do not rely on it.** A connection can also close without a `/CLOSE`.
+
 ## What five clients do
 
 | ID | Claim | Kind and evidence |
@@ -67,6 +88,17 @@ These values are those of the clients, not of the protocol. *Data* in the table 
 | R4 | Quazaa asks a GWebCache when it has no connection to a hub, is not opening one, and its host cache has no hub that it can try. By default, it closes a connection whose handshake is not complete 16 seconds after the attempt began, and an open one on which no packet has arrived for 60 seconds. It sends `/PI` at its first check of an open connection, and then when no packet has arrived for 30 seconds or 120 seconds after the one before, unless it still waits for a pong. | Source. QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/NetworkCore/neighboursg2.cpp`, `CNeighboursG2::maintain`; `Quazaa/NetworkCore/neighbour.cpp`, `CNeighbour::onTimer`; `Quazaa/NetworkCore/g2node.cpp`, `CG2Node::onTimer`; `Quazaa/quazaasettings.cpp`, `CQuazaaSettings::loadSettings`. Reading. |
 | R5 | Sharelin gives up a connection after 5 seconds if the handshake is not complete. On an open connection it sends `/PI` every 15 seconds, and it closes the connection when no packet has arrived for more than 20 seconds. | Source. SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/g2net/connector_impl.cpp`, `ConnectorImpl::start`, `ConnectorImpl::onTimeout`, `ConnectorImpl::onG2Connected`; `src/g2net/node_impl.cpp`, `NodeImpl::tick`, `NodeImpl::handlePacket`. Reading. |
 | R6 | Sharelin takes a hub at random from its hub cache. When the cache is empty, it asks a GWebCache. It tries to open connections until it has 2 by default, with up to 10 attempts at the same time. | Source. SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/g2net/connectorsmanager.cpp`, `ConnectorsManager::connect`, `ConnectorsManager::tick`; `src/settings_mgr.cpp`, `maxHubs`. Reading. |
+
+Each row says what the cited code does at the cited commit. It does not say what a release did on the network.
+
+## What five clients do with /CLOSE
+
+| ID | Claim | Kind and evidence |
+|---|---|---|
+| W1 | GnucDNA can send `/CLOSE` before it closes an established G2 connection, with the reason as the payload. It does not send one in every case. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Node.cpp`, `CG2Node::CloseWithReason`; `G2Protocol.cpp`, `CG2Protocol::Encode_CLOSE`. Writing. |
+| R7 | g2cd has the name `CLOSE` in its table of packets, and its handler ignores such a packet. | Source. G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041`, `G2Packet.c`, `g2_packet_dict`, `empty_action_p`. Reading. |
+| R8 | The names of G2 packets in gtk-gnutella and in Sharelin do not include `CLOSE`. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/msg.c`, `g2_msg_symbolic_names`; SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/g2packet/packets.hpp`, the constants of type `PacketType`. Reading. |
+| R9 | Quazaa does not handle the name `CLOSE` when it receives a packet over TCP. | Source. QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/NetworkCore/g2node.cpp`, `CG2Node::onPacket`. Reading. |
 
 Each row says what the cited code does at the cited commit. It does not say what a release did on the network.
 

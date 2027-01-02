@@ -31,6 +31,10 @@ The two wiki templates do not list these names. The wiki page about browsing nam
 | `/CHATREQ`, `/CHATANS` | A request for a private chat and its answer | [Chatting with a user](../specifications/chat.md) |
 | `/CMSG` | A message in a chat | [Chatting with a user](../specifications/chat.md) |
 
+## The root packet /CLOSE
+
+`/CLOSE` says why a node closes a connection ([Saying why a connection closes](../specifications/connections.md#saying-why-a-connection-closes)). The two wiki templates do not list it. Its form comes from the source code of GnucDNA, which that page cites.
+
 ## Wrapped Gnutella packets
 
 Two names in the source code of Shareaza are for packets of Gnutella, the older network. `/QH1` wraps a query hit, and `/Q1` is an obsolete name for a wrapped query.
