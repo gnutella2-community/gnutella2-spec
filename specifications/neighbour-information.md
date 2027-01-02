@@ -15,7 +15,7 @@ The formats come from the wiki (H1 to H8). Five inspected clients write `/LNI` (
 
 `/KHL` repeats even without changes, so that the times in the neighbour's lists stay fresh (H5). Both packets go to hubs and to leaves (H1, H5).
 
-Send `/LNI` as soon as the connection is open: Shareaza closes a connection on which no `/LNI` with children arrives in time (R1).
+Send `/LNI`, with its children, as soon as the connection is open. Shareaza closes the connection when it receives none with the compound flag in time (R1).
 
 ## The sender itself: /LNI
 
@@ -125,7 +125,7 @@ Each row says what `NA` holds when the client does not listen, or that the clien
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| R1 | Shareaza closes a G2 connection if it has received no `/LNI` with children on it when three times its own interval for `/LNI` has passed since the connection opened. With default settings this is three minutes. One is enough. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::OnRun`, `CG2Neighbour::OnLNI`; `shareaza/Settings.cpp`, `CSettings::Load`. Reading. |
+| R1 | Shareaza closes a G2 connection if it has received no `/LNI` with the compound flag, the flag of a packet with children, when three times its own interval for `/LNI` has passed since the connection opened. With default settings this is three minutes. One is enough. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::OnRun`, `CG2Neighbour::OnLNI`; `shareaza/Settings.cpp`, `CSettings::Load`. Reading. |
 | R2 | Shareaza reads `NA`, `GU`, `V`, `LS`, `HS`, `FW` and `QK` from `/LNI`. It takes the first values of a longer `LS` or `HS`. gtk-gnutella reads `GU`, `NA`, `LS`, `V` and `UP`: the six-byte form of `NA`, the first values of a longer `LS`, and an `UP` of at most four bytes. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::OnLNI`; GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/node.c`, `g2_node_handle_lni`, `g2_node_parse_address`. Reading. |
 | R3 | gtk-gnutella takes IPv4 addresses from `/KHL`: those in an `NH` of six bytes and in a `CH` of ten. It checks them, and adds the first kind to its cache of G2 hubs and the second to the hubs that it can search. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/node.c`, `g2_node_handle_khl`, `g2_node_extract_nh`, `g2_node_extract_ch`, `g2_node_parse_address`. Reading. |
 
