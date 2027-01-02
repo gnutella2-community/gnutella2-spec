@@ -95,8 +95,8 @@ Each row says what the cited code writes at the catalogued commit. It does not s
 |---|---|---|
 | R1 | gtk-gnutella does not take a packet with the byte-order flag set. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/frame.c`, `g2_frame_recursive_deserialize`, `g2_frame_whole_length`. Reading. |
 | R2 | GnucDNA does not take a packet with the byte-order flag set. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Protocol.cpp`, `CG2Protocol::ReadNextPacket`. Reading. |
-| R3 | When Shareaza receives a packet, it takes the byte order from the flag, and reads the length and the integers of 16 and 32 bits in that order. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Packet.cpp`, `CG2Packet::New`; `shareaza/Packet.h`, `CPacket::ReadShortBE`, `CPacket::ReadLongBE`. Reading. |
-| W1 | Shareaza creates a new packet with the flag clear. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Packet.cpp`, `CG2Packet::CG2Packet`, `CG2Packet::Reset`. Writing. |
+| R3 | When Shareaza receives a packet, it takes the byte order from the flag, and reads the length and the integers of 16 and 32 bits in that order. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Packet.cpp`, `CG2Packet::New`; `shareaza/Packet.h`, `CPacket::ReadShortBE`, `CPacket::ReadLongBE`. Reading. |
+| W1 | Shareaza creates a new packet with the flag clear. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Packet.cpp`, `CG2Packet::CG2Packet`, `CG2Packet::Reset`. Writing. |
 | W2 | g2cd creates `/LNI` in the byte order of the machine. On a big-endian machine it sets the flag. | Source. G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041`, `G2Packet.c`, `g2_packet_add_LNI`; `G2PacketSerializer.c`, `create_control_byte`. Writing. |
 
 Each row says what the cited code does at the catalogued commit. It does not say that a release did so or that the network carries such a packet.

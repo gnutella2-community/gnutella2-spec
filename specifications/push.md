@@ -58,7 +58,7 @@ The [fixture](../tests/push.json) holds the same bytes with their names and payl
 |---|---|---|
 | W1 | gtk-gnutella writes `/PUSH` with `TO` as the first child, then `TLS` when it supports TLS. The payload is its own address and port: six bytes for IPv4, or 18 for IPv6. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/build.c`, `g2_build_push`, `g2_build_add_tls`; `src/lib/gnet_host.c`, `host_ip_port_poke`. Writing. |
 | W2 | GnucDNA writes `/PUSH` with `TO` as the only child. The payload is an address of six bytes. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Protocol.cpp`, `CG2Protocol::Encode_PUSH`. Writing. |
-| W3 | When Shareaza asks a node to connect to it, it writes `/PUSH` with `TO` as the only child. The payload always has 24 bytes: its IPv4 address and port, then its IPv6 address and port. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/Network.cpp`, `CNetwork::SendPush`. Writing. |
+| W3 | When Shareaza asks a node to connect to it, it writes `/PUSH` with `TO` as the only child. The payload always has 24 bytes: its IPv4 address and port, then its IPv6 address and port. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/Network.cpp`, `CNetwork::SendPush`. Writing. |
 
 Each row says what the cited code writes at the cited commit. It does not say that a release sent such a packet or that the network carries it. The wiki page about data types gives six bytes for an IPv4 node address ([data-types#H3](data-types.md#what-the-wiki-says)). It does not give the form with 18 bytes in W1 or the one with 24 bytes in W3.
 

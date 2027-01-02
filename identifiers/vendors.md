@@ -21,7 +21,7 @@ The notes below the table belong to it: some codes are defaults, or depend on th
 | MLDK | MLDONKEY, commit `0d4463568fa6374fec964d139a769c5966bb7599` | `src/networks/gnutella2/g2Proto.ml`, `server_send_lni` | `src/networks/gnutella2/g2Proto.ml`, `server_send_lni` |
 | QAZA | QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815` | `Quazaa/quazaaglobals.cpp`, `CQuazaaGlobals::VENDOR_CODE` | `Quazaa/NetworkCore/g2node.cpp`, `CG2Node::sendLNI` |
 | QAZB | QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815` | `Quazaa/quazaaglobals.cpp`, `CQuazaaGlobals::VENDOR_CODE` | `Quazaa/NetworkCore/g2node.cpp`, `CG2Node::sendLNI` |
-| RAZC | SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
+| RAZC | SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6` | `shareaza/Shareaza.h`, `VENDOR_CODE` | `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateLNIPacket` |
 | SHLN | SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166` | `src/appdefs.hpp`, `app::vendor` and `app::vid` | `src/g2tools.cpp`, `composeLni` |
 
 - **GDNA** is a default, set in the constructor `CGnuCore::CGnuCore`. GnucDNA is a library, and the application that uses it can set another code through `CDnaCore::SetClientCode` in `DnaCore.cpp`. `CG2Control::GetLocalNodeInfo` and `CG2Control::Send_LNI` in `G2Control.cpp` pass the code to the writer.
