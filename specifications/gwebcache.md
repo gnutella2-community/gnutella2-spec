@@ -80,6 +80,32 @@ The leaf uses the lines as follows:
 | B1 | After a TCP connection opens, a successful handshake has three header blocks. The two nodes agree on `application/x-gnutella2` in both directions through `Accept` and `Content-Type`. The header `X-Hub` declares the role of its sender. Either of the last two blocks can carry an error instead of the acceptance. | History. HANDSHAKE, revision 2883, sections *Handshaking* and *Headers*. |
 | B2 | An `H` line supplies a candidate address. It does not establish that the node is reachable now, or which protocol and role it will negotiate. | Inferred from H5 and B1. An `H` line in the layout of GWC2 holds an address, a port and an age. None of them states a role. |
 
+```mermaid
+%% id: bootstrap
+sequenceDiagram
+  accTitle: From a GWebCache to a hub
+  accDescr: A leaf asks a GWebCache for addresses over HTTP, and the answer names candidates and other caches. The leaf then opens a TCP connection to the first candidate. The leaf sends block 1 of the handshake, and the candidate sends block 2. If the two agree on Gnutella2 and the candidate is a hub, the leaf sends block 3 and the two are neighbours. Otherwise block 2 or block 3 can refuse, and the leaf tries the next candidate.
+  participant L as Leaf
+  participant C as GWebCache
+  participant H as First candidate
+  Note over L,C: HTTP, to get addresses
+  L->>C: GET with net=gnutella2, get=1 and ping=1
+  C->>L: Pong line, H lines and U lines
+  Note over L: Adds the H lines to its list of hubs<br>and the U lines to its list of caches
+  Note over L,H: Gnutella2, to become neighbours
+  L-->>H: Opens a TCP connection
+  L->>H: Handshake, block 1
+  H->>L: Handshake, block 2
+  alt Both agree on Gnutella2, and the candidate is a hub
+    L->>H: Handshake, block 3
+    Note over L,H: The two nodes are neighbours
+  else Otherwise
+    Note over L,H: Block 2 or block 3 can refuse,<br>and the leaf tries the next candidate
+  end
+```
+
+**Diagram.** Worked example, synthetic. It shows the request and the answer of [the example](#example), and its steps 2 to 4 ([H1](#what-the-documents-say), [H3](#what-the-documents-say), [H5](#what-the-documents-say), [H9](#what-the-documents-say)). The cache gives candidates only ([B2](#from-a-candidate-to-a-hub)), and the connection to one of them is a separate exchange ([B1](#from-a-candidate-to-a-hub)). The choice of the cache and of the first candidate is not shown: [When to ask a cache](#when-to-ask-a-cache) gives the limits ([H7](#what-the-documents-say), [H8](#what-the-documents-say), [H10](#what-the-documents-say)).
+
 ## What the inspected clients request
 
 The table gives the parameters of a request for hubs other than `get` and `net`, without the value of the version. None of the inspected paths uses `net=shareaza` by default. R1 and R2 also cover a request for caches.

@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
       - name: Check the fixtures and the registries
         run: python3 -I tools/check.py
-      - name: Check links, anchors, claims, site hazards and the menu
+      - name: Check links, anchors, claims, diagrams, site hazards and the menu
         run: python3 -I tools/check_docs.py
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -48,24 +48,37 @@ jobs:
       - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
         with:
           source: ./
-          destination: ./_site
+          destination: ./_jekyll
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      # The lock file gives each package and its hash. The version of Puppeteer gives that of the browser.
+      - name: Install the renderer of the diagrams
+        working-directory: tools/diagrams
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx --no-install puppeteer browsers install chrome-headless-shell
+      # Ubuntu denies the browser the namespaces of its sandbox. This allows them for that browser alone.
+      - name: Allow the sandbox of the browser
+        run: |
+          sudo tee /etc/apparmor.d/diagrams-browser > /dev/null <<'END'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile diagrams-browser /home/*/.cache/puppeteer/chrome-headless-shell/*/*/chrome-headless-shell flags=(unconfined) {
+            userns,
+          }
+          END
+          sudo apparmor_parser -r /etc/apparmor.d/diagrams-browser
+      - name: Draw the diagrams
+        run: node tools/diagrams/render.mjs _jekyll _site
       - name: Check that the pages were rendered
         run: |
           for page in index.html evidence.html CONTRIBUTING.html SECURITY.html LICENSES/index.html sources.html archive/wiki.html archive/names-in-hits.html archive/wiki-software.html identifiers/packets.html identifiers/file-in-hits.html identifiers/host-offers-in-hits.html identifiers/gtk-gnutella-in-hits.html identifiers/node-uptime.html identifiers/ping-pong.html identifiers/khl.html identifiers/tls.html identifiers/vendors.html specifications/browse-host.html specifications/chat.html specifications/compression.html specifications/connections.html specifications/crawler.html specifications/data-types.html specifications/download.html specifications/first-search.html specifications/framing.html specifications/gwebcache.html specifications/hub-advertisement.html specifications/hub-or-leaf.html specifications/hub-list-request.html specifications/metadata.html specifications/neighbour-information.html specifications/packet-structure.html specifications/push.html specifications/routing.html specifications/query-hash-tables.html specifications/query-hit.html specifications/search.html specifications/tcp-connection.html specifications/tree-hash.html specifications/udp-header.html specifications/user-profile.html specifications/word-hash.html tests/run.html tests/run-1.html tests/browse-host.json tests/chat.json tests/compression.json tests/crawler.json tests/data-types.json tests/first-search.json tests/framing.json tests/ping-pong.json tests/khl.json tests/metadata.json tests/neighbour-information.json tests/packet-structure.json tests/search.json tests/hub-advertisement.json tests/hub-list-request.json tests/push.json tests/query-hash-tables.json tests/query-hit.json tests/tls.json tests/tree-hash.json tests/udp-header.json tests/urn-in-hits.json tests/user-profile.json tests/word-hash.json assets/site.css assets/site.js assets/g2.svg assets/g2-on-dark.svg; do
             test -s "_site/$page" || { echo "missing: $page"; exit 1; }
           done
           grep -q 'href="/gnutella2-spec/CONTRIBUTING.html"' _site/index.html || { echo "links do not start at /gnutella2-spec/"; exit 1; }
-      - name: Check the menu, the anchors, and that no page loads from another host
+      - name: Check the menu, the anchors, the diagrams, and that no page loads from another host
         run: python3 -I tools/check_site.py _site
-      # A small site with the cases that the pages do not all have.
-      - name: Write the test pages for the anchors of claims
-        run: python3 -I tools/test_claims.py write _claims
-      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
-        with:
-          source: ./_claims
-          destination: ./_claims_site
-      - name: Check the anchors of the test pages
-        run: python3 -I tools/test_claims.py check _claims_site
       # The build is kept for review, on pull requests too.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -77,6 +90,23 @@ jobs:
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: _site
+      # A small site with the cases that the pages do not all have.
+      - name: Write the test pages for the anchors of claims
+        run: python3 -I tools/test_claims.py write _claims
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./_claims
+          destination: ./_claims_site
+      - name: Check the anchors of the test pages
+        run: python3 -I tools/test_claims.py check _claims_site
+      - name: Write the test pages for the diagrams
+        run: python3 -I tools/test_diagrams.py write _diagrams
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697 # v1.0.13
+        with:
+          source: ./_diagrams
+          destination: ./_diagrams_site
+      - name: Check the diagrams of the test pages
+        run: python3 -I tools/test_diagrams.py check _diagrams_site
 
   deploy:
     name: Site deployment

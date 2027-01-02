@@ -158,6 +158,28 @@ The uploader can say where its tree is, with the header `X-Thex-URI` (H13). [Che
 
 The exchange is synthetic: it is not the output of a client. It goes on from [the example of a query hit](query-hit.md#example). The node at 192.0.2.7 has the file `example.txt` of 1000 bytes, and is firewalled. The downloader at 192.0.2.1 sent it [a push](push.md#example), and the node opened a connection. The addresses are reserved for documentation, and the SHA-1 is invented. Each line ends with a carriage return and a line feed. An empty line ends the headers.
 
+```mermaid
+%% id: two-ranges
+sequenceDiagram
+  accTitle: The download of a file in two ranges
+  accDescr: On an open TCP connection, the downloader asks for the first 500 bytes of a file of 1000 bytes. If the uploader has no free place, it can put the request in its queue. The downloader then waits for more than 60 and less than 120 seconds, and repeats the request. The uploader then sends the 500 bytes. The downloader asks for the other 500 on the same connection, and checks the whole file.
+  participant D as Downloader
+  participant U as Uploader
+  Note over D,U: A TCP connection is open, here after a push
+  D->>U: GET by SHA-1, Range: bytes=0-499
+  opt The uploader has no free place, and queues the request
+    U->>D: 503 with X-Queue, pollMin=60, pollMax=120
+    Note over D: Waits for more than 60 seconds<br>and less than 120
+    D->>U: The same request
+  end
+  U->>D: 206, bytes 0-499/1000
+  D->>U: GET by SHA-1, Range: bytes=500-999
+  U->>D: 206, bytes 500-999/1000
+  Note over D: Puts the two parts together<br>and checks the SHA-1 of the 1000 bytes
+```
+
+**Diagram.** Worked example, synthetic: no file was transferred, and the SHA-1 is invented, so no check of it took place. The exchange is HTTP over one direct TCP connection ([H1](#what-the-wiki-says)), and each request names the file by its hash ([H3](#what-the-wiki-says)). The answers with a part are those of [H5](#what-the-wiki-says), and the second request on the same connection is that of [H6](#what-the-wiki-says). The frame marked *opt* needs a downloader that supports queues and an uploader that puts the request in its queue ([H8](#what-the-wiki-says), [H9](#what-the-wiki-says)).
+
 The downloader asks for the first half of the file:
 
 ```text

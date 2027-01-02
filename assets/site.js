@@ -41,7 +41,7 @@ for (const heading of document.querySelectorAll("main :is(h1, h2, h3, h4)[id]"))
 }
 
 // Lets the keyboard reach what scrolls sideways, and only that.
-const scrollers = document.querySelectorAll(".table, main pre");
+const scrollers = document.querySelectorAll(".table, .drawing, main pre");
 function markScrollers() {
   for (const box of scrollers) {
     if (box.scrollWidth > box.clientWidth) box.tabIndex = 0;

@@ -1,4 +1,4 @@
-"""Check the Markdown pages: relative links, anchors, site hazards, the menu and the header.
+"""Check the Markdown pages: relative links, anchors, diagrams, site hazards, the menu and the header.
 
 Run from any directory: python3 -I tools/check_docs.py
 A relative link must point at a file of this repository. An anchor must match
@@ -19,6 +19,13 @@ table. A link to a section whose text is an identifier, such as P2, framing#F2 o
 E1 to E3, must point at the page that declares it: the site sends it to the claim. A name
 before the # must be the name of that page.
 
+A diagram is a fenced block of the language mermaid. Its first line names it, as in
+%% id: three-blocks, and the name is used once on a page. Its second line gives one of the
+types that the site draws. It has the title and the description that Mermaid calls accTitle
+and accDescr, on one line each. It holds no configuration, link, image, region, # or ;, and
+no HTML tag other than <br>. The next paragraph is its caption: it starts with **Diagram.**
+and one of the KINDS, and links to a section.
+
 A table row must start in the first column, because tools/check.py reads the rows
 that do.
 
@@ -32,7 +39,7 @@ import re
 import sys
 
 BASE = Path(__file__).resolve().parents[1]
-SKIPPED_DIRS = {"_site", "_claims", "_claims_site", "node_modules"}
+SKIPPED_DIRS = {"_site", "_jekyll", "_claims", "_claims_site", "_diagrams", "_diagrams_site", "node_modules"}
 MENU = BASE / "_data" / "navigation.yml"
 NOT_IN_MENU = {"AGENTS.md", "CLAUDE.md"}
 FENCE = re.compile(r"^[ \t]*(`{3,}|~{3,}).*?^[ \t]*\1[`~]*[ \t]*$", re.M | re.S)
@@ -53,6 +60,9 @@ OTHER_CLAIM = re.compile(r"\s*(?:[-*+] +|[0-9]+\. +|#+ +|> *)*"
                          r"|((?!(?:G2|Q2)\b)[A-Z][0-9]+)(?:[.:)] |[.:)]?$))")
 CLAIM_LINK = re.compile(rf"\[(?:([^\]#]*)#)?({IDENTIFIER.pattern})(?: to ({IDENTIFIER.pattern}))?\]\(([^)#\s]*)#[^)\s]*\)")
 MENU_ENTRY = re.compile(r"^ +- +(.+?) *$", re.M)
+MERMAID = re.compile(r"[ \t]*[`~]{3,}[ \t]*mermaid\b", re.I)
+DIAGRAM_ID = re.compile(r"%% id: ([a-z0-9]+(?:-[a-z0-9]+)*)\n")
+KINDS = ("Worked example", "Historical description", "Source reading", "Observed exchange", "Inferred")
 LAYOUT = BASE / "_layouts" / "default.html"
 LABEL = re.compile(r'class="status">([^<]*)<')
 
@@ -113,6 +123,47 @@ def claims(text):
     return set(declared), failures
 
 
+def diagrams(text):
+    """Return the names of the diagrams of a page, and the problems found."""
+    names, failures = [], []
+    for block in FENCE.finditer(text):
+        fence, _, source = block[0].partition("\n")
+        if not MERMAID.match(fence):
+            continue
+        if fence != "```mermaid":
+            failures.append(f"has a diagram whose fence is not ```mermaid at the start of a line: {fence.strip()}")
+            continue
+        after = text[block.end():].split("\n", 3)
+        caption = after[2] if len(after) > 2 and not after[1] else ""
+        name = DIAGRAM_ID.match(source)
+        names.append(name[1] if name else None)
+        label = f"diagram {names[-1] or len(names)}"
+        if not name:
+            failures.append(f"{label}: the first line is not %% id: and a name in lower case")
+        elif names.count(name[1]) > 1:
+            failures.append(f"{label}: the name is used twice")
+        for key in ("accTitle", "accDescr"):
+            if len(re.findall(rf"^ *{key}: \S.*$", source, re.M)) != 1:
+                failures.append(f"{label}: does not have one line {key}")
+        if not re.match(r"%% id: .*\n(?:sequenceDiagram|flowchart (?:TD|LR)|stateDiagram-v2)\n", source):
+            failures.append(f"{label}: the second line is not sequenceDiagram, flowchart TD, flowchart LR or stateDiagram-v2")
+        # Mermaid gives the regions of a state another name each time.
+        if re.search(r"%%\{|@\{|^---|^\s*(?:(?:click|links?|linkStyle|href)\b|--\s*$)", source, re.M):
+            failures.append(f"{label}: holds a configuration, a link, an image or a region")
+        # Mermaid ends a label there, and says nothing.
+        if "#" in source or ";" in source:
+            failures.append(f"{label}: holds # or ;")
+        if re.search(r"<(?!br>)/?[a-z]", source, re.I):
+            failures.append(f"{label}: holds an HTML tag other than <br>")
+        if not caption.startswith(tuple(f"**Diagram.** {kind}" for kind in KINDS)):
+            failures.append(f"{label}: no caption follows that starts with **Diagram.** and the type of its content")
+        elif "**Diagram.** Worked example, synthetic" not in caption and "Worked example" in caption:
+            failures.append(f"{label}: the caption does not say that the worked example is synthetic")
+        elif not re.search(r"\]\([^)\s]*#[^)\s]+\)", caption):
+            failures.append(f"{label}: the caption links to no section")
+    return names, failures
+
+
 def problems(page, text):
     if LIQUID.search(text):
         yield "holds a Liquid delimiter"
@@ -122,6 +173,7 @@ def problems(page, text):
     if UNSUPPORTED.search(prose):
         yield "holds a reference-style link or an HTML anchor"
     yield from claims(text)[1]
+    yield from diagrams(text)[1]
     for label, first, last, path in CLAIM_LINK.findall(prose):
         file = (page.parent / path).resolve() if path else page
         if label and label != file.stem:

@@ -115,6 +115,7 @@ The examples of a first search, a search, a query hit, a push, a download and a 
 - **Firewalled.** A node is firewalled when it cannot receive what other nodes send without being asked: TCP connections, UDP datagrams or both. The word does not always cover both. A page says which one it means where that matters.
 - **Gnutella.** An older network with a protocol of its own. An ultrapeer is its counterpart of a hub. Some clients work on both networks.
 - **Writer and reader.** A writer is the code of a client that builds a packet. A reader is the code that interprets one.
+- **Arrows in a diagram of an exchange.** A solid arrow is something that one participant sends to another. A dashed arrow opens a TCP connection, and points away from the node that opens it. A frame marked *opt* does not always happen, and one marked *alt* shows alternatives.
 - **Source key.** In a citation, a word in capitals such as `SHAREAZA` or `FRAME` names an entry of the [source catalogue](sources.md).
 - **Claim identifier.** A letter and a number, such as `F2`, name one claim or one table row of a page. On most pages `H` marks what the wiki says, `W` what a client writes, `R` what a client reads and `V` an example. Other pages cite a claim with the name of its page, as in `framing#F2`. On the site, the identifier at the start of a claim or a row is a link to it, and you can copy its address.
 
@@ -169,7 +170,7 @@ python3 -I tools/check_docs.py
 npx --yes markdownlint-cli2@0.25.0
 ```
 
-The first command compares the fixtures, the registries and the citations with the rest of this repository. The second checks the links and anchors between the pages, that each claim is declared in a form that the site gives an anchor, and that the menu of the site names each page once. The third checks the Markdown style. They make no statement about any client: a reviewer checks each citation of a client against its source. Continuous integration runs the three commands, builds the site, checks it with [`tools/check_site.py`](tools/check_site.py), tests the anchors of claims with [`tools/test_claims.py`](tools/test_claims.py) and publishes the site from `main`.
+The first command compares the fixtures, the registries and the citations with the rest of this repository. The second checks the links and anchors between the pages, the form of the diagrams, that each claim is declared in a form that the site gives an anchor, and that the menu of the site names each page once. The third checks the Markdown style. They make no statement about any client: a reviewer checks each citation of a client against its source. Continuous integration runs the three commands, builds the site, draws its diagrams with [`tools/diagrams/render.mjs`](tools/diagrams/render.mjs), checks it with [`tools/check_site.py`](tools/check_site.py), tests the anchors of claims with [`tools/test_claims.py`](tools/test_claims.py) and the drawing with [`tools/test_diagrams.py`](tools/test_diagrams.py), and publishes the site from `main`.
 
 With local copies of the two wiki exports, [`tools/check.py`](tools/check.py) also compares the names and revisions on some pages with the wiki. The head of the script says what it checks with the exports and without them.
 

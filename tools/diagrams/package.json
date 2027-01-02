@@ -1,0 +1,14 @@
+{
+  "name": "protocol-diagrams",
+  "description": "Renders the Mermaid diagrams of the built site to static SVG files",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@mermaid-js/mermaid-cli": "12.2.0",
+    "puppeteer": "25.19.0"
+  }
+}

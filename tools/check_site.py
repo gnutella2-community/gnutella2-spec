@@ -1,4 +1,4 @@
-"""Check the built site: its menu, its anchors, and that a page asks no other host for a file.
+"""Check the built site: its menu, its anchors, its diagrams, and that a page asks no other host for a file.
 
 Run after a build: python3 -I tools/check_site.py _site
 The menu of each page must link to every page of the site once, and mark that
@@ -10,12 +10,20 @@ an anchor. A file that only sends the reader to the new address of a page must n
 page of the site, in its link too, and is in no menu. An HTML page, a style sheet or an SVG file must not name a file of
 another host to load: a script, a style, a font, an image or a frame. Links that a
 reader follows are free. The requests of assets/site.js are not checked.
+
+Each diagram of a Markdown page must be on the built page, in the same order, as an image with a
+text alternative, and each image under assets/diagrams/ must belong to one. Such an image is an
+SVG file with a title, a description and a size. It holds no script, no HTML and no link.
 """
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urljoin
 import re
 import sys
+import xml.etree.ElementTree as ElementTree
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_docs  # noqa: E402
 
 HOST = "https://gnutella2-community.github.io"
 BASEURL = "/gnutella2-spec/"
@@ -27,6 +35,11 @@ IDENTIFIER = re.compile(r"(?!(?:G2|Q2)\b)[A-Z]-?[0-9]+")
 CLAIM_HEADINGS = {"ID", "Claim"}
 MOVED = re.compile(r'<meta http-equiv="refresh" content="0; url=([^"]+)">')
 REMOTE = re.compile(r"(?:^|[\s,])(?:https?:)?//", re.I)
+DIAGRAMS = "assets/diagrams/"
+SVG = "{http://www.w3.org/2000/svg}"
+# What an image of a diagram can be made of. A script, a link and HTML are not in the list.
+DRAWN = {"svg", "g", "defs", "title", "desc", "style", "marker", "symbol", "filter", "feDropShadow", "linearGradient", "stop",
+         "path", "rect", "line", "circle", "ellipse", "polygon", "polyline", "text", "tspan"}
 REMOTE_CSS = re.compile(r"(?:url\(|@import)\s*[\"']?\s*(?:https?:)?//", re.I)
 
 
@@ -36,6 +49,7 @@ class Page(HTMLParser):
         self.menu, self.current, self.remote = [], [], []
         self.in_menu = self.in_style = False
         self.anchors, self.links, self.declared = [], [], []
+        self.images, self.undrawn = [], 0
         # The first heading of the table, the number of cells in the row, and the
         # text since the tag that opened a cell, a list item or a paragraph.
         self.heading, self.cells, self.block, self.text = None, 0, "", ""
@@ -50,6 +64,9 @@ class Page(HTMLParser):
         if tag == "a":
             self.links.append(values.get("href", ""))
             self.link = values.get("href")
+        if tag == "img":
+            self.images.append((values.get("src", ""), values.get("alt", "")))
+        self.undrawn += "language-mermaid" in values.get("class", "")
         if tag == "table":
             self.heading = None
         if tag == "tr":
@@ -162,7 +179,69 @@ def problems(site):
             yield f"{file.relative_to(site)}: loads from another host: {value}"
 
 
+def svg_problems(file):
+    text = file.read_text(encoding="utf-8")
+    try:
+        root = ElementTree.fromstring(text)
+    except ElementTree.ParseError as error:
+        yield f"is not valid XML: {error}"
+        return
+    for name in sorted({element.tag for element in root.iter()} - {SVG + name for name in DRAWN}):
+        yield f"holds the element {name.removeprefix(SVG)}"
+    for element in root.iter():
+        for name, value in element.attrib.items():
+            if name.lower().startswith("on") or name.endswith("href"):
+                yield f"holds the attribute {name}"
+    for target in sorted(set(re.findall(r"url\(\s*[\"']?([^)\"']*)", text, re.I))):
+        if not target.startswith("#"):
+            yield f"names a file to load: {target}"
+    if "@import" in text.lower():
+        yield "imports a style sheet"
+    for name in ("title", "desc"):
+        if not (root.findtext(SVG + name) or "").strip():
+            yield f"has no {name}"
+    box = root.get("viewBox", "").split()
+    if root.tag != SVG + "svg" or len(box) != 4 or float(box[2]) <= 0 or float(box[3]) <= 0:
+        yield "has no size"
+
+
+def diagram_problems(site, sources):
+    """Compare the built site with the diagrams of the Markdown pages in the folder sources."""
+    expected = set()
+    for page in sources.rglob("*.md"):
+        path = page.relative_to(sources).with_suffix("")
+        if path.name == "README":
+            path = path.with_name("index")
+        file = site / path.with_suffix(".html")
+        names = check_docs.diagrams(page.read_text(encoding="utf-8"))[0]
+        if not file.is_file():
+            continue
+        built = Page(file.read_text(encoding="utf-8"))
+        if built.undrawn:
+            yield f"{path}.html: holds {built.undrawn} diagrams that are not drawn"
+        drawn = []
+        for source, text in built.images:
+            target = (file.parent / source).resolve()
+            if target.is_relative_to(site / DIAGRAMS):
+                drawn.append(target)
+                if not text.strip():
+                    yield f"{path}.html: the image has no text alternative: {source}"
+        wanted = [site / DIAGRAMS / path / f"{name}.svg" for name in names]
+        if drawn != wanted:
+            yield f"{path}.html: shows the images {[image.name for image in drawn]}, not {[image.name for image in wanted]}"
+        expected.update(wanted)
+    found = {file for file in (site / DIAGRAMS).rglob("*") if file.is_file()}
+    for file in sorted(expected - found):
+        yield f"{file.relative_to(site)}: is missing"
+    for file in sorted(found - expected):
+        yield f"{file.relative_to(site)}: belongs to no diagram"
+    for file in sorted(found & expected):
+        for problem in svg_problems(file):
+            yield f"{file.relative_to(site)}: {problem}"
+
+
 if __name__ == "__main__":
-    failures = list(problems(Path(sys.argv[1]).resolve()))
+    site = Path(sys.argv[1]).resolve()
+    failures = [*problems(site), *diagram_problems(site, check_docs.BASE)]
     print("\n".join(failures) or "site OK")
     sys.exit(1 if failures else 0)

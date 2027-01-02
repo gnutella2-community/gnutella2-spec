@@ -14,7 +14,28 @@ The node that opens the connection is the initiator, and the other is the receiv
 
 Headers follow the first line, one on each line, as a name, a colon and a value. The inspected writers end each line with a carriage return and a line feed (`0D 0A`), and end the block with an empty line. The last header is therefore followed by `0D 0A 0D 0A`. After the third block, both nodes send packets in the protocol and with the compression that they agreed on (H7).
 
-This example shows a leaf that connects to a hub. It is synthetic: the names and versions are invented, and the addresses are reserved for documentation. The leaf listens at 192.0.2.1 and the hub at 198.51.100.2. The empty line that ends each block is not shown.
+```mermaid
+%% id: three-blocks
+sequenceDiagram
+  accTitle: The three blocks of headers that open a Gnutella2 connection
+  accDescr: The initiator opens a TCP connection and sends the first block, which offers Gnutella2. The receiver answers with the second block, which confirms it and offers it in turn. The initiator accepts with the third block. Each block states the role of its sender. The first two can offer to receive compressed data, and the last two can announce that the sender will compress, if the other node has offered it. Then both nodes send packets.
+  participant I as Initiator
+  participant R as Receiver
+  I-->>R: Opens a TCP connection
+  I->>R: Block 1: GNUTELLA CONNECT/0.6
+  Note over I,R: Offers Gnutella2, and states its role<br>Can offer to receive compressed data
+  R->>I: Block 2: GNUTELLA/0.6 200 OK
+  Note over I,R: Confirms and offers Gnutella2, and states its role<br>Can offer to receive compressed data<br>Can announce that it compresses, if block 1 offers it
+  I->>R: Block 3: GNUTELLA/0.6 200 OK
+  Note over I,R: Confirms Gnutella2, and states its role<br>Can announce that it compresses, if block 2 offers it
+  Note over I,R: The Gnutella2 connection is open
+  I->>R: Packets
+  R->>I: Packets
+```
+
+**Diagram.** Historical description: what the wiki says of a handshake that succeeds ([H1](#what-the-wiki-says), [H3](#what-the-wiki-says), [H4](#what-the-wiki-says), [H6](#what-the-wiki-says), [H7](#what-the-wiki-says)). The three blocks follow one another in this order. The order of the two last arrows has no meaning. A node compresses only if the other one has offered to receive compressed data: see [the stream](compression.md#the-stream). Block 2 or block 3 can [refuse the connection](#refusing-a-connection) instead. [The headers](#the-headers) gives the name of the header for each of these statements.
+
+The next example shows a leaf that connects to a hub. It is synthetic: the names and versions are invented, and the addresses are reserved for documentation. The leaf listens at 192.0.2.1 and the hub at 198.51.100.2. The empty line that ends each block is not shown.
 
 The leaf sends:
 

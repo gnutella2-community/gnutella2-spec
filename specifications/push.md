@@ -14,6 +14,27 @@ In these steps, node A wants a file from node B, and B is firewalled. A can acce
 4. B opens a TCP connection to the address of A, and sends the [push handshake](#the-push-handshake) (H1, H4).
 5. A uses the connection as if it had opened it, for example to [request the file](download.md) (H4).
 
+```mermaid
+%% id: reverse-connection
+sequenceDiagram
+  accTitle: A push, and the connection that it causes
+  accDescr: Node A sends a push to a hub of node B. The hub forwards it to B over their connection. B opens a new TCP connection to A and sends the push handshake on it. A then uses the connection, for example to request a file.
+  participant A as Node A (wants the file)
+  participant H as Hub of B
+  participant B as Node B (firewalled)
+  Note over A,B: The push travels through a hub of B
+  A->>H: /PUSH with the address of A, TO names B
+  H->>B: The same /PUSH, over their connection
+  Note over A,B: A new TCP connection, which B opens
+  B-->>A: Opens a TCP connection to the address of A
+  B->>A: Push handshake: PUSH guid: and the GUID of B
+  Note over A,B: A uses the connection, for example for a file
+  A->>B: HTTP request
+  B->>A: HTTP answer
+```
+
+**Diagram.** Historical description: steps 2 to 5, as the wiki gives them ([H1](#what-the-wiki-says), [H2](#what-the-wiki-says), [H3](#what-the-wiki-says), [H4](#what-the-wiki-says)). Each step follows from the one before it. The dashed arrow opens the TCP connection: B opens it, and A then sends the request on it. The handshake does not say what the connection is for, so the last two arrows are one possible use. [Downloading a file](download.md#the-request) describes them.
+
 A hub can also send `/PUSH` to one of its own leaves. The packet then needs no `TO`. The payload still gives the address to connect to (H1, H2).
 
 ## The packet: /PUSH
