@@ -995,6 +995,7 @@ def download():
     queue = dict(key.split("=") for key in busy["X-Queue"].split(","))
     check(list(queue) == re.findall(r"^\| `(\w+)` \|", section(page, "Waiting in a queue"), re.M), "keys of X-Queue in the download example")
     check(f"After {queue['pollMin']} seconds, and before {queue['pollMax']} have passed" in example, "wait of the download example")
+    check((queue["pollMin"], queue["pollMax"]) == ("60", "120") and "With `pollMin=60` and `pollMax=120`, Shareaza sends it after 112 seconds" in section(page, "Waiting in a queue"), "time of Shareaza's next request in a queue")
     cited = {"DOWNLOAD": "1662", "PARTIALFILE": "2868", "URN": "2864", "XQUEUE": "1666", "TIGERTREE": "2862", "SOURCEEXCHANGE": "1678"}
     keys = "DOWNLOAD DOWNLOAD PARTIALFILE URN DOWNLOAD DOWNLOAD DOWNLOAD XQUEUE XQUEUE PARTIALFILE PARTIALFILE TIGERTREE PARTIALFILE SOURCEEXCHANGE PARTIALFILE".split()
     check(wiki_claims(page) == [(f"H{number}", key, cited[key]) for number, key in enumerate(keys, 1)], "claims about the wiki on the page about a download")

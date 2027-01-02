@@ -4,7 +4,7 @@ A query hit says which node has a file and how the file is identified. The file 
 
 On this page, the downloader is the node that wants the file, and the uploader is the node that has it.
 
-**Status.** Working description. The examples are synthetic. The source claims come from reading five clients on 30 December 2026, and W10 to W16 from reading four of them again on 1 January 2027, each at a pinned commit. No run is recorded.
+**Status.** Working description. The examples are synthetic. The source claims come from reading five clients on 30 December 2026, W10 to W16 from reading four of them again on 1 January 2027, and W17 to W20 from reading two of them on 2 January 2027, each at a pinned commit. No run is recorded.
 
 ## The steps
 
@@ -69,17 +69,25 @@ An uploader that has no free place for a transfer answers 503. When the download
 | `pollMin` | The number of seconds to wait at least before the next request |
 | `pollMax` | The number of seconds after which the place is lost |
 
+The four inspected uploaders write `X-Queue` in slightly different forms (W2, W4, W6, W8). A comma separates the keys, sometimes followed by a space. Shareaza and Sharelin add an `id`. A reader should ignore the keys that it does not know.
+
 The place belongs to the connection. To keep it, the downloader does three things (H9):
 
 - It leaves the connection open.
 - It sends the request again after `pollMin` and before `pollMax`.
 - It asks for the same file. It can ask for another range of it.
 
+Any time between the two will do, but leave some seconds before `pollMax`, so that the request arrives in time. With `pollMin=60` and `pollMax=120`, Shareaza sends it after 112 seconds (W17).
+
 When its turn comes, the next request gets a normal answer, 200 or 206.
 
-A 503 without `X-Queue` gives no place. Wait at least one minute before you ask the same uploader again (H7).
+A 503 without `X-Queue` gives no place. Wait at least one minute before you ask the same uploader again (H7). The uploader can ask for a longer wait in the header `Retry-After`:
 
-The four inspected uploaders write the header in slightly different forms (W2, W4, W6, W8). A comma separates the keys, sometimes followed by a space. Shareaza and Sharelin add an `id`. A reader should ignore the keys that it does not know.
+```text
+Retry-After: 300
+```
+
+The number is in seconds. [HTTP](https://www.rfc-editor.org/rfc/rfc9110.html#section-10.2.3) also allows a date there, but Shareaza and gtk-gnutella write seconds (W19, W20). As an uploader, write seconds too. As a downloader without a place, wait for the time that the header gives, and for at least one minute. With a place, follow `pollMin` and `pollMax`: an answer that gives a place can have `Retry-After` too (W20).
 
 ## A file that the uploader has only in part
 
@@ -189,7 +197,7 @@ The first 500 bytes of the file follow the empty line. The downloader then asks 
 
 ## What five clients write
 
-Each row says what the cited code writes at the cited commit. It does not say that a release sent it. A row is not the whole request or answer.
+Each row says what the cited code writes or does at the cited commit. It does not say that a release sent it. A row is not the whole request or answer.
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
@@ -209,6 +217,10 @@ Each row says what the cited code writes at the cited commit. It does not say th
 | W14 | As a downloader, gtk-gnutella usually divides the missing bytes by the number of sources that are sending or have it in a queue, and chooses a part of that size, but by default of at least 512 KiB and at most 1 MiB. The part is smaller when fewer bytes are free there, and the range can start a little before it. When no part is free, it can ask for the second half of a part that a slower source is sending. As an uploader of a partial file, it writes `X-Available-Ranges: bytes`, a space and the ranges, with a comma and a space between two of them. It does so when it keeps the connection open, in an answer with bytes and in an answer 416, which it gives when it cannot send the start of the range. When the ranges do not all fit, it writes some of them, and the number of bytes that it has in `X-Available: bytes`. In a busy answer it writes `X-Available` alone. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/fileinfo.h`, `fi_alive_count`; `src/core/fileinfo.c`, `fi_chunksize`, `file_info_find_hole`, `file_info_find_available_hole`, `fi_find_aggressive_candidate`, `file_info_available_ranges`, `file_info_available`; `src/core/downloads.c`, `download_pick_chunk`, `download_pick_available`, `download_send_request`; `src/core/uploads.c`, `upload_http_content_urn_add`, `upload_request_for_shared_file`, `upload_send_error`; `src/core/http.c`, `http_send_status`; defaults in `src/if/gnet_props.ag`, `dl_minchunksize`, `dl_pipeline_maxchunksize`. Writing. |
 | W15 | As a downloader, GnucDNA divides a file into parts of 512 KiB and asks each source for the rest of one part. When no part that the source has is free, it can close the connection to the slowest source, if the new one is faster, and ask the new one for the rest of that part. As an uploader of a partial file, it writes `X-Available-Ranges: bytes`, a space and the ranges, with a comma alone between two of them. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `GnuDownload.cpp`, `CGnuDownload::GetStartPos`, `CGnuDownload::SendRequest`; `GnuDownloadShell.h`, `DOWNLOAD_CHUNK_SIZE`; `GnuDownloadShell.cpp`, `CGnuDownloadShell::CreatePartList`, `CGnuDownloadShell::AvailableRangesCommaSeparated`; `GnuUpload.cpp`, `CGnuUpload::Send_HttpOK`, `CGnuUpload::Send_HttpBusy`. Writing. |
 | W16 | As a downloader, Sharelin asks each source for at most 128 KiB at a time. It leaves out the bytes that it is fetching from another source. | Source. SHARELIN, commit `7449688bc055cf05acc747563d6a0f5448d8b166`, `src/download/range_destribute.cpp`, `RangeDestribute::select_range`, `RangeDestribute::find_range`, `RangeDestribute::find_random_range`, `RangeDestribute::rebuild_cache`; `src/download/fetcher.cpp`, `Fetcher::assign_task`; `src/download/downloader.cpp`, `Downloader::fetch`. Writing. |
+| W17 | As a downloader with a place in a queue, Shareaza sends the request again on the same connection. With its default settings, and with `pollMin=60` and `pollMax=120` in each answer, it does so 112 seconds after it has read the answer, 8 seconds before `pollMax`. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/DownloadTransferHTTP.cpp`, `CDownloadTransferHTTP::OnHeaderLine` for `X-Queue`, `CDownloadTransferHTTP::OnHeadersComplete`, `CDownloadTransferHTTP::ReadFlush`, `CDownloadTransferHTTP::OnRun`; `shareaza/Settings.cpp`, `CSettings::Load`. Reading. |
+| W18 | After an answer that says busy and gives no place, Shareaza as a downloader usually waits ten minutes or longer by default before it tries the source again. It can use the time in `Retry-After` instead. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/DownloadTransferHTTP.cpp`, `CDownloadTransferHTTP::OnHeaderLine` for `Retry-After`, `CDownloadTransferHTTP::OnRun`, `CDownloadTransferHTTP::OnDropped`; `shareaza/Settings.cpp`, `CSettings::Load`. Reading. |
+| W19 | As an uploader, Shareaza writes `Retry-After` in seconds: 30 with the page that says that it is busy, 60 when it cannot give the requested range of a file that has just been downloaded and is being moved, and 3600 in an answer that it gives while it is not connected or while the network of the request is off. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/UploadTransferHTTP.cpp`, `CUploadTransferHTTP::SendResponse`, `CUploadTransferHTTP::RequestPartialFile`, `CUploadTransferHTTP::SendDefaultHeaders`, `CUploadTransferHTTP::IsNetworkDisabled`. Writing. |
+| W20 | As an uploader, gtk-gnutella writes `Retry-After` in seconds in its answer to a request that it has queued. When the answer also has `X-Queue` with `pollMin`, the two numbers are the same. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/parq.c`, `parq_upload_add_headers`, `parq_upload_add_retry_after_header`, `parq_upload_add_old_queue_header`. Writing. |
 
 ## What the wiki says
 
