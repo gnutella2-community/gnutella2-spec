@@ -20,6 +20,26 @@ Every port is 6346. The addresses are reserved for documentation, and the GUIDs 
 2. The nodes have sent each other `/LNI`. The answering node sends [neighbour-information#V1](neighbour-information.md#examples).
 3. The answering node has sent the hub its query hash table, in the packets [query-hash-tables#V1 to V2](query-hash-tables.md#examples). The bit for the word `example` is full in it. Without this table, three inspected clients do not send the leaf the search of another node ([query-hash-tables#R1 to R3](query-hash-tables.md#how-the-inspected-clients-use-a-table)).
 
+## The exchange
+
+```mermaid
+%% id: exchange
+sequenceDiagram
+  accTitle: The five packets of a first search
+  accDescr: The searcher sends a query to the hub. The hub acknowledges it, and sends the query to the answering node. The answering node sends its result to the hub, and the hub passes it on to the searcher.
+  participant S as Searcher (leaf)
+  participant H as Hub
+  participant A as Answering node (leaf)
+  Note over S,A: Both TCP connections are open, and the hub has the table of the answering node
+  S->>H: V1: /Q2, the query
+  H->>S: V2: /QA, the acknowledgement
+  H->>A: V3: /Q2, the same query
+  A->>H: V4: /QH2, the result
+  H->>S: V5: /QH2, the same result, one hop more
+```
+
+**Diagram.** Worked example, synthetic: no client sent these packets. V1 to V5 are the packets of [the table below](#the-packets), and [the steps](#what-each-node-does) give the claims behind them. The order belongs to this example. An acknowledgement goes out as soon as the hub can send it ([search#H1](search.md#what-the-wiki-says)), but no rule on this page puts V2 before V3.
+
 ## The packets
 
 | ID | Step | Packet | Bytes |
