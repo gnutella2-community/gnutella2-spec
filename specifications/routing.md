@@ -1,8 +1,8 @@
 # Routes to a node or a search
 
-Some packets do not go straight to the node that they are for. A query hit can travel back to the searcher through a hub, and a request to connect back can reach a firewalled node through a hub too. The hub finds the way by a GUID. This page covers the table that a node keeps for this, how a query hit and an addressed packet use it, and how long an entry lasts. The rules come from the wiki (H1 to H5). Three inspected clients show what an entry can hold (R1 to R3).
+Some packets do not go straight to the node that they are for. A query hit can travel back to the searcher through a hub, and a request to connect back can reach a firewalled node through a hub too. The hub finds the way by a GUID. This page covers the table that a node keeps for this, how a query hit and an addressed packet use it, and how long an entry lasts. The rules come from the wiki (H1 to H5). Four inspected clients show what an entry can hold (R1 to R4).
 
-**Status.** Working description. The example is synthetic. The source claims come from reading three clients on 30 December 2026, each at a pinned commit. No run is recorded.
+**Status.** Working description. The example is synthetic. The source claims come from reading three clients on 30 December 2026 and a fourth on 2 January 2027, each at a pinned commit. No run is recorded.
 
 ## The route cache
 
@@ -63,15 +63,16 @@ The answering node finds its own GUID in `TO`. It then opens a connection to the
 
 The wiki gives no number. It asks a node to keep a route for a suitable time, and to take into account when the route is used. The GUIDs of the connected neighbours are a special case: these entries need never expire (H3).
 
-Two inspected clients set a limit: 3 minutes (R1) and 10 (R2). Quazaa starts the time again when it looks up the route (R2).
+Two inspected clients set a limit: 3 minutes (R1) and 10 (R2). Quazaa starts the time again when it looks up the route (R2). Shareaza gives its caches a duration from a setting, 10 minutes by default (R4).
 
-## What three clients keep
+## What four clients keep
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
 | R1 | A route in GnucDNA has an address, a GUID and a time at which it expires. The header sets a lifetime of 180 seconds. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Control.h`, `G2_Route`, `ROUTE_EXPIRE`. Reading. |
 | R2 | A route in Quazaa has a GUID, a connection, an address and a time at which it expires. By default, the time is 600 seconds after the route was added, and 600 seconds after each lookup that finds it. | Source. QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/NetworkCore/routetable.h`, `G2RouteItem`, `RouteExpire`; `Quazaa/NetworkCore/routetable.cpp`, `CRouteTable::add`, `CRouteTable::find`. Reading. |
 | R3 | An entry in the GUID cache of g2cd has an address, a GUID, a time and a kind. The kinds include a neighbouring hub, a leaf, a hub named in a `/KHL` and a query. | Source. G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041`, `G2GUIDCache.h`, `struct guid_entry`, `enum guid_type`. Reading. |
+| R4 | An entry in the route cache of Shareaza has a GUID, a neighbour or an address, and the time when it was added. Shareaza has one cache for nodes and one for searches. It gives each cache a duration from a setting, which is 10 minutes by default. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/RouteCache.h`, `CRouteCacheItem`; `shareaza/RouteCache.cpp`, `CRouteCache::SetDuration`; `shareaza/Network.h`, `CNetwork::NodeRoute`, `CNetwork::QueryRoute`; `shareaza/Network.cpp`, `CNetwork::OnRun`; `shareaza/Settings.cpp`, `CSettings::Load`. Reading. |
 
 Each row says what the cited code does at the cited commit. It does not say what a release did on the network.
 

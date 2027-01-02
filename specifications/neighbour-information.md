@@ -72,7 +72,7 @@ Which form of `NA` to write on a connection that is open anyway is an [open ques
 - **Reading a `CH`.** The time is the last four bytes of the payload, and the address is what comes before them. An address can have another length than the six bytes of the IPv4 form (H6): [names inside a /KHL](../identifiers/khl.md) gives the longer form that Quazaa writes.
 - **Times.** `TS` is optional but recommended. With it, the receiver corrects the times in `CH` when the two clocks differ (H6). [Asking a hub for other hubs](hub-list-request.md#times) gives the steps.
 
-`NH` and `CH` can have children of their own, with the GUID, the software, the files and the leaves of the hub. [Names inside a /KHL](../identifiers/khl.md) lists them, with what two clients write.
+`NH` and `CH` can have children of their own, with the GUID, the software, the files and the leaves of the hub. [Names inside a /KHL](../identifiers/khl.md) lists them, with what three clients write.
 
 ## What a node does with the hubs
 
