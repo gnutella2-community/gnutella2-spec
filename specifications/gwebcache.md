@@ -86,7 +86,7 @@ The table gives the parameters of a request for hubs other than `get` and `net`,
 
 | ID | Other parameters | Kind and evidence |
 |---|---|---|
-| R1 | Shareaza: `hostfile=1`, `ping=1`, `pv=4`, `client=RAZC` with the version appended, and `getleaves=1`, `getnetworks=1`, `getclusters=0`, `getvendors=1`, `getuptime=1`. A request for caches has `urlfile=1` in place of `hostfile=1`. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/DiscoveryServices.cpp`, `CDiscoveryServices::RunWebCacheGet`. Sending, when the query is for G2. |
+| R1 | Shareaza: `hostfile=1`, `ping=1`, `pv=4`, `client=RAZC` with the version appended, and `getleaves=1`, `getnetworks=1`, `getclusters=0`, `getvendors=1`, `getuptime=1`. A request for caches has `urlfile=1` in place of `hostfile=1`. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/DiscoveryServices.cpp`, `CDiscoveryServices::RunWebCacheGet`. Sending, when the query is for G2. |
 | R2 | Envy: as R1, for both kinds of request, with `client=ENVY` in place of `client=RAZC`. | Source. ENVY, commit `7737356f8054643e56894302a60483b476532aa1`, `Envy/DiscoveryServices.cpp`, `CDiscoveryServices::RunWebCacheGet`. Sending, when the query is for G2. |
 | R3 | gtk-gnutella: `client=GTKG` with the version appended. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/g2/gwc.c`, `gwc_get_hosts` and `CLIENT_INFO`. Sending. |
 | R4 | g2cd: `hostfile=1`, `client=G2CD`, `version`, `ping=1`. | Source. G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041`, `G2KHL.c`, `HTTP_GET_PARAM` in a build with libcurl and `HTTP_REQ_MID` in a build without it. Sending. |

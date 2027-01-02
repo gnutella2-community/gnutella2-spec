@@ -37,8 +37,8 @@ Two names in the source code of Shareaza are for packets of Gnutella, the older 
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| W1 | Shareaza names `/QH1` the wrapped query hit. A packet that wraps a Gnutella packet has no children. Its payload is the header of the Gnutella packet, 23 bytes, and then its body. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Packet.h`, `G2_PACKET_HIT_WRAP`; `shareaza/G2Packet.cpp`, `CG2Packet::New` for a Gnutella packet; `shareaza/G1Packet.h`, `GNUTELLAPACKET`. Writing. |
-| R1 | Shareaza ignores a `/Q1` from a neighbour, and marks the name as obsolete. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::OnPacket`; `shareaza/G2Packet.h`, `G2_PACKET_QUERY_WRAP`. Reading. |
+| W1 | Shareaza names `/QH1` the wrapped query hit. A packet that wraps a Gnutella packet has no children. Its payload is the header of the Gnutella packet, 23 bytes, and then its body. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Packet.h`, `G2_PACKET_HIT_WRAP`; `shareaza/G2Packet.cpp`, `CG2Packet::New` for a Gnutella packet; `shareaza/G1Packet.h`, `GNUTELLAPACKET`. Writing. |
+| R1 | Shareaza ignores a `/Q1` from a neighbour, and marks the name as obsolete. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::OnPacket`; `shareaza/G2Packet.h`, `G2_PACKET_QUERY_WRAP`. Reading. |
 
 ## Children with pages of their own
 

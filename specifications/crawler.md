@@ -59,11 +59,11 @@ The [fixtures](../tests/crawler.json) hold the same bytes with their names and p
 
 | ID | Claim | Kind and evidence |
 |---|---|---|
-| W1 | As a crawler, Shareaza sends `/CRAWLR` over UDP with the children `RLEAF`, `RNAME` and `RGPS`, all without a payload. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/CrawlSession.cpp`, `CCrawlSession::SendCrawl`. Writing. |
+| W1 | As a crawler, Shareaza sends `/CRAWLR` over UDP with the children `RLEAF`, `RNAME` and `RGPS`, all without a payload. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/CrawlSession.cpp`, `CCrawlSession::SendCrawl`. Writing. |
 | W2 | Quazaa writes `/CRAWLA` with `SELF`, `NH` and `NL`. Together, these children hold `NA`, `HS` with the number of leaves in 16 bits, `HUB` or `LEAF`, `NAME`, `V` and `CV`. | Source. QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/NetworkCore/datagrams.cpp`, `CDatagrams::onCRAWLR`. Writing. |
 | W3 | g2cd writes `/CRAWLA` with `SELF`, `NH` and `NL`. Together, these children hold `NA`, `HS`, `HUB` or `LEAF`, `GPS`, `NAME`, `V` and `CV`. `HS` has 16 bits: the number of connections of g2cd in `SELF`, and the number of leaves in `NH`. `GPS` is the number of 32 bits described above. | Source. G2CD, commit `12ff3d2cdb607d07d9f776087d9ed7ac7bc2b041`, `G2Packet.c`, `handle_CRAWLR`, `CRAWLR_callback`; `G2MainServer.c`, `handle_config`. Writing. |
 | W4 | GnucDNA writes `/CRAWLA` with `SELF`, `NH` and `NL`. Together, these children hold, among others, `NA`, `HS` with the number of leaves and then the maximum in 16 bits each, `GPS` with the latitude and then the longitude in 16 bits each, and `CV`. In `SELF` it writes `G2HUB` or `G2LEAF`, where the wiki has `HUB` and `LEAF`. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Protocol.cpp`, `CG2Protocol::Encode_CRAWLA`, `CG2Protocol::Encode_G2CrawlInfo`. Writing. |
-| S1 | Shareaza packs the location of its profile in a number of 32 bits with the scale above. | Source. SHAREAZA, commit `99e7964a6a800ae0c5df6372a7e4d62fc85dd1e7`, `shareaza/GProfile.cpp`, `CGProfile::GetPackedGPS`. |
+| S1 | Shareaza packs the location of its profile in a number of 32 bits with the scale above. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/GProfile.cpp`, `CGProfile::GetPackedGPS`. |
 
 Each row says what the cited code writes at that commit. It does not say that a release sent such a packet or that the network carries it.
 
