@@ -37,7 +37,8 @@ Run the three commands of the section [Checks](README.md#checks) in the README b
 
 - A change to a fixture, to a registry, to the client table of `sources.md` or to a page under `archive/`, `identifiers/` or `specifications/` must keep `tools/check.py` passing. Before you rely on a rule of the script, change the page so that it breaks the rule, see the script fail, and undo the change.
 - A count on a page must be true at the commit that lands it. `sources.md` gives the command that reproduces the export counts, and `archive/wiki.md` the one for its table.
-- The scripts use the Python standard library only. Keep them that way.
+- The Python scripts use the standard library only. Keep them that way. The diagrams need the Node.js packages of `tools/diagrams`, which its lock file pins.
+- A diagram shows what the page already says, and adds no claim. `CONTRIBUTING.md` says how to write one.
 - GitHub Actions are pinned by commit hash, with the version in a comment.
 - A new page gets a line in `_data/navigation.yml`, the menu of the site.
 - The site is a Jekyll view of the same Markdown files. Do not add front matter or generator-specific markup to a page. `_config.yml` names `CONTRIBUTING.md`, which the site generator would otherwise leave out.

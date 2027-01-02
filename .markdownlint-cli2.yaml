@@ -10,7 +10,10 @@ ignores:
   - "_site"
   - "_claims"
   - "_claims_site"
-  - "node_modules"
+  - "_diagrams"
+  - "_diagrams_site"
+  - "_jekyll"
+  - "**/node_modules"
   - ".worktrees"
   # A one-line import, not a page.
   - "CLAUDE.md"

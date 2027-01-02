@@ -25,6 +25,49 @@ A page about the protocol opens with what a reader needs to write or read the pa
 
 A summary at the top of a page names the claims that it rests on, and says no more than they do.
 
+## Draw a diagram
+
+A diagram shows an exchange or a relation that the page already describes. It adds no claim, and the text stays complete without it. Its only source is a block of [Mermaid](https://mermaid.js.org/) in the Markdown page: GitHub draws it there, and the build of the site turns it into an image.
+
+1. **Choose the type.** Use `sequenceDiagram` for an exchange, `flowchart TD` or `flowchart LR` for decisions and relations, and `stateDiagram-v2` only for states and transitions that the page documents. Two to five participants are enough: divide a larger exchange.
+2. **Check each step against its claim:** who sends, to whom, over which transport, in which order, and whether it is optional. Leave out a step that the page does not support.
+3. **Place it** beside the text that it shows, after the words that it needs.
+4. **Write the block** as in the example. The first line names the diagram, with a name that the page uses once, and the second gives the type. `accTitle` and `accDescr` give the text alternative, so the description has to say what the picture shows. Break a long label with `<br>`. Do not add colours, configuration, links, images, regions of a state or other HTML. A label cannot hold `#` or `;`, because Mermaid ends it there. In an exchange, a solid arrow is something that one participant sends to another, and a dashed one opens a TCP connection.
+5. **Write the caption** as the next paragraph. It starts with `**Diagram.**` and the type of its content: *Worked example, synthetic*, *Historical description*, *Source reading*, *Observed exchange* or *Inferred*. It says what the diagram covers, and whether the order is required. It links to the claims that support the steps: these have the [kinds of evidence](evidence.md). Only a recorded run is an observed exchange.
+
+````markdown
+```mermaid
+%% id: question
+sequenceDiagram
+  accTitle: A question and its answer
+  accDescr: Node A opens a TCP connection to node B and asks a question. Node B can answer it.
+  participant A as Node A
+  participant B as Node B
+  A-->>B: Opens a TCP connection
+  A->>B: The question
+  opt B knows the answer
+    B->>A: The answer
+  end
+```
+
+**Diagram.** Worked example, synthetic. The answer is optional ([H1](#what-the-wiki-says)).
+````
+
+When you change a claim, read the diagrams that cite it, and change them in the same pull request. No check compares a diagram with the text.
+
+To see the diagrams as the site shows them, build it. This needs Docker, Node.js 24 and the font Arial or Liberation Sans:
+
+```sh
+(cd tools/diagrams && npm ci --ignore-scripts && npx --no-install puppeteer browsers install chrome-headless-shell)
+rm -rf _jekyll _site
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e PAGES_REPO_NWO=gnutella2-community/gnutella2-spec -v "$PWD:/site" -w /site --entrypoint github-pages ghcr.io/actions/jekyll-build-pages:v1.0.13 build --destination _jekyll
+node tools/diagrams/render.mjs _jekyll _site
+python3 -I tools/check_site.py _site
+mkdir -p _preview && ln -sfn ../_site _preview/gnutella2-spec && python3 -m http.server --directory _preview
+```
+
+The site is then at <http://localhost:8000/gnutella2-spec/>. `render.mjs` stops with the name of the page and of the diagram when it cannot draw one. On a recent Ubuntu, the browser can need the AppArmor profile that `.github/workflows/ci.yml` sets up. Look at a changed diagram on a narrow window too: a wide one scrolls sideways.
+
 ## Register identifiers
 
 A registry is a Markdown page whose tables have fixed columns, which `tools/check.py` reads. A row records a listing in a historical source, a definition in a client's source, or a proposal. Support claims do not belong in a registry. A proposed name is a reservation for coordination and gives no exclusive right on the network.

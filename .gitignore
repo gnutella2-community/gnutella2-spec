@@ -5,5 +5,12 @@
 # The test pages of tools/test_claims.py and their build.
 /_claims/
 /_claims_site/
+# The test pages of tools/test_diagrams.py and their build.
+/_diagrams/
+/_diagrams_site/
+# The renderer of the diagrams, and the site before it has them.
+node_modules/
+/_jekyll/
+/_preview/
 # Python caches.
 __pycache__/

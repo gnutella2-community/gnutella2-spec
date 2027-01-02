@@ -173,16 +173,16 @@ SOURCES = [
 ]
 
 
-def write(folder):
+def write(folder, pages=PAGES):
     folder.mkdir(parents=True)
     for name in ("_layouts", "_includes"):
         shutil.copytree(BASE / name, folder / name)
     shutil.copy(BASE / "_config.yml", folder)
     (folder / "_data").mkdir()
-    menu = "- title: Test\n  pages:\n" + "".join(f"    - {name}\n" for name in PAGES)
+    menu = "- title: Test\n  pages:\n" + "".join(f"    - {name}\n" for name in pages)
     (folder / "_data" / "navigation.yml").write_text(menu, encoding="utf-8")
-    for name, text in PAGES.items():
-        (folder / name).parent.mkdir(exist_ok=True)
+    for name, text in pages.items():
+        (folder / name).parent.mkdir(parents=True, exist_ok=True)
         (folder / name).write_text(text, encoding="utf-8")
 
 
