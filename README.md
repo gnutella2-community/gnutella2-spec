@@ -64,7 +64,7 @@ Compression is optional in each direction of a connection. To read the bytes of 
 ### Names and codes
 
 - [Root packets and names](identifiers/packets.md): an index from the name of a packet or a child to its page, and the root packets that the wiki lists.
-- [Names inside a /KHL](identifiers/khl.md): the children of `/KHL` that the wiki lists, with their payloads, what one function of GnucDNA and one of Quazaa write there, and three examples.
+- [Names inside a /KHL](identifiers/khl.md): the children of `/KHL` that the wiki lists, with their payloads, what one function each of GnucDNA, Quazaa and Shareaza writes there, and three examples.
 - [The uptime of a node](identifiers/node-uptime.md): the payload of `/LNI/UP`, and what the cited writers put there and in `/QH2/UP`.
 - [The TLS child](identifiers/tls.md): an empty child of `/LNI`, `/PUSH` and `/QH2` that, in the wiki, says that a node supports TLS connections, and when gtk-gnutella writes it.
 - [Vendor codes](identifiers/vendors.md): the four-byte codes that nine clients define as their own.

@@ -177,17 +177,17 @@ PING_EXAMPLES = (["/PI/UDP"], ["/PI/UDP", "/PI/RELAY"])
 # The names on the page about /KHL: the wiki heading, the claim about the wiki and
 # the clients that the table of writers cites.
 KHL_NAMES = {
-    "/KHL/CH": ("Cached Hub", "H3", ["GNUCDNA", "QUAZAA"]),
+    "/KHL/CH": ("Cached Hub", "H3", ["GNUCDNA", "QUAZAA", "SHAREAZA"]),
     "/KHL/CH/GU": ("GUID", "H4", ["GNUCDNA"]),
     "/KHL/CH/HS": ("Hub Status", "H4", ["GNUCDNA"]),
     "/KHL/CH/LS": ("Library Statistics", "H4", ["GNUCDNA"]),
-    "/KHL/CH/V": ("Vendor Code", "H4", ["GNUCDNA"]),
-    "/KHL/NH": ("Neighbouring Hub", "H3", ["GNUCDNA", "QUAZAA"]),
+    "/KHL/CH/V": ("Vendor Code", "H4", ["GNUCDNA", "SHAREAZA"]),
+    "/KHL/NH": ("Neighbouring Hub", "H3", ["GNUCDNA", "QUAZAA", "SHAREAZA"]),
     "/KHL/NH/GU": ("GUID", "H4", ["GNUCDNA"]),
-    "/KHL/NH/HS": ("Hub Status", "H4", ["GNUCDNA"]),
+    "/KHL/NH/HS": ("Hub Status", "H4", ["GNUCDNA", "SHAREAZA"]),
     "/KHL/NH/LS": ("Library Statistics", "H4", ["GNUCDNA"]),
-    "/KHL/NH/V": ("Vendor Code", "H4", ["GNUCDNA"]),
-    "/KHL/TS": ("Timestamp", "H2", ["GNUCDNA", "QUAZAA"]),
+    "/KHL/NH/V": ("Vendor Code", "H4", ["GNUCDNA", "SHAREAZA"]),
+    "/KHL/TS": ("Timestamp", "H2", ["GNUCDNA", "QUAZAA", "SHAREAZA"]),
 }
 # The address 192.0.2.1 with port 6346.
 EXAMPLE_HOST = bytes([192, 0, 2, 1]) + (6346).to_bytes(2, "little")
@@ -1401,8 +1401,9 @@ def compare_ping_pong(found):
 
 
 def khl():
-    page, writers = writer_table("khl", "What the inspected writers put in them", "Encoder", KHL_NAMES)
-    check(writers == [(path, key) for path, (_, _, keys) in KHL_NAMES.items() for key in keys], "khl writers")
+    page, writers = writer_table("khl", "What the inspected writers put in them", "Encoder", KHL_NAMES, first=14)
+    listed = [(path, key) for path, (_, _, keys) in KHL_NAMES.items() for key in keys]
+    check(writers == [pair for pair in listed if pair[1] != "SHAREAZA"] + [pair for pair in listed if pair[1] == "SHAREAZA"], "khl writers")
     # The first table points to the wiki's claim and to every row about a name.
     named = []
     for row in table_rows(section(page, "Names"), "| Path | Wiki heading | Payload | From |", "khl names"):
@@ -1587,7 +1588,7 @@ def vendors():
     return len({code for code, _ in rows})
 
 
-def writer_table(slug, heading, label, paths, folder="identifiers"):
+def writer_table(slug, heading, label, paths, folder="identifiers", first=None):
     # The rows of the table of writers in a section, as pairs of path and client.
     # citations() checks that each commit is the pinned one.
     page = (BASE / f"{folder}/{slug}.md").read_text(encoding="utf-8")
@@ -1603,7 +1604,9 @@ def writer_table(slug, heading, label, paths, folder="identifiers"):
         path, client, key = match.groups()
         check(key in clients and clients[key][0] == client, f"{slug} row W{index} names another client than its source")
         writers.append((path, key))
-    check(writers == sorted(set(writers)), f"{slug} rows out of order or repeated")
+    # Rows that came later follow the first ones, because an identifier keeps its meaning.
+    parts = [writers[:first], writers[first:]] if first else [writers]
+    check(len(set(writers)) == len(writers) and all(part == sorted(part) for part in parts), f"{slug} rows out of order or repeated")
     check(set(re.findall(r"\bW\d+\b", page)) == set(re.findall(r"^\| (W\d+) \|", page, re.M)), f"{slug} claim without a row")
     return page, writers
 

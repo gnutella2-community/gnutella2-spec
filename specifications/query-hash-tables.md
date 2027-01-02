@@ -2,9 +2,9 @@
 
 A hub does not send every [search](search.md) to every node. Each node gives its hubs a query hash table: a compact table of the words and hashes for which it may have a match. When a node has given its table, the hub sends it a search only if the table says that a match is possible. A node sends its table, and each change to it, in the packet `/QHT`.
 
-This page covers what goes in the table, the two forms of the packet, and what a hub does with the tables. [The word hash](word-hash.md) covers the function that turns a word into a place in the table. The formats come from the wiki (H1 to H11). Six inspected clients follow them in part (W1 to W10, R1 to R4).
+This page covers what goes in the table, the two forms of the packet, and what a hub does with the tables. [The word hash](word-hash.md) covers the function that turns a word into a place in the table. The formats come from the wiki (H1 to H11). Six inspected clients follow them in part (W1 to W12, R1 to R4).
 
-**Status.** Working description. The byte examples are synthetic. The source claims come from reading six clients on 29 and 30 December 2026, each at a pinned commit. No run is recorded.
+**Status.** Working description. The byte examples are synthetic. The source claims come from reading six clients on 29 and 30 December 2026, and W11 and W12 from reading one of them again on 2 January 2027, each at a pinned commit. No run is recorded.
 
 ## The table
 
@@ -42,7 +42,7 @@ The Base32 strings have no padding. The wiki gives examples of `urn:sha1:` and `
 
 ## Sending the table: /QHT
 
-`/QHT` travels over the TCP connection between the node and its hub (H6, H11). The inspected writers send it without children (W1 to W3). The first byte of its payload is a command: 0 for a reset, 1 for a patch (H7, H8).
+`/QHT` travels over the TCP connection between the node and its hub (H6, H11). The inspected writers send it without children (W1 to W3, W11). The first byte of its payload is a command: 0 for a reset, 1 for a patch (H7, H8).
 
 A node first sends a reset, which gives the size of the table. It then sends a patch, which fills it. When its files change, it can send a patch with the changes alone (H6, H7).
 
@@ -56,7 +56,7 @@ A reset establishes a new table with every bit empty (H7). Its payload has 6 byt
 | 4 | Size of the table in bits | 2^N |
 | 1 | Infinity | 1 |
 
-The wiki calls the size a number of entries. In Gnutella2 an entry has one bit. The size is an integer of 32 bits in the byte order of the packet ([data-types#H1](data-types.md#what-the-wiki-says)), and the inspected writers use little-endian (W1 to W3). GnucDNA copies the size as it is in memory, so this holds on x86 (W2). The *infinity* comes from the similar message of Gnutella, and is always 1 here (H7).
+The wiki calls the size a number of entries. In Gnutella2 an entry has one bit. The size is an integer of 32 bits in the byte order of the packet ([data-types#H1](data-types.md#what-the-wiki-says)), and the inspected writers use little-endian (W1 to W3, W11). GnucDNA copies the size as it is in memory, so this holds on x86 (W2). The *infinity* comes from the similar message of Gnutella, and is always 1 here (H7).
 
 ### The patch
 
@@ -67,18 +67,18 @@ The node can compress the patch with deflate, and can divide it over several pac
 | Size in bytes | Field | Value |
 |---|---|---|
 | 1 | Command | 1 |
-| 1 | Number of this part | The first part has number 1 in the inspected writers (W1 to W3) |
+| 1 | Number of this part | The first part has number 1 in the inspected writers (W1 to W3, W11) |
 | 1 | Number of parts | The total for this patch |
 | 1 | Compression | 0 for none, 1 for deflate |
 | 1 | Bits for each entry | 1 |
 
-The parts must be sent in order (H8). The wiki says not to compress the patch when the TCP connection itself is compressed (H6). The compressed data of the inspected writers is in the zlib format, which puts a header of two bytes before the deflate data and a checksum after it (W1 to W3).
+The parts must be sent in order (H8). The wiki says not to compress the patch when the TCP connection itself is compressed (H6). The compressed data of the inspected writers is in the zlib format, which puts a header of two bytes before the deflate data and a checksum after it (W1 to W3, W11).
 
 To read a patch, a node joins the data that follows the 5 bytes in each part, in order. If the compression is 1, it decompresses the joined data as one stream. The result is as long as the table, 2^N / 8 bytes, and is applied to it with XOR (H8).
 
 ## When to send
 
-A node must keep the hubs that it is connected to up to date (H6). It should send `/QHT` when its table changes (H11). For a hub, whose table changes often, the wiki finds a minimum of one minute between updates effective (H9).
+A node must keep the hubs that it is connected to up to date (H6). It should send `/QHT` when its table changes (H11). For a hub, whose table changes often, the wiki finds a minimum of one minute between updates effective (H9). Shareaza sends a new version only when the one that it sent before is more than a minute old (W12).
 
 The table should be large enough to stay mostly empty. Ideally, less than 1% of the bits of a leaf's table are full (H9). The example in the wiki and GnucDNA use N = 20 (H2, W2). Such a table takes 128 KB before compression.
 
@@ -139,6 +139,8 @@ The node sends V1, then V2. The patch of V2 has 131072 bytes, all 0 except for t
 | W8 | GnucDNA adds `urn:sha1:` followed by the SHA-1 string that it holds, and no other hash. | Source. GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `GnuShare.cpp`, `CGnuShare::LoadFiles`; `GnuFileHash.cpp`, `HashWorker`; `Conversions.cpp`, `HashIDtoTag`; `GnuWordHash.cpp`, `CGnuWordHash::InsertString`. Writing. |
 | W9 | Quazaa adds `urn:sha1:` with the hash in Base32, and no other hash. | Source. QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/ShareManager/sharemanager.cpp`, `CShareManager::buildHashTable`; `Quazaa/NetworkCore/Hashes/hash.cpp`, `CHash::toURN`, `CHash::toString`. Writing. |
 | W10 | The function of gtk-gnutella that adds a shared file to the table adds the words of its name and their aliases. It adds no hash. | Source. GTKG, commit `34547e9bc9f00f1bba140631a0ed67119b77cb93`, `src/core/qrp.c`, `qrp_add_file`. Writing. |
+| W11 | Shareaza writes the reset and the patch in the forms above, with the size in little-endian order, an infinity of 1, parts numbered from 1 and one bit for each entry. It compresses the patch in the zlib format. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/QueryHashTable.cpp`, `CQueryHashTable::PatchTo`. Writing. |
+| W12 | After its table has changed, Shareaza sends it to each neighbouring hub that takes one, but only when the version that it sent there before is more than a minute old. When the size of the table is the same as before, it sends a patch with the changes alone. | Source. SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/Neighbour.cpp`, `CNeighbour::OnRun`; `shareaza/QueryHashTable.cpp`, `CQueryHashTable::PatchTo`. Writing. |
 
 ## How the inspected clients use a table
 

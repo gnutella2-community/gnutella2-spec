@@ -1,6 +1,6 @@
 # Names inside a /KHL
 
-This page covers child packets of `/KHL` that the wiki page *KHL* lists. It gives the payload of each, and what two functions write there: `CG2Protocol::Encode_KHL` in GnucDNA and `CNeighboursG2::dispatchKHL` in Quazaa. [Keeping neighbours informed](../specifications/neighbour-information.md) says what the packet is for and when to send it. Other writers can add these names or others.
+This page covers child packets of `/KHL` that the wiki page *KHL* lists. It gives the payload of each, and what three functions write there: `CG2Protocol::Encode_KHL` in GnucDNA, `CNeighboursG2::dispatchKHL` in Quazaa and `CG2Neighbour::CreateKHLPacket` in Shareaza. [Keeping neighbours informed](../specifications/neighbour-information.md) says what the packet is for and when to send it. Other writers can add these names or others.
 
 ## Names
 
@@ -8,17 +8,17 @@ The second column gives the heading of the child's section in the wiki.
 
 | Path | Wiki heading | Payload | From |
 |---|---|---|---|
-| /KHL/CH | Cached Hub | A node address, then the time when the hub was last seen, in four bytes | H3, W1, W2 |
+| /KHL/CH | Cached Hub | A node address, then the time when the hub was last seen, in four bytes | H3, W1, W2, W15 |
 | /KHL/CH/GU | GUID | 16 bytes | H4, W3 |
 | /KHL/CH/HS | Hub Status | Two 16-bit integers: the leaf count, then its maximum | H4, W4 |
 | /KHL/CH/LS | Library Statistics | Two 32-bit integers: the number of files, then their size in KB, in the libraries of the hub and its connected leaves | H4, W5 |
-| /KHL/CH/V | Vendor Code | Four bytes: a [vendor code](vendors.md) | H4, W6 |
-| /KHL/NH | Neighbouring Hub | A node address | H3, W7, W8 |
+| /KHL/CH/V | Vendor Code | Four bytes: a [vendor code](vendors.md) | H4, W6, W16 |
+| /KHL/NH | Neighbouring Hub | A node address | H3, W7, W8, W17 |
 | /KHL/NH/GU | GUID | 16 bytes | H4, W9 |
-| /KHL/NH/HS | Hub Status | Two 16-bit integers: the leaf count, then its maximum | H4, W10 |
+| /KHL/NH/HS | Hub Status | Two 16-bit integers: the leaf count, then its maximum | H4, W10, W18 |
 | /KHL/NH/LS | Library Statistics | Two 32-bit integers: the number of files, then their size in KB, in the libraries of the hub and its connected leaves | H4, W11 |
-| /KHL/NH/V | Vendor Code | Four bytes: a [vendor code](vendors.md) | H4, W12 |
-| /KHL/TS | Timestamp | A UNIX time of four bytes | H2, W13, W14 |
+| /KHL/NH/V | Vendor Code | Four bytes: a [vendor code](vendors.md) | H4, W12, W19 |
+| /KHL/TS | Timestamp | A UNIX time of four bytes | H2, W13, W14, W20 |
 
 ## What the inspected writers put in them
 
@@ -38,9 +38,16 @@ The second column gives the heading of the child's section in the wiki.
 | W12 | /KHL/NH/V | GnucDNA | Four bytes: the field `Vendor` | GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Protocol.cpp`, `CG2Protocol::Encode_KHL`. Encoder: `G2Protocol.cpp`, `CG2Protocol::WritePacket` |
 | W13 | /KHL/TS | GnucDNA | Four bytes: the 32-bit field `RefTime`, copied as it is in memory | GNUCDNA, commit `75633f57984e8dd43740a1e3f0438f084db383b7`, `G2Protocol.cpp`, `CG2Protocol::Encode_KHL`. Encoder: `G2Protocol.cpp`, `CG2Protocol::WritePacket` |
 | W14 | /KHL/TS | Quazaa | Four bytes: the time that `common::getTNowUTC` returns, little-endian | QUAZAA, commit `850a70bdb58a7c1bab5182249cc77bb3739f5815`, `Quazaa/NetworkCore/neighboursg2.cpp`, `CNeighboursG2::dispatchKHL`. Encoder: `Quazaa/NetworkCore/g2packet.h`, `G2Packet::writeIntLE` |
+| W15 | /KHL/CH | Shareaza | Ten bytes for an IPv4 address: the address in network byte order, a little-endian port, then the time when the hub was last seen, little-endian | SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateKHLPacket`. Encoder: `shareaza/Packet.h`, `CPacket::WriteLongLE` and `CPacket::WriteShortBE` and `CPacket::WriteLongBE` |
+| W16 | /KHL/CH/V | Shareaza | Four bytes: the vendor code of the hub, when Shareaza knows it | SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateKHLPacket`. Encoder: `shareaza/G2Packet.cpp`, `CG2Packet::WriteString` |
+| W17 | /KHL/NH | Shareaza | Six bytes for an IPv4 address: the address in network byte order, then a little-endian port | SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateKHLPacket`. Encoder: `shareaza/Packet.h`, `CPacket::WriteLongLE` and `CPacket::WriteShortBE` |
+| W18 | /KHL/NH/HS | Shareaza | Four bytes: the leaf count, then its maximum, both little-endian | SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateKHLPacket`. Encoder: `shareaza/Packet.h`, `CPacket::WriteShortBE` |
+| W19 | /KHL/NH/V | Shareaza | Four bytes: the vendor code of the hub, when Shareaza knows it | SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateKHLPacket`. Encoder: `shareaza/G2Packet.cpp`, `CG2Packet::WriteString` |
+| W20 | /KHL/TS | Shareaza | Four bytes: the time that `time` returns, little-endian | SHAREAZA, commit `ecb1873ab6ee6b955890bca005778afe5f3e7cb6`, `shareaza/G2Neighbour.cpp`, `CG2Neighbour::CreateKHLPacket`. Encoder: `shareaza/Packet.h`, `CPacket::WriteLongBE` |
 
 - **Conditions in GnucDNA.** The writer receives the structure `G2_KHL`, whose two lists hold entries of the type `G2NodeInfo`. `G2Packets.h` declares both types. The writer adds `TS` when `RefTime` is not zero, one `NH` for each entry of `Neighbours` and one `CH` for each entry of `Cached`. Under each `NH` and each `CH` it writes `GU`, `V`, `LS` and `HS` without a further test.
 - **Conditions in Quazaa.** The writer returns at once when `m_nHubsConnectedG2` and `m_nLeavesConnectedG2` are both zero. Otherwise it writes `TS`. It writes one `NH` for each neighbour with the protocol `dpG2`, the state `nsConnected` and the type `G2_HUB`. It writes one `CH` for each host of `hostCache` whose `m_nFailures` is zero and whose `m_tTimestamp` has an age below the setting `Gnutella2.HostCurrent`, up to the number in the setting `Gnutella2.KHLHubCount`.
+- **Conditions in Shareaza.** The writer always writes `TS`. It writes an `NH` for neighbouring hubs, but not for the neighbour that it writes to. It writes up to 50 `CH` by default, the number in the setting `Gnutella2.KHLHubCount` (`shareaza/Settings.cpp`, `CSettings::Load`). A `CH` of Shareaza can also hold the child `QK`, of four bytes, which the wiki page does not list.
 
 Each row says what the cited code writes at the catalogued commit. It does not say that a release sent the child or that the network carries it. All the rows are about writing.
 
